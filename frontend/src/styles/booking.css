@@ -589,16 +589,67 @@ textarea:focus-visible {
   }
 }
 
-.overview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
-.overview-group { background: #f7f8fa; border-radius: 10px; padding: 12px; min-width: 0; }
-.overview-group > strong { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-bottom: 8px; }
-.overview-group > small { display: block; }
-.overview-booking { display: block; width: 100%; text-align: left; margin-top: 6px; font-size: 12px; overflow-wrap: anywhere; }
-.overview-booking small { display: block; margin-top: 3px; }
-.overview-note { margin: 14px 0 0; font-size: 12px !important; }
-.copy-message { margin-top: 5px; padding: 4px 8px; font-size: 11px; }
-.proposal-details { margin: 12px 0; }
-.proposal-details div { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 8px; margin: 6px 0; }
-.proposal-details dt { color: #626774; }
-.proposal-details dd { margin: 0; overflow-wrap: anywhere; }
-@media (max-width: 420px) { .overview-grid { grid-template-columns: 1fr; } }
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+.overview-group {
+  background: #f7f8fa;
+  border-radius: 10px;
+  padding: 12px;
+  min-width: 0;
+}
+.overview-group > strong {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.overview-group > small {
+  display: block;
+}
+.overview-booking {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin-top: 6px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.overview-booking small {
+  display: block;
+  margin-top: 3px;
+}
+.overview-note {
+  margin: 14px 0 0;
+  font-size: 12px !important;
+}
+.copy-message {
+  margin-top: 5px;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+.proposal-details {
+  margin: 12px 0;
+}
+.proposal-details div {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 8px;
+  margin: 6px 0;
+}
+.proposal-details dt {
+  color: #626774;
+}
+.proposal-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 420px) {
+  .overview-grid {
+    grid-template-columns: 1fr;
+  }
+}
