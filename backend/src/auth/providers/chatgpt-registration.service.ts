@@ -1,8 +1,9 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
-import { concatMap, defer, map, tap } from 'rxjs';
+import { concatMap, defer } from 'rxjs';
 import { Attempt } from '../session.types';
-import { Store } from '../store';
+import { ACCOUNT_STORE } from '../store-token';
+import type { PostgresStore } from '../postgres-store';
 import { pkce, required } from './authorization';
 import {
   chatGptIssuer,
@@ -14,14 +15,14 @@ import {
 
 @Injectable()
 export class ChatGptRegistrationService {
-  constructor(private readonly store: Store) {}
+  constructor(@Inject(ACCOUNT_STORE) private readonly store: PostgresStore) {}
 
-  authorizationUrl(attempt: Attempt, userId: string): string {
-    attempt.client = this.store.get('staybook-client:' + userId);
+  async authorizationUrl(attempt: Attempt, userId: string): Promise<string> {
+    attempt.client = await this.store.get('staybook-client:' + userId);
     const query = new URLSearchParams({
       ...pkce(attempt),
       client_id: attempt.client || registrationId,
-      ext_agent_host_id: this.store.hostId(),
+      ext_agent_host_id: await this.store.hostId(),
       nonce: attempt.nonce,
       response_type: 'code',
       redirect_uri: attempt.redirect,
@@ -44,16 +45,17 @@ export class ChatGptRegistrationService {
           }),
         ),
       ),
-      map(({ payload }) => {
+      concatMap(async ({ payload }) => {
         const subject = required(payload.sub);
         if (payload.nonce !== attempt.nonce) throw new BadRequestException();
-        if (attempt.client && subject !== this.store.get('subject:' + client))
+        if (attempt.client && subject !== await this.store.get('subject:' + client))
           throw new BadRequestException();
         return subject;
       }),
-      tap((subject) => {
-        this.store.put('staybook-client:' + userId, client);
-        this.store.put('subject:' + client, subject);
+      concatMap(async (subject) => {
+        await this.store.put('staybook-client:' + userId, client);
+        await this.store.put('subject:' + client, subject);
+        return subject;
       }),
     );
   }

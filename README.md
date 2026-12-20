@@ -2,28 +2,19 @@
 
 A work-in-progress private apartment booking manager built with React and NestJS. Owners sign in with Google, manage properties, reservations and expenses, and can connect their own AI provider. See [the product plan](BOOKING_PROJECT_PLAN.md).
 
-## Run locally
+## Hosting and authentication
 
-Use Node.js 22.13+ or 24 LTS. Install dependencies and start the API and frontend in separate terminals:
-
-```sh
-npm --prefix backend ci
-npm --prefix frontend ci
-npm --prefix backend run start:dev
-npm --prefix frontend start
-```
-
-Open http://localhost:4200. For a local manual-management demo, set `LOCAL_PREVIEW=true` in `backend/.env` with Firebase settings empty and restart the API. The local connection does not provide AI. For Google sign-in, configure `FIREBASE_PROJECT_ID` and `FIREBASE_API_KEY` in `backend/.env`, enable Google sign-in in Firebase Authentication and authorize the app's domain. The optional `FIREBASE_APP_ID` and `FIREBASE_AUTH_DOMAIN` are Firebase web configuration values. Restart after changing configuration.
+Staybook is configured for AWS Amplify Gen 3. The React site and NestJS API share an HTTPS origin; the API uses the environment's managed PostgreSQL backend. Firebase Authentication provides Google sign-in. Add the deployed domain to Firebase Authentication's authorized domains before signing in.
 
 The calendar includes a daily overview of arrivals and departures, and highlights upcoming stays with missing contact details or payment statuses other than paid. Select a stay to edit it. Upcoming covers today and the following seven days using the device’s local date.
 
 Ask the assistant about reservations, availability and finances, or ask it to draft a guest message using apartment notes. Copy and review the draft yourself; the app does not send guest messages. Booking changes are shown for review before confirmation. AI answers and calculations are not independently verified, so check important figures against the records and reports.
 
-After a Google sign-in, the browser can restore your app session automatically after the server restarts. Signing out clears the browser’s Google sign-in. AI connections are still session-only and must be reconnected after a restart.
+Sessions and connected AI credentials are stored server-side in PostgreSQL and expire after one hour. Signing out clears the app session and the browser’s Google sign-in.
 
 Connect OpenRouter or an eligible ChatGPT account in the app to use the assistant. The account owner pays the provider. Each request sends the message and the owner's property, booking and expense records to that provider. Review proposed actions before confirming. Model responses can be incorrect; the server validates actions and checks booking conflicts.
 
-Data is stored in SQLite at `backend/data/app.sqlite` unless `DB_PATH` is set. Back up the database. Sessions and AI credentials are held in memory and disappear on restart. This implementation is not yet ready for production.
+PostgreSQL stores accounts, bookings, payments, expenses, and sessions. The one-time `backend/scripts/import-sqlite.cjs` script can import a SQLite backup into an empty migrated database; it must only be run once after a backup and authorization. Database migrations are in `migrations/`.
 
 ## Verification
 
@@ -39,4 +30,4 @@ Reports count full booking value on the check-in date, payments on their recorde
 
 ## Current limitations
 
-Live AI-provider access needs to be verified with a configured account. Production hosting needs HTTPS, persistent SQLite backups, and a continuously running backend. Sessions and AI credentials are currently held in memory, so this is designed for a single server instance.
+Live Google sign-in and AI-provider access require verification with configured accounts. The free Amplify backend can pause when unused or when its plan limits are reached; monitor its availability and backups.

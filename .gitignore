@@ -10,3 +10,5 @@ backend/data/
 test-results/
 playwright-report/
 coverage/
+backend/public/
+backend/.amplify/

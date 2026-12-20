@@ -12,26 +12,40 @@
     "test": "node --test -r ts-node/register test/*.test.ts"
   },
   "dependencies": {
+    "@aws-amplifygen3/db-js": "^1.0.0",
     "@nestjs/common": "^11.1.0",
     "@nestjs/core": "^11.1.0",
     "@nestjs/platform-express": "^11.1.0",
+    "connect-pg-simple": "^10.0.0",
     "cookie": "^1.0.2",
     "decimal.js": "^10.6.0",
     "express": "^5.1.0",
+    "express-session": "^1.19.0",
     "firebase-admin": "^14.7.0",
-    "jose": "^6.2.0",
+    "jose": "^5.10.0",
+    "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "yaml": "^2.8.0",
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@aws-amplifygen3/adapter-nodejs": "^1.0.0",
+    "@types/connect-pg-simple": "^7.0.3",
     "@types/express": "^5.0.1",
+    "@types/express-session": "^1.19.0",
     "@types/node": "^22.19.20",
+    "@types/pg": "^8.23.1",
+    "libpg-query": "^17.8.3",
+    "pg-mem": "^3.0.14",
     "ts-node": "^10.9.2",
     "typescript": "~5.9.3"
   },
   "overrides": {
-    "@firebase/database-types": "1.0.22"
+    "@firebase/database-types": "1.0.22",
+    "tar": "^8.0.2",
+    "jwks-rsa": {
+      "jose": "5.10.0"
+    }
   }
 }

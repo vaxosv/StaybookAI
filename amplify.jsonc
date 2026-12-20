@@ -1,0 +1,9 @@
+{
+  "name": "staybookai",
+  "deploy": {
+    "install": "npm ci --prefix frontend && npm ci --prefix backend",
+    "build": "npm run build --prefix frontend && mkdir -p backend/public && cp -R frontend/dist/. backend/public && cd backend && npx --no-install @aws-amplifygen3/adapter-nodejs build --entrypoint dist/main.js --route /api --static-dir public",
+    "output_directory": "backend/.amplify"
+  },
+  "backend": {}
+}

@@ -23,7 +23,7 @@ export class OAuthService {
     return connection?.provider === 'chatgpt' ? this.chatGpt.revoke$(connection) : of(undefined);
   }
 
-  begin(session: Session, provider: Attempt['provider']): string {
+  async begin(session: Session, provider: Attempt['provider']): Promise<string> {
     if (provider === 'chatgpt' && !chatgpt)
       throw new BadRequestException('Local connection unavailable.');
     const attempt: Attempt = {

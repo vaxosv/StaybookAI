@@ -73,3 +73,16 @@ test('real verifier rejects malformed tokens and emulator mode', async (t) => {
     delete process.env.FIREBASE_AUTH_EMULATOR_HOST;
   }
 });
+
+test('Firebase JWKS dependency handles RSA public keys in CommonJS', async () => {
+  const { generateKeyPairSync } = await import('node:crypto');
+  const { retrieveSigningKeys } = require('jwks-rsa/src/utils') as {
+    retrieveSigningKeys(keys: unknown[]): Promise<Array<{ getPublicKey(): string; kid: string }>>;
+  };
+  const { publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const jwk = publicKey.export({ format: 'jwk' });
+  const keys = await retrieveSigningKeys([{ ...jwk, kid: 'test', alg: 'RS256', use: 'sig' }]);
+  assert.equal(keys.length, 1);
+  assert.equal(keys[0].kid, 'test');
+  assert.match(keys[0].getPublicKey(), /BEGIN PUBLIC KEY/);
+});

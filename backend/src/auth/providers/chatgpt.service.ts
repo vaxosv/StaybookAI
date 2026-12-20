@@ -19,7 +19,7 @@ import {
 export class ChatGptAuthService {
   constructor(private readonly registration: ChatGptRegistrationService) {}
 
-  authorizationUrl(attempt: Attempt, userId: string): string {
+  authorizationUrl(attempt: Attempt, userId: string): Promise<string> {
     return this.registration.authorizationUrl(attempt, userId);
   }
 

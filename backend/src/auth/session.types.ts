@@ -34,6 +34,7 @@ export interface Attempt {
 }
 
 export interface Session {
+  sessionKey?: string;
   user: { id: string; name: string };
   connection?: Connection;
   pending?: Attempt;

@@ -1,6 +1,6 @@
 import { Body, Controller, ForbiddenException, Get, Post, Req, Res } from '@nestjs/common';
 import { Request, Response } from 'express';
-import { defer, map } from 'rxjs';
+import { concatMap, defer, from } from 'rxjs';
 import { z } from 'zod';
 import { preview } from '../config';
 import { SchemaPipe } from '../http/schema.pipe';
@@ -23,9 +23,9 @@ export class AuthController {
   }
 
   @Post('auth/local')
-  local(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
+  async local(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
     if (!preview) throw new ForbiddenException();
-    const session = this.sessions.create(request, response, 'local', 'Local guest');
+    const session = await this.sessions.create(request, response, 'local', 'Local guest');
     return this.sessions.describe(session);
   }
 
@@ -36,7 +36,7 @@ export class AuthController {
     @Body(new SchemaPipe(login)) body: z.infer<typeof login>,
   ) {
     return verifyFirebaseGoogle$(body.idToken).pipe(
-      map((user) => this.sessions.describe(this.sessions.create(request, response, user.id, user.name))),
+      concatMap(async (user) => this.sessions.describe(await this.sessions.create(request, response, user.id, user.name))),
     );
   }
 
@@ -44,8 +44,10 @@ export class AuthController {
   logout(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
     return defer(() => {
       const connection = this.sessions.lookup(request)?.connection;
-      this.sessions.logout(request, response);
-      return this.oauth.revoke$(connection).pipe(map(() => this.sessions.describe()));
+      return from(this.sessions.logout(request, response)).pipe(
+        concatMap(() => this.oauth.revoke$(connection)),
+        concatMap(() => this.sessions.describe()),
+      );
     });
   }
 }

@@ -9,7 +9,7 @@ import {
   Res,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
-import { catchError, defer, map, of } from 'rxjs';
+import { catchError, concatMap, defer, from, map, of } from 'rxjs';
 import { z } from 'zod';
 import { origin, preview, chatgpt } from '../config';
 import { SchemaPipe } from '../http/schema.pipe';
@@ -26,7 +26,7 @@ export class ConnectionsController {
   ) {}
 
   @Post('connect')
-  begin(
+  async begin(
     @Req() request: Request,
     @Body(new SchemaPipe(selection)) { provider }: z.infer<typeof selection>,
   ) {
@@ -35,10 +35,10 @@ export class ConnectionsController {
     if (session.connection && session.connection.provider !== 'local') {
       throw new BadRequestException('Disconnect the current provider first.');
     }
-    if (provider !== 'local') return { url: this.oauth.begin(session, provider) };
+    if (provider !== 'local') return { url: await this.oauth.begin(session, provider) };
     if (!preview) throw new ForbiddenException();
     this.sessions.local(session);
-    return { session: this.sessions.describe(session) };
+    return { session: await this.sessions.describe(session) };
   }
 
   @Get('connect/loopback')
@@ -69,8 +69,9 @@ export class ConnectionsController {
     return defer(() => {
       const session = this.sessions.require(request);
       const { connection } = session;
-      this.sessions.disconnect(session);
-      return this.oauth.revoke$(connection).pipe(map(() => this.sessions.describe(session)));
+      return from(this.sessions.disconnectAndRotate(request)).pipe(
+        concatMap((next) => this.oauth.revoke$(connection).pipe(concatMap(() => this.sessions.describe(next)))),
+      );
     });
   }
 }

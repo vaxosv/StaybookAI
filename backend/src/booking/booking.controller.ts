@@ -3,13 +3,16 @@ import { Request } from 'express';
 import { z } from 'zod';
 import { SessionService } from '../auth/session.service';
 import { SchemaPipe } from '../http/schema.pipe';
-import { BookingStore, bookingInput, expenseInput, propertyInput } from './booking.store';
+import { BOOKING_STORE } from './booking-token';
+import { bookingInput, expenseInput, propertyInput } from './booking-input';
+import type { PostgresBookingStore } from './postgres-booking.store';
+import { Inject } from '@nestjs/common';
 
 @Controller('booking')
 export class BookingController {
   constructor(
     private readonly sessions: SessionService,
-    private readonly store: BookingStore,
+    @Inject(BOOKING_STORE) private readonly store: PostgresBookingStore,
   ) {}
   @Get() list(@Req() req: Request) {
     return this.store.list(this.sessions.require(req).user.id);
