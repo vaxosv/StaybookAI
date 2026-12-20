@@ -1,0 +1,93 @@
+import { test, expect } from '@playwright/test';
+test.use({ viewport: { width: 390, height: 844 } });
+test('owner can add an apartment and see it on a phone', async ({ page }) => {
+  const properties: { id: string; name: string; address: string; notes: string }[] = [];
+  await page.route('**/api/**', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname === '/api/session')
+      return route.fulfill({
+        json: {
+          name: 'Owner',
+          preview: true,
+          firebase: null,
+          chatgpt: false,
+          openRouterModel: 'test',
+          connection: { id: 'local', provider: 'local', model: 'local', manage: null },
+          subscription: null,
+        },
+      });
+    if (url.pathname === '/api/booking/property') {
+      properties.push({ id: 'one', ...route.request().postDataJSON() });
+      return route.fulfill({ json: { id: 'one' } });
+    }
+    if (url.pathname === '/api/booking/property-edit') {
+      const { id, data } = route.request().postDataJSON();
+      const index = properties.findIndex((p) => p.id === id);
+      properties[index] = { id, ...data };
+      return route.fulfill({ json: { id } });
+    }
+    if (url.pathname === '/api/booking')
+      return route.fulfill({ json: { properties, bookings: [], payments: [], expenses: [] } });
+    return route.fulfill({ status: 404, json: { message: 'Not found' } });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'apartments', exact: true }).click();
+  await page.getByRole('button', { name: 'Add apartment', exact: true }).click();
+  await page.getByPlaceholder('Apartment name').fill('Garden');
+  await page.getByLabel('Address').fill('123 Main Street');
+  await page.getByLabel('Notes').fill('Third floor');
+  await page.getByRole('button', { name: 'Save apartment' }).click();
+  await expect(page.getByText('Garden', { exact: true })).toBeVisible();
+  await expect(page.getByText('123 Main Street')).toBeVisible();
+  await expect(page.getByText('Third floor')).toBeVisible();
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  await expect(page.getByLabel('Address')).toHaveValue('123 Main Street');
+  await page.getByLabel('Notes').fill('Fourth floor');
+  await page.getByRole('button', { name: 'Save apartment' }).click();
+  await expect(page.getByText('Fourth floor')).toBeVisible();
+  await page.getByRole('button', { name: 'reports', exact: true }).click();
+  await expect(page.getByText('Payments received')).toBeVisible();
+});
+
+test('overview highlights relevant bookings and opens the selected record', async ({ page }) => {
+  const now = new Date();
+  const day = (offset: number) => { const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; };
+  await page.route('**/api/**', async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/api/session') return route.fulfill({ json: { name: 'Owner', preview: true, firebase: null, chatgpt: false, openRouterModel: 'test', connection: { id: 'local', provider: 'local', model: 'local', manage: null }, subscription: null } });
+    if (path === '/api/booking') return route.fulfill({ json: { properties: [{ id: 'p', name: 'Garden', address: '', notes: '' }], bookings: [
+      { id: 'a', propertyId: 'p', guest: 'Alex', contact: '', checkIn: day(0), checkOut: day(2), priceCents: 10000, paymentStatus: 'unpaid', notes: '', canceled: 0 },
+      { id: 'b', propertyId: 'p', guest: 'Sam', contact: 'sam@example.com', checkIn: day(-2), checkOut: day(0), priceCents: 10000, paymentStatus: 'paid', notes: '', canceled: 0 },
+      { id: 'c', propertyId: 'p', guest: 'Canceled', contact: '', checkIn: day(0), checkOut: day(1), priceCents: 10000, paymentStatus: 'unpaid', notes: '', canceled: 1 },
+    ], payments: [], expenses: [] } });
+    return route.fulfill({ status: 404, json: { message: 'Not found' } });
+  });
+  await page.goto('/');
+  const overview = page.getByRole('region', { name: 'Daily overview' });
+  await expect(overview.getByText('Alex · Garden')).toHaveCount(3);
+  await expect(overview.getByText('Sam · Garden')).toBeVisible();
+  await expect(overview.getByText('Canceled')).toHaveCount(0);
+  await overview.getByRole('button', { name: /Alex · Garden/ }).first().click();
+  await expect(page.getByRole('heading', { name: 'Edit booking' })).toBeVisible();
+  await expect(page.getByLabel('Guest name')).toHaveValue('Alex');
+});
+
+test('assistant displays booking proposal in readable form and confirms only on request', async ({ page }) => {
+  let saved = false;
+  await page.route('**/api/**', async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/api/session') return route.fulfill({ json: { name: 'Owner', preview: true, firebase: null, chatgpt: false, openRouterModel: 'test', connection: { id: 'ai', provider: 'openrouter', model: 'test', manage: null }, subscription: null } });
+    if (path === '/api/booking') return route.fulfill({ json: { properties: [{ id: 'p', name: 'Garden', address: '', notes: '' }], bookings: [], payments: [], expenses: [] } });
+    if (path === '/api/booking/assistant') return route.fulfill({ json: { message: 'Please review the booking.', action: 'reservation', data: JSON.stringify({ data: { propertyId: 'p', guest: 'Alex', contact: '', checkIn: '2027-06-10', checkOut: '2027-06-14', priceCents: 80000, paymentStatus: 'unpaid', notes: '' } }) } });
+    if (path === '/api/booking/reservation') { saved = true; return route.fulfill({ json: { id: 'b' } }); }
+    return route.fulfill({ status: 404, json: { message: 'Not found' } });
+  });
+  await page.goto('/');
+  await page.getByLabel('Your message').fill('Book Garden for Alex');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.getByText('$800.00')).toBeVisible();
+  await expect(page.getByText('2027-06-10')).toBeVisible();
+  expect(saved).toBe(false);
+  await page.getByRole('button', { name: 'Confirm change' }).click();
+  await expect.poll(() => saved).toBe(true);
+});

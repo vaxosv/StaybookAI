@@ -1,0 +1,40 @@
+export type Property = { id: string; name: string; address: string; notes: string };
+export type Booking = {
+  id: string;
+  propertyId: string;
+  guest: string;
+  contact: string;
+  checkIn: string;
+  checkOut: string;
+  priceCents: number;
+  paymentStatus: 'unpaid' | 'partial' | 'paid';
+  notes: string;
+  canceled: number;
+};
+export type Expense = {
+  id: string;
+  propertyId: string | null;
+  description: string;
+  date: string;
+  amountCents: number;
+};
+export type Payment = { id: string; bookingId: string; date: string; amountCents: number };
+export type Records = {
+  properties: Property[];
+  bookings: Booking[];
+  expenses: Expense[];
+  payments: Payment[];
+};
+export type Proposal = {
+  message: string;
+  action:
+    | 'none'
+    | 'property'
+    | 'property-edit'
+    | 'reservation'
+    | 'cancel'
+    | 'expense'
+    | 'expense-edit'
+    | 'payment';
+  data: string;
+};

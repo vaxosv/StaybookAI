@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 244 126" fill="none">
+  <defs>
+    <pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".8" fill="#c5cee0"/>
+    </pattern>
+    <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 12V0h12" stroke="#b9ccff" stroke-width="1.2"/>
+    </pattern>
+    <g id="sheet" stroke-linejoin="round">
+      <path d="M0 0h108v72H0z"/>
+      <path d="M0 0h108v72H0z" fill="url(#grid)" stroke="none"/>
+    </g>
+  </defs>
+  <path fill="url(#dots)" d="M0 20h244v90H0z"/>
+  <g stroke="#315bef" stroke-linejoin="round">
+    <use href="#sheet" transform="matrix(1 -.46 1 .46 29 85)" fill="#cfddff"/>
+    <use href="#sheet" transform="matrix(1 -.46 1 .46 29 78)" fill="#e5edff"/>
+    <use href="#sheet" transform="matrix(1 -.46 1 .46 29 71)" fill="white"/>
+    <path d="m54 72 36 16m-30-19 24 11M102 95l24-11" stroke-width="2"/>
+    <path d="m90 65 14 6.5-14 6.5-14-6.5zM116 53l14 6.5-14 6.5-14-6.5zM142 41l14 6.5-14 6.5-14-6.5z" fill="#e2ebff"/>
+    <path fill="#305cff" d="M76 58v13.5L90 78V64.5zm26-26v27.5l14 6.5V38.5zm26-23v38.5l14 6.5V15.5z"/>
+    <path fill="#88a8ff" d="M90 64.5V78l14-6.5V58zm26-26V66l14-6.5V32zm26-23V54l14-6.5V9z"/>
+    <path fill="#e0ebff" d="m76 58 14-6.5 14 6.5-14 6.5zm26-26 14-6.5 14 6.5-14 6.5zm26-23 14-6.5L156 9l-14 6.5z"/>
+    <path d="m131 79 17-13 11 1 18-14" stroke-width="2"/>
+    <path d="m170 54 8-2-2 7" stroke-width="2"/>
+  </g>
+</svg>

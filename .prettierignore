@@ -1,0 +1,6 @@
+**/dist/
+**/.angular/
+**/test-results/
+**/package-lock.json
+.idea/
+backend/prompts/
