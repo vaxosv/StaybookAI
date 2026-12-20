@@ -3,6 +3,8 @@ import { defineConfig } from 'vite';
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Relative asset URLs work for both GitHub Pages project sites and custom domains.
+  base: './',
   plugins: [react()],
   server: {
     host: 'localhost',
