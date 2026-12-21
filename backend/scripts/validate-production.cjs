@@ -2,6 +2,7 @@
 // Only run against the intended empty production database after explicit approval.
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
+const { resolve } = require('node:path');
 const { randomUUID } = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
 const { Pool } = require('pg');
@@ -25,7 +26,7 @@ async function main() {
     await client.query('BEGIN');
     try {
       await client.query("SET LOCAL statement_timeout='15s'");
-      await client.query(readFileSync('../migrations/20261220134612_create_staybook_tables.sql', 'utf8'));
+      await client.query(readFileSync(resolve(__dirname, '../../migrations/20261220134612_create_staybook_tables.sql'), 'utf8'));
       let depth = 0;
       const facade = {
         query(query, params) {
