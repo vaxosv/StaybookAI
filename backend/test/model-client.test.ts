@@ -12,34 +12,6 @@ import { withClientDisconnect$ } from '../src/http/client-request';
 
 const format = responseFormat('choose', z.strictObject({ route: z.string() }));
 
-test('ChatGPT uses stateless Responses requests and rejects incomplete streams', async (t) => {
-  const delta =
-    'data: ' +
-    JSON.stringify({ type: 'response.output_text.delta', delta: '{"route":"general"}' }) +
-    '\n\n';
-  await assert.rejects(lastValueFrom(readStream$(new Response(delta))));
-  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
-    const request = JSON.parse(String(init.body));
-    assert.equal(url, 'https://api.openai.com/v1/responses');
-    assert.equal(request.stream, true);
-    assert.equal(request.store, false);
-    assert.equal(request.input[0].role, 'user');
-    assert.equal(request.instructions, 'Rules');
-    return new Response(delta + 'data: {"type":"response.completed"}\n\n');
-  });
-  const decision = await lastValueFrom(
-    new ModelClient().request$({
-      target: { provider: 'chatgpt', model: 'test', key: 'fake' },
-      format,
-      maxTokens: 512,
-      prompt: 'Rules',
-      input: { question: 'Explain margin' },
-      signal: new AbortController().signal,
-    }),
-  );
-  assert.deepEqual(decision, { route: 'general' });
-});
-
 test('disconnect and normal completion remove HTTP close listeners', async () => {
   const response = new EventEmitter() as ExpressResponse;
   let signal: AbortSignal | undefined;

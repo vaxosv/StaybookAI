@@ -5,7 +5,6 @@ import { z } from 'zod';
 import { preview } from '../config';
 import { SchemaPipe } from '../http/schema.pipe';
 import { SessionService } from './session.service';
-import { OAuthService } from './oauth.service';
 import { verifyFirebaseGoogle$ } from './providers/firebase';
 
 const login = z.strictObject({ idToken: z.string().min(1).max(16384) });
@@ -14,7 +13,6 @@ const login = z.strictObject({ idToken: z.string().min(1).max(16384) });
 export class AuthController {
   constructor(
     private readonly sessions: SessionService,
-    private readonly oauth: OAuthService,
   ) {}
 
   @Get('session')
@@ -43,9 +41,7 @@ export class AuthController {
   @Post('auth/logout')
   logout(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
     return defer(() => {
-      const connection = this.sessions.lookup(request)?.connection;
       return from(this.sessions.logout(request, response)).pipe(
-        concatMap(() => this.oauth.revoke$(connection)),
         concatMap(() => this.sessions.describe()),
       );
     });

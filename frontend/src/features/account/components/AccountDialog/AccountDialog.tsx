@@ -90,13 +90,6 @@ export function AccountDialog({
                     Connect OpenRouter<small>{session?.openRouterModel} · Your credits</small>
                   </span>
                 </button>
-                {session?.chatgpt && (
-                  <button className="option" disabled={pending} onClick={() => connect('chatgpt')}>
-                    <span>
-                      Continue with ChatGPT<small>Local preview · Eligible plan or credits</small>
-                    </span>
-                  </button>
-                )}
                 <p className="small">
                   Connections last for this session. For OpenRouter, set a spending limit and expiry when
                   authorizing.

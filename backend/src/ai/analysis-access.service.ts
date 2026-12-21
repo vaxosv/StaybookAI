@@ -6,7 +6,6 @@ import {
 import { concatMap, defer, finalize, first, Observable, tap } from 'rxjs';
 import { ModelClient } from './model-client';
 import type { ModelTask } from './model-request';
-import { OAuthService } from '../auth/oauth.service';
 import type { Connection, LiveConnection, Session } from '../auth/session.types';
 import { abortOn } from '../common/reactive/abort';
 import { SessionOperations } from './session-operations';
@@ -47,7 +46,6 @@ function reserveSubmission({ session, connectionId, signal }: AnalysisRequest): 
 @Injectable()
 export class AnalysisAccessService {
   constructor(
-    private readonly oauth: OAuthService,
     private readonly client: ModelClient,
     private readonly operations: SessionOperations,
   ) {}
@@ -78,7 +76,7 @@ export class AnalysisAccessService {
       deadline.unref();
       return defer(() => connection.provider === 'local'
         ? execute({ mode: 'local' })
-        : this.oauth.renew$(connection, signal).pipe(concatMap(() => execute(this.liveModel(session, connection, signal)))))
+        : execute(this.liveModel(session, connection, signal)))
         .pipe(abortOn(signal, sessionEnded), finalize(() => {
           clearInterval(heartbeat);
           clearTimeout(deadline);

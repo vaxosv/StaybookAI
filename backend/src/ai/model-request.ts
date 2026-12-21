@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export interface ModelTarget {
-  provider: 'openrouter' | 'chatgpt';
+  provider: 'openrouter';
   model: string;
   key: string;
 }

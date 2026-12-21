@@ -63,7 +63,7 @@ Keep the existing React app, one NestJS process and persistent SQLite. Reuse [th
 | [HTTP setup](backend/src/http/configure.ts) and [bootstrap](backend/src/main.ts) | Current POST checks require browser origin and X-Staybook. Body parsing is manual. Mount the exact payment callback POST route with its own verification and bounded body parser before the browser middleware. Keep all other routes protected. |
 | [React account](frontend/src/features/account/use-account.ts), [API](frontend/src/shared/api.ts), [types](frontend/src/shared/models.ts) and [submission](frontend/src/features/analysis/use-analysis.ts) | Add managed account display, billing panel, balances, expiry, purchase and cancel controls. Keep duplicate-click suppression and reset cancellation. Refresh balance after success, errors, cancellation, checkout return and tab focus. Clear account-specific state on logout. |
 
-Use a disabled-by-default managed mode and separate payment environment. Validate server-only secrets on startup. Never reuse personal ChatGPT access for hosted work. Leave local behavior intact. Keep the first managed pilot exclusive of user-funded connections in that deployment to avoid accidental charges.
+Use a disabled-by-default managed mode and separate payment environment. Validate server-only secrets on startup. Keep the first managed pilot exclusive of user-funded connections in that deployment to avoid accidental charges.
 
 ## 5. Persistent records and atomic spending
 

@@ -12,7 +12,7 @@ Ask the assistant about reservations, availability and finances, or ask it to dr
 
 Sessions and connected AI credentials are stored server-side in PostgreSQL and expire after one hour. Signing out clears the app session and the browser’s Google sign-in.
 
-Connect OpenRouter or an eligible ChatGPT account in the app to use the assistant. The account owner pays the provider. Each request sends the message and the owner's property, booking and expense records to that provider. Review proposed actions before confirming. Model responses can be incorrect; the server validates actions and checks booking conflicts.
+Connect OpenRouter in the app to use the assistant. The account owner pays the provider. Each request sends the message and the owner's property, booking and expense records to that provider. Review proposed actions before confirming. Model responses can be incorrect; the server validates actions and checks booking conflicts.
 
 PostgreSQL stores accounts, bookings, payments, expenses, and sessions. The one-time `backend/scripts/import-sqlite.cjs` script can import a SQLite backup into an empty migrated database; it must only be run once after a backup and authorization. Database migrations are in `migrations/`.
 

@@ -8,7 +8,6 @@ test('AI connection dialog opens and provides provider options', async ({ page }
           name: 'Owner',
           preview: false,
           subscription: null,
-          chatgpt: true,
           openRouterModel: 'test',
           connection: null,
           firebase: null,
@@ -25,8 +24,8 @@ test('AI connection dialog opens and provides provider options', async ({ page }
   await expect(dialog).toBeHidden();
   await page.getByRole('button', { name: 'Connect AI' }).click();
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('button', { name: /Continue with ChatGPT/ })).toBeVisible();
-  await dialog.getByRole('button', { name: /Continue with ChatGPT/ }).click();
+  await expect(dialog.getByRole('button', { name: /Connect OpenRouter/ })).toBeVisible();
+  await dialog.getByRole('button', { name: /Connect OpenRouter/ }).click();
   await expect(dialog.getByRole('alert')).toHaveText('Connection failed for testing');
 });
 for (const viewport of [
@@ -43,8 +42,7 @@ for (const viewport of [
             name: 'Owner',
             preview: false,
             subscription: null,
-            chatgpt: true,
-            openRouterModel: 'test',
+              openRouterModel: 'test',
             connection: null,
             firebase: null,
           },
@@ -69,7 +67,6 @@ test('AI connection can reopen if the browser closes its dialog', async ({ page 
           name: 'Owner',
           preview: false,
           subscription: null,
-          chatgpt: true,
           openRouterModel: 'test',
           connection: null,
           firebase: null,

@@ -1,4 +1,4 @@
-export type Provider = 'local' | 'openrouter' | 'chatgpt';
+export type Provider = 'local' | 'openrouter';
 export interface FirebaseWebConfig {
   projectId: string;
   apiKey: string;
@@ -13,7 +13,6 @@ export interface Session {
     periodEnd: number | null;
   } | null;
   preview: boolean;
-  chatgpt: boolean;
   openRouterModel: string;
   name: string | null;
   connection: { id: string; provider: Provider; model: string; manage: string | null } | null;

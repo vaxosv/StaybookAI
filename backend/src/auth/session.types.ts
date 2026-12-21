@@ -12,15 +12,7 @@ export interface OpenRouterConnection extends ConnectionInfo {
   key: string;
 }
 
-export interface ChatGptConnection extends ConnectionInfo {
-  provider: 'chatgpt';
-  key: string;
-  client: string;
-  expires: number;
-  refresh?: string;
-}
-
-export type LiveConnection = OpenRouterConnection | ChatGptConnection;
+export type LiveConnection = OpenRouterConnection;
 export type Connection = LocalConnection | LiveConnection;
 
 export interface Attempt {
@@ -29,7 +21,6 @@ export interface Attempt {
   nonce: string;
   verifier: string;
   redirect: string;
-  client?: string;
   expires: number;
 }
 

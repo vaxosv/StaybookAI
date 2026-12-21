@@ -2,7 +2,7 @@ import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { randomToken, sha256 } from './tokens';
 import { Session as StaybookSession, Connection } from './session.types';
-import { openRouterModel, firebase, chatgpt, preview } from '../config';
+import { openRouterModel, firebase, preview } from '../config';
 import { ACCOUNT_STORE } from './store-token';
 import type { PostgresStore } from './postgres-store';
 import 'express-session';
@@ -17,7 +17,6 @@ const localConnection = (): Connection => ({ id: randomToken(), provider: 'local
 function managementUrl(connection: Connection): string | null {
   switch (connection.provider) {
     case 'openrouter': return 'https://openrouter.ai/keys/' + sha256(connection.key).digest('hex');
-    case 'chatgpt': return 'https://chatgpt.com/#settings/Usage';
     case 'local': return null;
   }
 }
@@ -29,6 +28,11 @@ export class SessionService {
   lookup(request: Request) {
     const session = request.session?.staybook;
     if (!session || session.expires <= Date.now()) return undefined;
+    // Discard connections from providers removed since this session was stored.
+    if (session.connection && !['local', 'openrouter'].includes(session.connection.provider)) {
+      delete session.connection;
+    }
+    if (session.pending && session.pending.provider !== 'openrouter') delete session.pending;
     // AbortController is process-local and must never be serialized into the store.
     if (!Object.getOwnPropertyDescriptor(session, 'activeAnalysis')) {
       Object.defineProperty(session, 'activeAnalysis', { value: undefined, configurable: true, writable: true, enumerable: false });
@@ -80,7 +84,7 @@ export class SessionService {
   async describe(session?: StaybookSession) {
     const connection = session?.connection;
     return {
-      firebase, preview, chatgpt, openRouterModel,
+      firebase, preview, openRouterModel,
       name: session?.user.name ?? null,
       subscription: session ? await this.store.subscription(session.user.id) : null,
       connection: connection ? { id: connection.id, provider: connection.provider, model: connection.model, manage: managementUrl(connection) } : null,

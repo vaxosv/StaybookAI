@@ -3,11 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { lastValueFrom } from 'rxjs';
 import { OAuthService } from '../src/auth/oauth.service';
-import { ChatGptAuthService } from '../src/auth/providers/chatgpt.service';
-import { ChatGptRegistrationService } from '../src/auth/providers/chatgpt-registration.service';
 import { SessionService } from '../src/auth/session.service';
 import { sha256 } from '../src/auth/tokens';
-import type { ChatGptConnection, Session } from '../src/auth/session.types';
+import type { Session } from '../src/auth/session.types';
 import type { PostgresStore } from '../src/auth/postgres-store';
 
 function memoryStore() {
@@ -23,8 +21,7 @@ function memoryStore() {
 
 function fixture() {
   const store = memoryStore();
-  const chatGpt = new ChatGptAuthService(new ChatGptRegistrationService(store));
-  return { store, chatGpt, oauth: new OAuthService(chatGpt) };
+  return { store, oauth: new OAuthService() };
 }
 
 test('OpenRouter PKCE state is per session and single use. Keys stay server-side', async (t) => {
@@ -101,85 +98,16 @@ test('OAuth exchange is lazy, consumes state once and discards a connection afte
   assert.equal(fetch.mock.callCount(), 1);
 });
 
-test('refresh is lazy and updates credentials only after a validated response', async (t) => {
-  const { store, chatGpt } = fixture();
-  t.after(() => store.onModuleDestroy());
-  const connection: ChatGptConnection = {
-    id: 'account',
-    provider: 'chatgpt',
-    model: 'mock',
-    key: 'old-key',
-    refresh: 'refresh',
-    client: 'client',
-    expires: Date.now() - 1000,
-  };
-  const requests = t.mock.method(globalThis, 'fetch', async () => {
-    return Response.json({
-      access_token: 'new-key',
-      refresh_token: 'rotated-refresh',
-      scope: 'chatgpt.tokens.use.direct',
-      expires_in: 3600,
-    });
-  });
-  const refreshed$ = chatGpt.renew$(connection);
-  assert.equal(requests.mock.callCount(), 0);
-  assert.equal(connection.key, 'old-key');
-  await lastValueFrom(refreshed$);
-  assert.equal(connection.key, 'new-key');
-  assert.equal(connection.refresh, 'rotated-refresh');
-  assert.ok(connection.expires > Date.now());
-  await lastValueFrom(chatGpt.renew$(connection));
-  assert.equal(requests.mock.callCount(), 1);
-});
 
-test('a refresh permission failure preserves credentials and never retries', async (t) => {
-  const { store, chatGpt } = fixture();
-  t.after(() => store.onModuleDestroy());
-  const connection: ChatGptConnection = {
-    id: 'account',
-    provider: 'chatgpt',
-    model: 'mock',
-    key: 'old-key',
-    refresh: 'refresh',
-    client: 'client',
-    expires: Date.now() - 1000,
-  };
-  const requests = t.mock.method(globalThis, 'fetch', async () => {
-    return Response.json({ access_token: 'forbidden-key', scope: 'profile', expires_in: 3600 });
-  });
-  await assert.rejects(lastValueFrom(chatGpt.renew$(connection)), /Reconnect/);
-  assert.equal(connection.key, 'old-key');
-  assert.equal(requests.mock.callCount(), 1);
-});
-
-test('remote revocation failure is handled without restoring local access', async (t) => {
-  const { store, chatGpt } = fixture();
-  t.after(() => store.onModuleDestroy());
-  const requests = t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 503 }));
-  const removed: ChatGptConnection = {
-    id: 'account',
-    provider: 'chatgpt',
-    model: 'mock',
-    key: 'old-key',
-    refresh: 'refresh',
-    client: 'client',
-    expires: Date.now() + 60_000,
-  };
-  assert.equal(await lastValueFrom(chatGpt.revoke$(removed)), undefined);
-  assert.equal(requests.mock.callCount(), 1);
-});
-
-test('ChatGPT registers new authorizations with the Staybook name', async () => {
+test('a session with a removed provider is cleared before it is exposed', async () => {
   const store = memoryStore();
-  try {
-    await store.put('client:user', 'previous-client');
-    const registration = new ChatGptRegistrationService(store);
-    const attempt = { state: 'state', nonce: 'nonce', verifier: 'verifier', provider: 'chatgpt' as const, redirect: 'http://127.0.0.1:3000/api/connect/loopback', expires: Date.now() + 60000 };
-    const url = new URL(await registration.authorizationUrl(attempt, 'user'));
-    assert.equal(url.searchParams.get('agent_name_hint'), 'Staybook');
-    assert.notEqual(url.searchParams.get('client_id'), 'previous-client');
-    await store.put('staybook-client:user', 'new-client');
-    const next = new URL(await registration.authorizationUrl({ ...attempt }, 'user'));
-    assert.equal(next.searchParams.get('client_id'), 'new-client');
-  } finally { store.onModuleDestroy(); }
+  const sessions = new SessionService(store);
+  const oldSession = {
+    user: { id: 'a', name: 'Owner' }, expires: Date.now() + 60_000, calls: [],
+    connection: { id: 'old', provider: 'chatgpt', model: 'old', key: 'private' },
+  };
+  const request = { sessionID: 'session', session: { staybook: oldSession } };
+  const restored = sessions.lookup(request as never);
+  assert.equal(restored?.connection, undefined);
+  assert.equal((await sessions.describe(restored)).connection, null);
 });

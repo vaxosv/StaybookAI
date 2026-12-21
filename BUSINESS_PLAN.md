@@ -39,7 +39,7 @@ With $200 fixed monthly expenses, six base-case firms cover those expenses. At 5
 
 ## Delivery and controls
 
-Use the existing NestJS backend as the billing boundary. For hosted use, pay with a server-held business API key. [OpenAI's services agreement](https://openai.com/policies/services-agreement/) permits integrating the API into customer applications. Keep personal ChatGPT login local. Confirm applicable provider terms and data handling with each pilot before processing real figures. Use synthetic or redacted inputs until then.
+Use the existing NestJS backend as the billing boundary. For hosted use, pay with a server-held business API key. [OpenAI's services agreement](https://openai.com/policies/services-agreement/) permits integrating the API into customer applications. Confirm applicable provider terms and data handling with each pilot before processing real figures. Use synthetic or redacted inputs until then.
 
 Before opening paid self-service, enforce account quotas, input and output caps, and a global spend ceiling. Reserve budget before calling the model. Record token costs for both calls including failures, reconcile against invoices, and count each successful analysis once. Keep financial text out of billing logs. Preserve the current default of no saved submissions. Generate differences deterministically and block exports when totals fail to reconcile.
 

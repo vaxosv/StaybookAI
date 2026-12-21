@@ -2,11 +2,10 @@ import { BadGatewayException, Injectable } from '@nestjs/common';
 import { catchError, defer, map, Observable } from 'rxjs';
 import { httpRequest$ } from '../common/reactive/http-request';
 import { ModelRequest, modelPayload } from './model-request';
-import { chatGpt } from './providers/chatgpt';
 import { openRouter } from './providers/openrouter';
 import { providerFailure } from './providers/provider-error';
 
-const providers = { openrouter: openRouter, chatgpt: chatGpt };
+const providers = { openrouter: openRouter };
 const requestTimeoutMs = 55_000;
 
 @Injectable()
