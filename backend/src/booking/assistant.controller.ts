@@ -4,7 +4,7 @@ import { concatMap, from, map, of } from 'rxjs';
 import { z } from 'zod';
 import { responseFormat } from '../ai/model-request';
 import { AnalysisAccessService } from '../ai/analysis-access.service';
-import { UsageStore } from '../ai/usage-store';
+import { ownerDailyLimit, UsageStore } from '../ai/usage-store';
 import { SessionService } from '../auth/session.service';
 import { withClientDisconnect$ } from '../http/client-request';
 import { SchemaPipe } from '../http/schema.pipe';
@@ -37,7 +37,7 @@ export class AssistantController {
   @Get('assistant/usage')
   async currentUsage(@Req() req: Request) {
     const session = this.sessions.require(req);
-    return { used: await this.usage.current(session.user.id), limit: Number(process.env.AI_OWNER_DAILY_LIMIT || 5), resets: 'UTC' };
+    return { used: await this.usage.current(session.user.id), limit: ownerDailyLimit, resets: 'UTC' };
   }
   @Post('assistant')
   @HttpCode(200)

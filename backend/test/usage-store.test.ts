@@ -42,6 +42,7 @@ test('quota and duplicate requests roll back without dispatching', async () => {
 test('usage migration parses as PostgreSQL', async () => {
   const sql = readFileSync(resolve(__dirname, '../../migrations/20261221195752_create_ai_usage.sql'), 'utf8');
   await parse(sql);
+  await parse(readFileSync(resolve(__dirname, '../../migrations/20261222172904_owner_quota_exemption.sql'), 'utf8'));
 });
 
 test('disabled free-only guard blocks reservations', async () => {

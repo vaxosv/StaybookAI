@@ -19,6 +19,8 @@ export interface GenerationUsage {
 }
 
 /** Usage reservations serialize across API instances using a transaction-scoped lock. */
+export const ownerDailyLimit = Number(process.env.AI_OWNER_DAILY_LIMIT || 10);
+
 export class UsageStore {
   constructor(private readonly pool: Pool) {}
 
@@ -34,7 +36,7 @@ export class UsageStore {
       const existing = await client.query('SELECT id FROM staybook_ai_requests WHERE owner_id=$1 AND idempotency_key=$2', [ownerId, idempotencyKey]);
       if (existing.rowCount) throw new ConflictException('This message was already submitted. Edit it before trying again.');
       const counts = await client.query<{ owner_count: string; global_count: string; minute_count: string }>(`
-        SELECT count(*) FILTER (WHERE owner_id=$1 AND created_at >= date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') AS owner_count,
+        SELECT count(*) FILTER (WHERE owner_id=$1 AND NOT owner_quota_exempt AND created_at >= date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') AS owner_count,
           count(*) FILTER (WHERE created_at >= date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') AS global_count,
           count(*) FILTER (WHERE created_at > now() - interval '1 minute') AS minute_count
         FROM staybook_ai_requests`, [ownerId]);
@@ -75,7 +77,7 @@ export class UsageStore {
   }
 
   async current(ownerId: string) {
-    const result = await this.pool.query<{ used: string }>(`SELECT count(*) AS used FROM staybook_ai_requests WHERE owner_id=$1 AND created_at >= date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'`, [ownerId]);
+    const result = await this.pool.query<{ used: string }>(`SELECT count(*) AS used FROM staybook_ai_requests WHERE owner_id=$1 AND NOT owner_quota_exempt AND created_at >= date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'`, [ownerId]);
     return Number(result.rows[0].used);
   }
 }
