@@ -28,7 +28,13 @@ function paidAmount(text: string) {
   return cents <= 10000000000 ? cents : null;
 }
 
-export function bookingConversation(draft: Draft | null, context: Context, text: string, today: string) {
+export function bookingConversation(
+  draft: Draft | null,
+  context: Context,
+  text: string,
+  today: string,
+  showOptions = false,
+) {
   if (draft?.existingBookingId != null || !context.properties.length)
     return prepareReservation(draft, context);
 
@@ -47,9 +53,7 @@ export function bookingConversation(draft: Draft | null, context: Context, text:
         : ''),
     priceCents: total,
     paymentStatus:
-      paid !== null && total === paid
-        ? ('paid' as const)
-        : (draft?.paymentStatus ?? 'unpaid'),
+      paid !== null && total === paid ? ('paid' as const) : (draft?.paymentStatus ?? 'unpaid'),
     notes: draft?.notes ?? '',
     contact: draft?.contact ?? '',
     checkoutTime: draft?.checkoutTime ?? '',
@@ -69,11 +73,14 @@ export function bookingConversation(draft: Draft | null, context: Context, text:
   ) {
     fields.propertyId = null;
   }
-  const result = prepareReservation(fields, context);
-  if (result.action === 'reservation') return result;
-  const propertyId =
-    context.properties.find((p) => p.id === fields.propertyId)?.id ??
-    (context.properties.length === 1 ? context.properties[0].id : '');
+  if (!showOptions) {
+    const result = prepareReservation(fields, context);
+    if (result.action === 'reservation') return result;
+  }
+  const propertyId = showOptions
+    ? ''
+    : (context.properties.find((p) => p.id === fields.propertyId)?.id ??
+      (context.properties.length === 1 ? context.properties[0].id : ''));
   const {
     checkoutTime,
     guest: guestName,
@@ -86,7 +93,11 @@ export function bookingConversation(draft: Draft | null, context: Context, text:
   return {
     action: 'none' as const,
     data: '',
-    message: propertyId ? 'Complete the missing details below.' : 'Which apartment is this stay for?',
+    message: showOptions
+      ? 'Select an apartment to start a booking.'
+      : propertyId
+        ? 'Complete the missing details below.'
+        : 'Which apartment is this stay for?',
     bookingDraft: {
       guest: guestName,
       contact,

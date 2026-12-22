@@ -9,7 +9,7 @@ function normalize(name: string) {
 
 export function BookingPicker({ draft, workspace }: { draft: ChatBooking; workspace: Workspace }) {
   const {
-    records: { properties },
+    records: { properties, bookings },
     setProposal,
     busy,
     reviewStay,
@@ -23,11 +23,28 @@ export function BookingPicker({ draft, workspace }: { draft: ChatBooking; worksp
   const [price, setPrice] = useState(draft.priceCents === null ? '' : String(draft.priceCents / 100));
   const selected = properties.find((p) => p.id === propertyId);
   const datesValid = checkIn && checkOut && checkOut > checkIn;
+  const available = properties.filter(
+    (p) =>
+      !checkIn ||
+      !bookings.some(
+        (b) =>
+          !b.canceled &&
+          b.propertyId === p.id &&
+          b.checkOut > checkIn &&
+          (datesValid ? b.checkIn < checkOut : b.checkIn <= checkIn),
+      ),
+  );
+  const conflict = selected && !available.includes(selected);
   const complete =
-    guest.trim() && datesValid && price !== '' && Number(price) >= 0 && Number(price) <= 100000000;
+    !conflict &&
+    guest.trim() &&
+    datesValid &&
+    price !== '' &&
+    Number(price) >= 0 &&
+    Number(price) <= 100000000;
 
   function review(id: string) {
-    if (!complete || !properties.some((p) => p.id === id)) return;
+    if (!complete || !available.some((p) => p.id === id)) return;
     const data = {
       ...draft,
       propertyId: id,
@@ -47,12 +64,12 @@ export function BookingPicker({ draft, workspace }: { draft: ChatBooking; worksp
 
   function typedChoice() {
     const name = normalize(choice);
-    const matches = properties.filter((p) => normalize(p.name) === name);
+    const matches = available.filter((p) => normalize(p.name) === name);
     const ordinal = ['first', 'second', 'third', 'fourth', 'fifth'].indexOf(
       name.replace(/^the /, '').replace(/ one$/, ''),
     );
     const index = /^\d+$/.test(name) ? Number(name) - 1 : ordinal;
-    const match = matches.length === 1 ? matches[0] : matches.length ? undefined : properties[index];
+    const match = matches.length === 1 ? matches[0] : matches.length ? undefined : available[index];
     if (match) choose(match.id);
     else setHint('Choose an apartment from the list above.');
   }
@@ -68,12 +85,28 @@ export function BookingPicker({ draft, workspace }: { draft: ChatBooking; worksp
     >
       <strong>
         {guest || 'New stay'}
-        {price !== '' && ' · ' + dollars(Math.round(Number(price) * 100))} · {draft.paymentStatus}
+        {price !== '' && ' · ' + dollars(Math.round(Number(price) * 100)) + ' · ' + draft.paymentStatus}
       </strong>
       {!selected ? (
         <>
+          <div className="availability-summary" role="status">
+            {checkIn ? (
+              <>
+                {available.length ? 'Available' : 'No apartments available'}
+                {datesValid ? ` from ${checkIn} to ${checkOut}` : ` for the night of ${checkIn}`}
+              </>
+            ) : (
+              'Choose a check-in date to check availability.'
+            )}
+          </div>
+          {(!checkIn || !available.length) && (
+            <label>
+              Check-in
+              <input type="date" value={checkIn} onChange={(e) => setCheckIn(e.target.value)} />
+            </label>
+          )}
           <div className="apartment-choices" role="group" aria-label="Choose an apartment">
-            {properties.map((p, index) => (
+            {available.map((p, index) => (
               <button type="button" key={p.id} disabled={busy} onClick={() => choose(p.id)}>
                 <span>
                   {index + 1}. {p.name}
@@ -82,15 +115,17 @@ export function BookingPicker({ draft, workspace }: { draft: ChatBooking; worksp
               </button>
             ))}
           </div>
-          <div className="choice-input">
-            <input
-              aria-label="Apartment name or number"
-              placeholder="Name or number"
-              value={choice}
-              onChange={(e) => setChoice(e.target.value)}
-            />
-            <button disabled={busy || !choice.trim()}>Select</button>
-          </div>
+          {available.length > 0 && (
+            <div className="choice-input">
+              <input
+                aria-label="Apartment name or number"
+                placeholder="Name or number"
+                value={choice}
+                onChange={(e) => setChoice(e.target.value)}
+              />
+              <button disabled={busy || !choice.trim()}>Select</button>
+            </div>
+          )}
           {hint && <p role="alert">{hint}</p>}
         </>
       ) : (
@@ -118,6 +153,9 @@ export function BookingPicker({ draft, workspace }: { draft: ChatBooking; worksp
             Check-out
             <input type="date" required value={checkOut} onChange={(e) => setCheckOut(e.target.value)} />
           </label>
+          {conflict && (
+            <p role="alert">This apartment is booked during your stay. Change the apartment or dates.</p>
+          )}
           {checkIn && checkOut && !datesValid && <p>Checkout must be after check-in.</p>}
           {draft.priceCents === null && (
             <label>

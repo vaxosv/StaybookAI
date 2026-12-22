@@ -718,3 +718,13 @@ textarea:focus-visible {
   grid-template-columns: 1fr auto;
   gap: 6px;
 }
+.availability-summary {
+  color: #535967;
+  line-height: 1.5;
+}
+.apartment-choices button span {
+  font-weight: 600;
+}
+.apartment-choices button small {
+  color: #626774;
+}

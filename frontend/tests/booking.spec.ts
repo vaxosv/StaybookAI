@@ -133,3 +133,41 @@ for (const choice of ['tap', 'first one', "Taylor’s apartment"]) {
     expect(calls).toBe(1);
   });
 }
+
+test('availability offers only free apartments and rechecks the full stay before review', async ({page}) => {
+  const draft = {guest:'Lulu',checkIn:'2026-12-24',checkOut:'',propertyId:'',priceCents:null,contact:'',notes:'',paymentStatus:'unpaid'};
+  const properties = ['Busy','Central','Tbilisi'].map(name=>({id:name,name,address:'',notes:''}));
+  const bookings = [
+    {propertyId:'Busy',checkIn:'2026-12-24',checkOut:'2026-12-26'},
+    {propertyId:'Central',checkIn:'2026-12-23',checkOut:'2026-12-24'},
+    {propertyId:'Central',checkIn:'2026-12-25',checkOut:'2026-12-27'},
+    {propertyId:'Tbilisi',checkIn:'2026-12-24',checkOut:'2026-12-27',canceled:1}
+  ].map((b,i)=>({guest:'Sample',contact:'',notes:'',paymentStatus:'paid',id:String(i),priceCents:1000,canceled:0,...b}));
+  let calls=0;
+  await page.route('**/api/**',route=>{
+    const path=new URL(route.request().url()).pathname;
+    if(path==='/api/session')return route.fulfill({json:{name:'Owner'}});
+    if(path==='/api/booking')return route.fulfill({json:{properties,bookings,expenses:[],payments:[]}});
+    if(path==='/api/booking/assistant'){
+      calls++;
+      return route.fulfill({json:{action:'none',message:'Select an apartment to start a booking.',data:'',bookingDraft:draft}});
+    }
+    return route.fulfill({status:404});
+  });
+  await page.goto('/dashboard');
+  await page.getByLabel('Your message').fill('give me options');
+  await page.getByRole('button',{name:'Send message'}).click();
+  const options=page.getByRole('group',{name:'Choose an apartment'});
+  await expect(options.getByRole('button')).toHaveCount(2);
+  await options.getByRole('button',{name:'Central'}).click();
+  await expect(page.getByLabel('Check-in',{exact:true})).toHaveValue('2026-12-24');
+  await page.getByLabel('Check-out',{exact:true}).fill('2026-12-26');
+  await page.getByLabel('Total price (USD)').fill('150');
+  await expect(page.getByRole('button',{name:'Review booking'})).toBeDisabled();
+  await page.getByRole('button',{name:'Central · Change'}).click();
+  await expect(options.getByRole('button')).toHaveCount(1);
+  await options.getByRole('button',{name:'Tbilisi'}).click();
+  await expect(page.getByText('Lulu',{exact:true})).toBeVisible();
+  await expect(page.getByText('$150.00',{exact:true})).toBeVisible();
+  expect(calls).toBe(1);
+});
