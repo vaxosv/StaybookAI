@@ -27,17 +27,20 @@
   font-size: 22px;
   font-weight: 760;
   letter-spacing: -1.2px;
+  border-radius: 9px;
+  padding: 6px 8px;
 }
 .workspaceBar nav {
   display: flex;
-  gap: 24px;
+  gap: 8px;
   align-self: stretch;
   overflow: auto;
 }
 .workspaceBar nav a {
   color: #626774;
   border-bottom: 3px solid transparent;
-  padding: 3px 1px 0;
+  border-radius: 8px 8px 0 0;
+  padding: 8px 12px;
   text-transform: capitalize;
 }
 .workspaceBar a:hover,
@@ -56,6 +59,10 @@
 .headActions a {
   width: 36px;
   height: 36px;
+  border-radius: 9px;
+}
+.headActions a:hover {
+  background-color: #fff6f0;
 }
 .workspaceBar button {
   padding: 8px 12px;
@@ -89,7 +96,7 @@
     gap: 12px;
   }
   .workspaceBar nav {
-    gap: 13px;
+    gap: 4px;
   }
   .workspaceBar button span {
     display: none;
@@ -110,7 +117,7 @@
   .workspaceBar nav a {
     flex-direction: column;
     gap: 4px;
-    padding: 8px 1px;
+    padding: 8px 6px;
     font-size: 11px;
   }
   .workspaceBar .assistantShortcut {

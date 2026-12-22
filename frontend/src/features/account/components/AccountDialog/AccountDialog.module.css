@@ -17,6 +17,12 @@
 }
 .exit {
   float: right;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
 }
 .option {
   display: block;
