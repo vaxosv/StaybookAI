@@ -20,7 +20,7 @@ test('shared client accounts provider usage and sends free-only model', async t 
   const { finishes, client } = fixture();
   t.mock.method(globalThis, 'fetch', async (_url: string, init: RequestInit) => {
     const body = JSON.parse(String(init.body));
-    assert.equal(body.model, 'openrouter/free');
+    assert.equal(body.model, 'z-ai/glm-5.3:free');
     assert.notEqual(body.user, 'owner');
     assert.equal(body.provider.require_parameters, true);
     assert.equal(body.provider.data_collection, 'deny');

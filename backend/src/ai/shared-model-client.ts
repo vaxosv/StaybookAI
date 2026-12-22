@@ -24,7 +24,7 @@ export class SharedModelClient {
     if (!Object.values(this.limits).every(value => Number.isSafeInteger(value) && value > 0)) throw new ServiceUnavailableException('AI usage limits are not configured.');
     if (!this.key || !this.userSalt) throw new ServiceUnavailableException('AI assistant is unavailable.');
     if (signal.aborted) throw new ServiceUnavailableException('The request was canceled.');
-    const model = 'openrouter/free';
+    const model = 'z-ai/glm-5.3:free';
     const record = await this.usage.reserve(owner, idempotencyKey, model, this.limits);
     const traceUser = createHmac('sha256', this.userSalt).update('staybook-langfuse-user:').update(owner).digest('hex');
     const generation = propagateAttributes({ userId: traceUser }, () => startObservation(

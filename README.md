@@ -34,7 +34,7 @@ Live Google sign-in and AI-provider access require verification with configured 
 
 ## Shared AI configuration
 
-The backend uses the single server-only `OPENROUTER_API_KEY` with the `openrouter/free` router, zero-price limits, no-data-collection and zero-data-retention routing. OpenRouter can select different providers, and privacy settings can affect retention exceptions; review provider terms, privacy settings, and applicable data transfer requirements before sending real guest data. Store the key as an Amplify secret in each environment. Do not put the key into Git, browser variables or client-side code. `SESSION_SECRET` is also used to pseudonymize owner IDs sent to OpenRouter.
+The backend uses the single server-only `OPENROUTER_API_KEY` with `z-ai/glm-5.3:free`, zero-price limits, no-data-collection and zero-data-retention routing. OpenRouter can select different providers, and privacy settings can affect retention exceptions; review provider terms, privacy settings, and applicable data transfer requirements before sending real guest data. Store the key as an Amplify secret in each environment. Do not put the key into Git, browser variables or client-side code. `SESSION_SECRET` is also used to pseudonymize owner IDs sent to OpenRouter.
 
 Daily quotas reset at midnight UTC. `AI_OWNER_DAILY_LIMIT` defaults to 5, `AI_GLOBAL_DAILY_LIMIT` to 40, and `AI_GLOBAL_MINUTE_LIMIT` to 10. These are conservative initial values and may be changed through server environment variables. They count reserved attempts, including failures. They are distinct from OpenRouter's account-wide limits. A missing key, invalid quota configuration or unavailable free model makes the assistant unavailable without blocking manual booking management.
 
