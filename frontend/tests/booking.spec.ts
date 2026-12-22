@@ -91,3 +91,45 @@ test('assistant displays booking proposal in readable form and confirms only on 
   await page.getByRole('button', { name: 'Confirm change' }).click();
   await expect.poll(() => saved).toBe(true);
 });
+
+for (const choice of ['tap', 'first one', "Taylor’s apartment"]) {
+  test('apartment picker keeps a paid stay without another AI call: ' + choice, async ({page}) => {
+    const properties = ["Taylor's apartment", "Taylor's apartment 2"].map((name,i)=>({id:'private-key-'+i,name,address:'Unit '+(i+1),notes:''}));
+    let calls=0;
+    const saves:unknown[]=[];
+    const draft={guest:'Alex',contact:'',priceCents:10000,paymentStatus:'paid',notes:'',propertyId:'',checkIn:choice==='tap'?'':'2027-04-12',checkOut:'2027-04-13'};
+    await page.route('**/api/**',route=>{
+      const path = new URL(route.request().url()).pathname;
+      if (path==='/api/session') return route.fulfill({json:{name:'Host',preview:false,firebase:null}});
+      if (path==='/api/booking') return route.fulfill({json:{properties,bookings:[],expenses:[],payments:[]}});
+      if (path==='/api/booking/assistant') {
+        calls++;
+        return route.fulfill({json:{action:'none',message:'Which apartment is this stay for?',data:'',bookingDraft:draft}});
+      }
+      if(path==='/api/booking/reservation'){
+        saves.push(route.request().postDataJSON());
+        return route.fulfill({json:{id:'saved'}});
+      }
+      return route.fulfill({status:404});
+    });
+    await page.goto('/dashboard');
+    await page.getByLabel('Your message').fill('Alex will stay in the apartment, he payed 100$, he will leave tomorrow');
+    await page.getByRole('button',{name:'Send message'}).click();
+    await expect(page.getByText('Alex · $100.00 · paid')).toBeVisible();
+    if(choice==='tap'){
+      await page.getByRole('button',{name:/Unit 2/}).click();
+      await page.getByLabel('Check-in',{exact:true}).fill('2027-04-12');
+      await page.getByRole('button',{name:'Review booking'}).click();
+    }else{
+      await page.getByLabel('Apartment name or number').fill(choice);
+      await page.getByRole('button',{name:'Select',exact:true}).click();
+    }
+    await expect(page.getByText('$100.00',{exact:true})).toBeVisible();
+    await expect(page.getByText(/private-key/)).toHaveCount(0);
+    expect(saves).toHaveLength(0);
+    await page.getByRole('button',{name:'Confirm change'}).click();
+    await expect.poll(()=>saves.length).toBe(1);
+    expect(saves[0]).toEqual({data:{...draft,propertyId:properties[choice==='tap'?1:0].id,checkIn:'2027-04-12'}});
+    expect(calls).toBe(1);
+  });
+}

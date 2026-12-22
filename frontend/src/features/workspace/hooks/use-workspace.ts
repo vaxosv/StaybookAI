@@ -167,6 +167,16 @@ export function useWorkspace(account: ReturnType<typeof useAccount>) {
       }
     }
   }
+  function reviewStay(data: Omit<Booking, 'id' | 'canceled'>) {
+    followConversationRef.current = true;
+    const message = 'Review this booking before saving it.';
+    setHistory(h => [
+      ...h,
+      { role: 'user', text: name(data.propertyId) },
+      { role: 'assistant', text: message },
+    ]);
+    setProposal({ action: 'reservation', message, data: JSON.stringify({ data }) });
+  }
   function confirm() {
     if (!proposal || proposal.action === 'none') return;
     void run(async () => {
@@ -240,6 +250,7 @@ export function useWorkspace(account: ReturnType<typeof useAccount>) {
     days,
     name,
     ask,
+    reviewStay,
     confirm,
   };
 }

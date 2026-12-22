@@ -690,3 +690,31 @@ textarea:focus-visible {
   .loading-layout { grid-template-columns: 1fr; padding: 25px 16px; }
   .loading-layout > .loading-panel { display: none; }
 }
+
+.assistant-panel .conversation .booking-picker {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.apartment-choices {
+  display: grid;
+  gap: 6px;
+}
+.apartment-choices button {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+.apartment-choices button:hover {
+  background: #fff0e8;
+  border-color: #e4580a;
+}
+.choice-input {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+}

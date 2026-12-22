@@ -1,3 +1,4 @@
+import { BookingPicker } from './BookingPicker';
 import type { Workspace } from '../../hooks/use-workspace';
 import { ProposalDetails } from '../ProposalDetails/ProposalDetails';
 
@@ -32,7 +33,11 @@ export function AssistantPanel({ workspace }: { workspace: Workspace }) {
         </div>
       </div>
       <p className="assistant-description">Ask about your apartments, bookings, or expenses.</p>
-      {usage && <small>{usage.used} of {usage.limit} daily messages used · resets at midnight UTC</small>}
+      {usage && (
+        <small>
+          {usage.used} of {usage.limit} daily messages used · resets at midnight UTC
+        </small>
+      )}
       <div
         ref={conversationRef}
         className="conversation"
@@ -70,19 +75,22 @@ export function AssistantPanel({ workspace }: { workspace: Workspace }) {
           <div className={'chat-message ' + message.role} key={index}>
             <span>{message.role === 'user' ? 'You' : 'Assistant'}</span>
             <p>{message.text}</p>
-            {message.role === 'assistant' && (
-              <button
-                type="button"
-                className="copy-message"
-                onClick={() => {
-                  void navigator.clipboard
-                    .writeText(message.text)
-                    .catch(() => setChatError('Could not copy. Select the text and copy it manually.'));
-                }}
-              >
-                Copy text
-              </button>
-            )}
+            {message.role === 'assistant' &&
+              !(proposal?.bookingDraft && index === history.length - 1) && (
+                <button
+                  type="button"
+                  className="copy-message"
+                  onClick={() => {
+                    void navigator.clipboard
+                      .writeText(message.text)
+                      .catch(() =>
+                        setChatError('Could not copy. Select the text and copy it manually.'),
+                      );
+                  }}
+                >
+                  Copy text
+                </button>
+              )}
           </div>
         ))}
         {pendingMessage && (
@@ -104,6 +112,7 @@ export function AssistantPanel({ workspace }: { workspace: Workspace }) {
             </p>
           </div>
         )}
+        {proposal?.bookingDraft && <BookingPicker draft={proposal.bookingDraft} workspace={workspace} />}
         {proposal && proposal.action !== 'none' && (
           <div className="proposal-card">
             <strong>Review proposed {proposal.action.replace('-', ' ')}</strong>
@@ -129,19 +138,21 @@ export function AssistantPanel({ workspace }: { workspace: Workspace }) {
           {chatError}
         </p>
       )}
-      <form onSubmit={ask}>
-        <label htmlFor="question">Your message</label>
-        <textarea
-          id="question"
-          required
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-          placeholder="Ask about your properties…"
-        />
-        <button className="primary" disabled={busy || !question.trim()}>
-          {chatLoading ? 'Thinking…' : 'Send message'}
-        </button>
-      </form>
+      {!proposal?.bookingDraft && (
+        <form onSubmit={ask}>
+          <label htmlFor="question">Your message</label>
+          <textarea
+            id="question"
+            required
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            placeholder="Ask about your properties…"
+          />
+          <button className="primary" disabled={busy || !question.trim()}>
+            {chatLoading ? 'Thinking…' : 'Send message'}
+          </button>
+        </form>
+      )}
       <small>
         AI actions require your confirmation. Your request and records are sent to the AI service.
       </small>

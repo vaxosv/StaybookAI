@@ -1,3 +1,4 @@
+import { bookingConversation, friendlyMessage } from '../src/booking/booking-conversation';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { prepareReservation, reservationDraft } from '../src/booking/reservation-proposal';
@@ -51,4 +52,39 @@ test('an unrecognized edit never becomes a new stay and known edits retain their
   assert.equal(prepareReservation(edit, context).action, 'none');
   const proposal = prepareReservation(edit, { ...context, bookings: [{ id: 'prior', canceled: 0 }] });
   assert.equal(JSON.parse(proposal.data).id, 'prior');
+});
+
+test('an informal paid stay retains the guest, amount and departure even if AI only asks for an apartment', () => {
+  const context = { properties: [studio, { id: 'other', name: 'Studio 2' }], bookings: [] };
+  const text = 'Alex will stay in the apartment, he payed 100$, he will leave tomorrow';
+  for (const input of [
+    null,
+    { ...stay, guest: 'Alex', priceCents: null, paymentStatus: 'unpaid' as const },
+  ]) {
+    const result = bookingConversation(input, context, text, '2026-12-31');
+    assert.ok('bookingDraft' in result);
+    assert.equal(result.bookingDraft.guest, 'Alex');
+    assert.equal(result.bookingDraft.priceCents, 10000);
+    assert.equal(result.bookingDraft.paymentStatus, 'paid');
+    assert.equal(result.bookingDraft.checkOut, '2027-01-01');
+    assert.equal(result.bookingDraft.propertyId, '');
+    assert.doesNotMatch(result.message, /ID|price/i);
+  }
+});
+
+test('a deposit is not a booking total and record identifiers stay out of replies', () => {
+  const result = bookingConversation(
+    null,
+    context,
+    'Alex will stay tonight, paid $20 deposit',
+    '2026-12-31',
+  );
+  assert.ok('bookingDraft' in result);
+  assert.equal(result.bookingDraft.priceCents, null);
+  assert.equal(result.bookingDraft.paymentStatus, 'unpaid');
+  const id = 'e65e9d11-7800-45e0-bddb-3b0b410bff89';
+  assert.equal(
+    friendlyMessage('Staying at ' + id, { properties: [{ id, name: 'Loft' }], bookings: [] }),
+    'Staying at Loft',
+  );
 });
