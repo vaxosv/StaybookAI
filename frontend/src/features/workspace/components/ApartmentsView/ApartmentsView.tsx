@@ -32,7 +32,7 @@ export function ApartmentsView({ workspace }: { workspace: Workspace }) {
       </div>
       {propertyFormOpen && (
         <>
-          <p>{propertyEdit ? 'Edit apartment details.' : 'Add each place you manage.'}</p>
+
           <form
             className="form-grid"
             onSubmit={(e) => {
@@ -113,7 +113,7 @@ export function ApartmentsView({ workspace }: { workspace: Workspace }) {
             </button>
           </div>
         ))}
-        {!records.properties.length && <p>No apartments yet. Add your first one to get started.</p>}
+        {!records.properties.length && <p>No apartments yet.</p>}
       </div>
     </section>
   );

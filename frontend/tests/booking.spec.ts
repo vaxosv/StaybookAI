@@ -64,7 +64,7 @@ test('overview highlights relevant bookings and opens the selected record', asyn
   });
   await page.goto('/');
   const overview = page.getByRole('region', { name: 'Daily overview' });
-  await expect(overview.getByText('Alex · Garden')).toHaveCount(3);
+  await expect(overview.getByText('Alex · Garden')).toHaveCount(1);
   await expect(overview.getByText('Sam · Garden')).toBeVisible();
   await expect(overview.getByText('Canceled')).toHaveCount(0);
   await overview.getByRole('button', { name: /Alex · Garden/ }).first().click();

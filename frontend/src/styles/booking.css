@@ -20,7 +20,9 @@ body {
     animation: session-fade 180ms 180ms backwards;
   }
   @keyframes session-fade {
-    from { opacity: 0; }
+    from {
+      opacity: 0;
+    }
   }
 }
 button,
@@ -98,68 +100,20 @@ header h1 {
 .shell > main {
   max-width: 1450px;
   margin: auto;
-  padding: 38px 5%;
+  padding: 26px 4%;
 }
-.intro {
-  display: flex;
-  justify-content: space-between;
-  gap: 25px;
-  align-items: end;
-  margin-bottom: 25px;
-}
-.intro h2 {
-  font-size: 32px;
-  letter-spacing: -1px;
-  margin: 8px 0;
-}
-.intro p {
-  margin-bottom: 0;
-}
-.stats {
-  display: flex;
-  gap: 38px;
-}
-.stats div {
-  display: grid;
-  gap: 6px;
-}
-.stats strong {
-  font-size: 23px;
-}
-.stats span,
 small {
   color: #858993;
   font-size: 12px;
 }
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 330px;
+  grid-template-columns: minmax(0, 1fr) 310px;
   gap: 20px;
   align-items: start;
 }
 .content {
   min-width: 0;
-}
-.content nav {
-  display: flex;
-  gap: 8px;
-  overflow: auto;
-  margin-bottom: 15px;
-}
-.content nav a {
-  color: inherit;
-  text-decoration: none;
-  border-radius: 9px;
-  padding: 10px 14px;
-  text-transform: capitalize;
-  white-space: nowrap;
-  border: 0;
-  background: transparent;
-}
-.content nav a[aria-current="page"] {
-  background: #fff0e8;
-  color: #e4580a;
-  font-weight: 700;
 }
 .card {
   background: white;
@@ -175,38 +129,6 @@ small {
 }
 .card p {
   font-size: 14px;
-}
-.calendar {
-  overflow-x: auto;
-}
-.weekdays,
-.days {
-  min-width: 500px;
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-}
-.weekdays span {
-  font-size: 12px;
-  color: #8e929b;
-  padding: 12px;
-}
-.day {
-  min-height: 85px;
-  border-top: 1px solid #e7e8ec;
-  border-right: 1px solid #f0f1f3;
-  padding: 9px;
-  font-size: 12px;
-}
-.day span {
-  display: block;
-  background: #fff0e8;
-  color: #bc4709;
-  margin-top: 5px;
-  padding: 4px;
-  border-radius: 4px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .inline {
   display: flex;
@@ -248,7 +170,6 @@ label {
 }
 /* Assistant panel and conversation */
 .assistant-panel {
-  margin-top: 51px;
   min-width: 0;
 }
 .assistant-heading {
@@ -258,20 +179,6 @@ label {
 }
 .assistant-heading h2 {
   margin: 3px 0 0;
-}
-.assistant-icon {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  flex: none;
-  border-radius: 12px;
-  background: #fff0e8;
-  color: #d95a14;
-  font-size: 20px;
-}
-.assistant-description {
-  margin: 14px 0 18px;
 }
 .conversation {
   display: flex;
@@ -289,12 +196,6 @@ label {
 .conversation > * {
   flex: 0 0 auto;
 }
-.chat-welcome {
-  padding: 16px;
-  background: #f7f8fa;
-  border-radius: 12px;
-}
-.chat-welcome strong,
 .chat-message > span {
   font-size: 12px;
 }
@@ -449,30 +350,6 @@ dialog::backdrop {
   .shell > main {
     padding: 25px 16px;
   }
-  .intro {
-    display: block;
-  }
-  .intro h2 {
-    font-size: 27px;
-  }
-  .stats {
-    margin-top: 22px;
-    gap: 20px;
-  }
-  .stats strong {
-    font-size: 19px;
-  }
-  .layout {
-    display: flex;
-    flex-direction: column-reverse;
-  }
-  .content,
-  .assistant-panel {
-    width: 100%;
-  }
-  .assistant-panel {
-    margin-top: 0;
-  }
   .card {
     padding: 18px;
   }
@@ -490,10 +367,6 @@ dialog::backdrop {
 @media (max-width: 420px) {
   .form-grid {
     grid-template-columns: 1fr;
-  }
-  .stats {
-    justify-content: space-between;
-    gap: 8px;
   }
   .inline {
     flex-wrap: wrap;
@@ -527,109 +400,6 @@ textarea:focus-visible {
   white-space: pre-wrap;
 }
 
-/* Keep the assistant available like a desktop app while the workspace scrolls. */
-@media (min-width: 801px) {
-  .intro {
-    padding-right: 350px;
-    flex-wrap: wrap;
-  }
-  .stats {
-    flex-wrap: wrap;
-    gap: 16px 28px;
-  }
-  .assistant-panel {
-    position: fixed;
-    z-index: 2;
-    top: 100px;
-    bottom: 16px;
-    right: max(5%, calc((100vw - 1450px) / 2 + 72.5px));
-    width: 330px;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-  .assistant-panel .conversation {
-    flex: 1 1 auto;
-    min-height: 0;
-    max-height: none;
-  }
-  .assistant-panel form,
-  .assistant-panel > small,
-  .assistant-heading,
-  .assistant-description {
-    flex-shrink: 0;
-  }
-  .assistant-panel textarea {
-    min-height: 70px;
-    max-height: 120px;
-  }
-  .assistant-panel form {
-    margin: 12px 0;
-  }
-  .assistant-description {
-    margin-bottom: 12px;
-  }
-}
-
-@media (min-width: 801px) and (max-height: 550px) {
-  .assistant-panel {
-    position: static;
-    width: auto;
-    height: auto;
-    margin-top: 51px;
-  }
-  .assistant-panel .conversation {
-    max-height: 300px;
-  }
-  .intro {
-    padding-right: 0;
-  }
-}
-
-.overview-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 18px;
-}
-.overview-group {
-  background: #f7f8fa;
-  border-radius: 10px;
-  padding: 12px;
-  min-width: 0;
-}
-.overview-group > strong {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 13px;
-  margin-bottom: 8px;
-}
-.overview-group > small {
-  display: block;
-}
-.overview-booking {
-  display: block;
-  width: 100%;
-  text-align: left;
-  margin-top: 6px;
-  font-size: 12px;
-  overflow-wrap: anywhere;
-}
-.overview-booking small {
-  display: block;
-  margin-top: 3px;
-}
-.overview-note {
-  margin: 14px 0 0;
-  font-size: 12px !important;
-}
-.copy-message {
-  margin-top: 5px;
-  padding: 4px 8px;
-  font-size: 11px;
-}
 .proposal-details {
   margin: 12px 0;
 }
@@ -665,7 +435,7 @@ textarea:focus-visible {
 .loading-layout {
   max-width: 1450px;
   margin: auto;
-  padding: 38px 5%;
+  padding: 26px 4%;
   display: grid;
   grid-template-columns: 1fr 330px;
   gap: 20px;
@@ -687,8 +457,13 @@ textarea:focus-visible {
   border-radius: 14px;
 }
 @media (max-width: 800px) {
-  .loading-layout { grid-template-columns: 1fr; padding: 25px 16px; }
-  .loading-layout > .loading-panel { display: none; }
+  .loading-layout {
+    grid-template-columns: 1fr;
+    padding: 25px 16px;
+  }
+  .loading-layout > .loading-panel {
+    display: none;
+  }
 }
 
 .assistant-panel .conversation .booking-picker {
@@ -727,4 +502,457 @@ textarea:focus-visible {
 }
 .apartment-choices button small {
   color: #626774;
+}
+
+.workspace-bar {
+  padding: 0 max(4%, calc((100vw - 1334px) / 2));
+  min-height: 70px;
+  gap: 24px;
+  font:
+    530 14px 'Inter Variable',
+    sans-serif;
+}
+.workspace-bar + main {
+  font-family: 'Inter Variable', system-ui, sans-serif;
+  font-size: 14px;
+}
+.workspace-bar a,
+.workspace-bar button,
+.month-actions,
+.month-actions button,
+.new-stay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: inherit;
+  text-decoration: none;
+}
+.workspace-brand {
+  font-size: 22px;
+  font-weight: 760;
+  letter-spacing: -1.2px;
+}
+.workspace-bar nav {
+  display: flex;
+  gap: 24px;
+  align-self: stretch;
+  overflow: auto;
+}
+.workspace-bar nav a {
+  color: #626774;
+  border-bottom: 3px solid transparent;
+  padding: 3px 1px 0;
+  text-transform: capitalize;
+}
+.workspace-bar a:hover,
+.workspace-bar a[aria-current] {
+  color: #bc4709;
+  border-color: #e4580a;
+}
+.workspace-bar .workspace-brand[aria-current] {
+  color: inherit;
+}
+.workspace-bar .head-actions a {
+  width: 36px;
+  height: 36px;
+}
+.workspace-bar button {
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.workspace-bar button span {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workspace-bar a:focus-visible {
+  outline: 2px solid #e4580a;
+  outline-offset: -2px;
+}
+.workspace-side {
+  position: sticky;
+  top: 18px;
+  min-width: 0;
+}
+.overview h2 {
+  font-size: 26px;
+  margin: 0;
+  letter-spacing: -1px;
+}
+.overview time {
+  color: #626774;
+  font-size: 13px;
+  font-weight: 450;
+  letter-spacing: 0;
+}
+.overview h2 time {
+  margin-left: 8px;
+}
+.new-stay {
+  font-weight: 600;
+  font-size: 13px;
+}
+.overview-card {
+  padding: 0;
+  margin: 17px 0 20px;
+  overflow: hidden;
+}
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.overview-grid button {
+  border: none;
+  border-radius: 0;
+  text-align: left;
+  padding: 17px 20px;
+  display: grid;
+  gap: 6px;
+}
+.overview-grid button + button {
+  border-left: 1px solid #e7e8ec;
+}
+.overview-grid span {
+  font-size: 13px;
+  color: #626774;
+}
+.overview-grid strong {
+  font-size: 24px;
+  letter-spacing: -0.8px;
+}
+.overview-grid button[aria-pressed='true'] {
+  background: #fff0e8;
+  color: #bc4709;
+}
+.stay-list {
+  max-height: 182px;
+  overflow: auto;
+}
+.stay-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  border: 0;
+  border-top: 1px solid #e7e8ec;
+  border-radius: 0;
+  width: 100%;
+  text-align: left;
+  padding: 13px 18px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.stay-line span {
+  margin-left: auto;
+  font-size: 12px;
+  color: #ad4006;
+}
+.workspace-bar + main button:not(.primary):hover {
+  background-color: #fff6f0;
+}
+.month-card {
+  padding: 18px 20px;
+}
+.month-card input {
+  border: 0;
+  padding: 6px 0;
+  font-weight: 650;
+  font-size: 18px;
+  letter-spacing: -0.5px;
+  max-width: 55%;
+}
+.month-actions {
+  gap: 4px;
+}
+.month-actions button {
+  font-size: 13px;
+  height: 34px;
+  padding: 7px;
+}
+.weekdays,
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.weekdays span {
+  color: #626774;
+  font-size: 12px;
+  padding: 18px 0 10px;
+  text-align: center;
+}
+.days {
+  gap: 1px;
+  border: 1px solid #e7e8ec;
+  background: #e7e8ec;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.day {
+  min-height: 78px;
+  background: white;
+  padding: 6px;
+  font-size: 12px;
+}
+.day.blank,
+.day:nth-child(7n),
+.day:nth-child(7n + 1) {
+  background: #f9fafb;
+}
+.day strong {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  font-weight: 550;
+}
+.day strong[aria-current] {
+  background: #e4580a;
+  color: white;
+  border-radius: 50%;
+}
+.day button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 4px 5px;
+  margin-top: 3px;
+  border: none;
+  border-radius: 4px;
+  background: #fff0e8;
+  color: #ad4006;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.workspace-side .card {
+  padding: 19px;
+}
+.workspace-side h2 {
+  font-size: 17px;
+  letter-spacing: -0.5px;
+  margin: 0;
+}
+.workspace-side small {
+  color: #626774;
+}
+.assistant-heading small {
+  margin-left: auto;
+  font-size: 11px;
+}
+.assistant-panel .conversation {
+  max-height: clamp(260px, calc(100dvh - 270px), 580px);
+  margin-top: 16px;
+  scrollbar-gutter: auto;
+  padding: 0;
+}
+.assistant-panel .suggestion {
+  margin: 0 0 6px;
+  background: #f6f7f9;
+  border: 0;
+  min-height: 38px;
+  align-items: center;
+}
+.assistant-panel > form {
+  position: relative;
+  margin: 10px 0;
+}
+.assistant-panel > form textarea {
+  resize: none;
+  min-height: 88px;
+  padding: 12px 46px 12px 10px;
+  font-size: 14px;
+}
+.assistant-panel > form button {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 7px;
+  display: grid;
+  place-items: center;
+}
+.assistant-panel > small {
+  font-size: 11px;
+}
+.assistant-panel a,
+.help-page a {
+  color: #ad4006;
+}
+.totals dl {
+  margin: 8px 0 0;
+}
+.totals dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  font-size: 13px;
+  color: #626774;
+}
+.totals dl div + div {
+  border-top: 1px solid #eff0f3;
+}
+.totals dd {
+  margin: 0;
+  font-weight: 620;
+  color: #181a22;
+  font-variant-numeric: tabular-nums;
+}
+.help-page {
+  max-width: 740px;
+  margin: auto;
+}
+.help-page h2 {
+  margin-bottom: 24px;
+  font-size: 25px;
+  letter-spacing: -0.8px;
+}
+.help-page details {
+  border-top: 1px solid #e7e8ec;
+  padding: 16px 0;
+}
+.help-page summary {
+  font-size: 16px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.help-page p {
+  line-height: 1.7;
+  margin: 14px 0;
+}
+@media (max-width: 1050px) {
+  .workspace-bar {
+    gap: 12px;
+  }
+  .workspace-bar nav {
+    gap: 13px;
+  }
+  .workspace-bar button span {
+    display: none;
+  }
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 275px;
+    gap: 14px;
+  }
+  .overview-grid button {
+    padding: 14px 10px;
+  }
+  .overview-grid span {
+    font-size: 12px;
+  }
+  .day {
+    min-height: 62px;
+    padding: 3px;
+  }
+}
+@media (max-width: 860px) {
+  .workspace-bar {
+    flex-wrap: wrap;
+    padding: 12px 16px 0;
+    gap: 6px;
+  }
+  .workspace-bar nav {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .workspace-bar nav a {
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 1px;
+    font-size: 11px;
+  }
+  .layout {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .content,
+  .workspace-side {
+    width: 100%;
+  }
+  .workspace-side {
+    position: static;
+  }
+  .month-card {
+    padding: 12px;
+  }
+  .month-card input {
+    font-size: 15px;
+  }
+  .overview-grid button {
+    padding: 11px 4px;
+    text-align: center;
+    align-content: space-between;
+  }
+  .overview-grid span {
+    font-size: 11px;
+  }
+  .overview-grid strong {
+    font-size: 20px;
+  }
+  .day {
+    padding: 2px;
+    min-height: 54px;
+  }
+  .day button {
+    font-size: 10px;
+    padding: 4px 1px;
+  }
+  .stay-line span {
+    margin-left: 0;
+  }
+  .overview h2 {
+    font-size: 21px;
+  }
+  .overview h2 time {
+    display: block;
+    margin: 4px 0;
+  }
+  .workspace-side .conversation {
+    max-height: 380px;
+  }
+}
+.workspace-bar .assistant-shortcut {
+  display: none;
+}
+.overview-periods {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f9fafb;
+  border-bottom: 1px solid #e7e8ec;
+  color: #626774;
+  font-size: 12px;
+}
+.overview-periods span {
+  padding: 7px 20px;
+}
+.overview-periods span + span {
+  border-left: 1px solid #e7e8ec;
+}
+@media (max-width: 860px) {
+  .workspace-bar .assistant-shortcut {
+    display: inline-flex;
+    background: #fff0e8;
+    color: #bc4709;
+    border: 0;
+  }
+  .overview-periods span {
+    text-align: center;
+    padding: 6px 0;
+  }
+}
+.record-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.record-actions button {
+  font-size: 13px;
+  padding-inline: 12px;
+}
+.booking-search {
+  width: 100%;
+  margin-top: 16px;
 }

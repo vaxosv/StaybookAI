@@ -1,8 +1,8 @@
-import { NavLink } from 'react-router';
+import { useEffect } from 'react';
+import { HelpPage } from './HelpPage';
 import { paths } from '../../../../app/paths';
 import { WorkspaceSkeleton } from './WorkspaceSkeleton';
 import { useWorkspace, type Workspace } from '../../hooks/use-workspace';
-import { dollars } from '../../services/client';
 import { CalendarView } from '../CalendarView/CalendarView';
 import { ApartmentsView } from '../ApartmentsView/ApartmentsView';
 import { BookingsView } from '../BookingsView/BookingsView';
@@ -12,6 +12,7 @@ import { AssistantPanel } from '../AssistantPanel/AssistantPanel';
 import { WorkspaceHeader } from '../WorkspaceHeader/WorkspaceHeader';
 
 const views = {
+  help: HelpPage,
   calendar: CalendarView,
   apartments: ApartmentsView,
   bookings: BookingsView,
@@ -26,12 +27,20 @@ export function WorkspacePage({
   tab: keyof typeof paths;
 }) {
   const workspace = useWorkspace(account);
-  const { records, active, loading, error } = workspace;
+  const { loading, error } = workspace;
+  const { setBookingForm } = workspace;
+  useEffect(() => {
+    if (tab !== 'bookings') setBookingForm(null);
+  }, [tab, setBookingForm]);
   const View = views[tab];
   return (
     <>
-      <WorkspaceHeader account={account} />
-      {loading ? (
+      <WorkspaceHeader account={account} showAssistant={!loading && tab !== 'help'} />
+      {tab === 'help' ? (
+        <main>
+          <HelpPage />
+        </main>
+      ) : loading ? (
         error ? (
           <main>
             <p className="alert" role="alert">
@@ -44,32 +53,6 @@ export function WorkspacePage({
         )
       ) : (
         <main>
-          <section className="intro">
-            <div>
-              <p className="eyebrow">WELCOME BACK</p>
-              <h2>Your stays, in one place.</h2>
-              <p>Manage your apartments and reservations, or ask your assistant for help.</p>
-            </div>
-            <div className="stats">
-              <div>
-                <strong>{records.properties.length}</strong>
-                <span>Apartments</span>
-              </div>
-              <div>
-                <strong>{active.length}</strong>
-                <span>Bookings</span>
-              </div>
-              <div>
-                <strong>{dollars(active.reduce((sum, b) => sum + b.priceCents, 0))}</strong>
-                <span>Booking value</span>
-              </div>
-              <div>
-                <strong>{dollars(records.payments.reduce((sum, p) => sum + p.amountCents, 0))}</strong>
-                <span>Received</span>
-              </div>
-            </div>
-          </section>
-
           {error && (
             <p className="alert" role="alert">
               {error}
@@ -77,16 +60,11 @@ export function WorkspacePage({
           )}
           <div className="layout">
             <section className="content">
-              <nav aria-label="Workspace">
-                {Object.entries(paths).map(([t, path]) => (
-                  <NavLink key={t} to={path}>
-                    {t}
-                  </NavLink>
-                ))}
-              </nav>
               <View workspace={workspace} />
             </section>
-            <AssistantPanel workspace={workspace} />
+            <div className="workspace-side">
+              <AssistantPanel workspace={workspace} />
+            </div>
           </div>
         </main>
       )}

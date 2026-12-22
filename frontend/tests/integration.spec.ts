@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 test.use({ viewport: { width: 390, height: 844 } });
 test('local owner creates an apartment and reservation', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText('Your stays, in one place.')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Daily overview' })).toBeVisible();
   await page.getByRole('link', { name: 'apartments', exact: true }).click();
   const apartment = 'Integration ' + Date.now();
   await page.getByRole('button', { name: 'Add apartment', exact: true }).click();
@@ -10,6 +10,7 @@ test('local owner creates an apartment and reservation', async ({ page }) => {
   await page.getByRole('button', { name: 'Save apartment' }).click();
   await expect(page.getByText(apartment, { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'bookings', exact: true }).click();
+  await page.getByRole('button', { name: 'Add booking' }).click();
   await page
     .getByRole('combobox', { name: 'Apartment', exact: true })
     .selectOption({ label: apartment });

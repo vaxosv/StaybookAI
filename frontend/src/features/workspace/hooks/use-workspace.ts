@@ -7,7 +7,7 @@ import { request } from '../services/client';
 import type { Booking, Proposal, Records } from '../types/models';
 
 const empty: Records = { properties: [], bookings: [], expenses: [], payments: [] };
-export const blankBooking = {
+const blankBooking = {
   propertyId: '',
   guest: '',
   contact: '',
@@ -29,10 +29,9 @@ export function useWorkspace(account: ReturnType<typeof useAccount>) {
   const [property, setProperty] = useState({ name: '', address: '', notes: '' });
   const [propertyEdit, setPropertyEdit] = useState<string | null>(null);
   const [propertyFormOpen, setPropertyFormOpen] = useState(false);
-  const [expenseEdit, setExpenseEdit] = useState<string | null>(null);
+  const [bookingForm, setBookingForm] = useState<'booking' | 'payment' | null>(null);
   const [draft, setDraft] = useState(blankBooking);
   const [editing, setEditing] = useState<string | null>(null);
-  const [expense, setExpense] = useState({ description: '', date: '', amount: '', propertyId: '' });
   const [usage, setUsage] = useState<{ used: number; limit: number; resets: string } | null>(null);
   const [question, setQuestion] = useState('');
   const requestIdentity = useRef<{ text: string; id: string } | null>(null);
@@ -96,6 +95,18 @@ export function useWorkspace(account: ReturnType<typeof useAccount>) {
       setBusy(false);
     }
   }
+  function closeBookingForm() {
+    setBookingForm(null);
+    setEditing(null);
+    setDraft(blankBooking);
+    setPayment({ bookingId: '', date: '', amount: '' });
+    setError('');
+  }
+  function addBooking() {
+    setEditing(null);
+    setDraft(blankBooking);
+    setBookingForm('booking');
+  }
   function submitBooking(e: React.FormEvent) {
     e.preventDefault();
     void run(async () => {
@@ -104,8 +115,7 @@ export function useWorkspace(account: ReturnType<typeof useAccount>) {
         ...(editing ? { id: editing } : {}),
         data: { ...rest, priceCents: Math.round(Number(price) * 100) },
       });
-      setDraft(blankBooking);
-      setEditing(null);
+      closeBookingForm();
     });
   }
   function edit(b: Booking) {
@@ -120,6 +130,7 @@ export function useWorkspace(account: ReturnType<typeof useAccount>) {
       notes: b.notes,
     });
     setEditing(b.id);
+    setBookingForm('booking');
     setTab('bookings');
   }
   const active = records.bookings.filter((b) => !b.canceled);
@@ -210,14 +221,13 @@ export function useWorkspace(account: ReturnType<typeof useAccount>) {
     setPropertyEdit,
     propertyFormOpen,
     setPropertyFormOpen,
-    expenseEdit,
-    setExpenseEdit,
     draft,
     setDraft,
     editing,
-    setEditing,
-    expense,
-    setExpense,
+    bookingForm,
+    setBookingForm,
+    addBooking,
+    closeBookingForm,
     question,
     setQuestion,
     history,

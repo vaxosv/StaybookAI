@@ -30,6 +30,8 @@ test('waits for a returning owner without showing the landing page', async ({ pa
   await expect(page.getByRole('button', { name: 'Sign in' })).toHaveCount(0);
   resolve();
   await expect(page.getByRole('button', { name: 'Owner' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Daily overview' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'All time' })).toHaveCount(0);
   await expect(page.getByRole('status', { name: 'Loading Staybook' })).toHaveCount(0);
 });
 
@@ -47,7 +49,7 @@ test.describe('calendar date', () => {
       }),
     );
     await page.goto('/');
-    await expect(page.getByLabel('Month')).toHaveValue('2027-02');
+    await expect(page.getByLabel('Month', { exact: true })).toHaveValue('2027-02');
   });
 });
 
@@ -108,6 +110,7 @@ test('protected links survive refresh and browser history without flashing empty
   await expect(page.getByText('Booking value')).toHaveCount(0);
   data.resolve();
   await expect(page.getByText('Payments received')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'All time' })).toBeVisible();
   await page.reload();
   await expect(page.getByText('Payments received')).toBeVisible();
   await page.getByRole('link', { name: 'expenses' }).click();
@@ -131,4 +134,68 @@ test('a signed-out visitor opening a private link returns home without fetching 
   await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
   await expect(page).toHaveURL('/');
   expect(requests).toEqual(['/api/session']);
+});
+
+test('help opens separately and preserves the calendar month and unsent chat', async ({ page }) => {
+  await page.route('**/api/**', (route) =>
+    route.fulfill({
+      json: route.request().url().endsWith('/session') ? session('Owner') : records('Studio'),
+    }),
+  );
+  await page.goto('/dashboard');
+  const month = page.getByLabel('Month', { exact: true });
+  const original = await month.inputValue();
+  await page.getByRole('button', { name: 'Next month' }).click();
+  await expect(month).not.toHaveValue(original);
+  const next = await month.inputValue();
+  await page.getByLabel('Your message').fill('Check availability');
+  await page.getByRole('link', { name: 'Help', exact: true }).click();
+  await expect(page).toHaveURL('/help');
+  await page.getByText('Bookings and payments', { exact: true }).click();
+  await expect(page.getByText(/Marking a stay paid/)).toBeVisible();
+  await page.goBack();
+  await expect(month).toHaveValue(next);
+  await expect(page.getByLabel('Your message')).toHaveValue('Check availability');
+});
+
+test('booking, payment and expense forms open only on request', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('**/api/session', route => route.fulfill({ json: session('Owner') }));
+  await page.route('**/api/booking', route => route.fulfill({ json: records('Garden') }));
+  await page.route('**/api/booking/assistant/usage', route => route.fulfill({ status: 503 }));
+  await page.route('**/api/booking/expense', route => route.fulfill({ json: { id: 'test' } }));
+  const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
+  const guest = page.getByLabel('Guest name');
+  const amount = page.getByLabel('Amount (USD)');
+  await page.goto('/bookings');
+  await expect(page.getByRole('searchbox')).toBeVisible();
+  await expect(guest).toBeHidden();
+  await expect(amount).toBeHidden();
+  await click('Add booking');
+  await expect(guest).toBeVisible();
+  await expect(amount).toBeHidden();
+  await click('Cancel');
+  await click('Record payment');
+  await expect(amount).toBeVisible();
+  await expect(guest).toBeHidden();
+  await click('Cancel');
+  await page.getByRole('link', { name: 'Calendar' }).click();
+  await click('Add booking');
+  await expect(guest).toBeVisible();
+  await page.getByRole('link', { name: 'Expenses' }).click();
+  await expect(page.getByRole('heading', { name: 'Expenses' })).toBeVisible();
+  await expect(amount).toBeHidden();
+  await click('Add expense');
+  await page.getByLabel('Description').fill('Cleaning');
+  await click('Cancel');
+  await click('Add expense');
+  await expect(page.getByLabel('Description')).toHaveValue('');
+  await page.getByLabel('Description').fill('Cleaning');
+  await page.getByLabel('Date', { exact: true }).fill('2026-12-23');
+  await amount.fill('20');
+  await click('Add expense');
+  await expect(amount).toBeHidden();
+  await page.getByRole('link', { name: 'Bookings' }).click();
+  await expect(page.getByRole('searchbox')).toBeVisible();
+  await expect(guest).toBeHidden();
 });

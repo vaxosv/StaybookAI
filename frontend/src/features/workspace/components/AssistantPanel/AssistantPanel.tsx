@@ -1,3 +1,5 @@
+import { ArrowUp, Sparkles } from 'lucide-react';
+import { Link } from 'react-router';
 import { BookingPicker } from './BookingPicker';
 import type { Workspace } from '../../hooks/use-workspace';
 import { ProposalDetails } from '../ProposalDetails/ProposalDetails';
@@ -22,22 +24,16 @@ export function AssistantPanel({ workspace }: { workspace: Workspace }) {
     question,
   } = workspace;
   return (
-    <aside className="card assistant-panel" aria-label="AI assistant">
+    <aside id="assistant" className="card assistant-panel" aria-label="AI assistant">
       <div className="assistant-heading">
-        <span className="assistant-icon" aria-hidden="true">
-          ✦
-        </span>
-        <div>
-          <span className="eyebrow">YOUR AI ASSISTANT</span>
-          <h2>How can I help?</h2>
-        </div>
+        <Sparkles size={19} color="#e4580a" />
+        <h2>Assistant</h2>
+        {usage && (
+          <small title="Daily messages used">
+            {usage.used} of {usage.limit} used
+          </small>
+        )}
       </div>
-      <p className="assistant-description">Ask about your apartments, bookings, or expenses.</p>
-      {usage && (
-        <small>
-          {usage.used} of {usage.limit} daily messages used · resets at midnight UTC
-        </small>
-      )}
       <div
         ref={conversationRef}
         className="conversation"
@@ -52,14 +48,7 @@ export function AssistantPanel({ workspace }: { workspace: Workspace }) {
       >
         {history.length === 0 && !pendingMessage && (
           <div className="chat-welcome">
-            <strong>Get started</strong>
-            <p>Choose an example or write your own message.</p>
-            {[
-              'Who is arriving this week?',
-              'Which upcoming bookings are not marked paid?',
-              'Help me add a booking',
-              'Draft check-in instructions for my next guest',
-            ].map((example) => (
+            {['Who’s arriving this week?', 'Find available apartments'].map((example) => (
               <button
                 type="button"
                 className="suggestion"
@@ -116,7 +105,7 @@ export function AssistantPanel({ workspace }: { workspace: Workspace }) {
         {proposal && proposal.action !== 'none' && (
           <div className="proposal-card">
             <strong>Review proposed {proposal.action.replace('-', ' ')}</strong>
-            <p>Check the details before confirming.</p>
+
             <ProposalDetails
               proposal={proposal}
               properties={records.properties}
@@ -140,21 +129,21 @@ export function AssistantPanel({ workspace }: { workspace: Workspace }) {
       )}
       {!proposal?.bookingDraft && (
         <form onSubmit={ask}>
-          <label htmlFor="question">Your message</label>
           <textarea
             id="question"
+            aria-label="Your message"
             required
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Ask about your properties…"
+            placeholder="Ask Staybook…"
           />
-          <button className="primary" disabled={busy || !question.trim()}>
-            {chatLoading ? 'Thinking…' : 'Send message'}
+          <button aria-label="Send message" className="primary" disabled={busy || !question.trim()}>
+            <ArrowUp size={18} />
           </button>
         </form>
       )}
       <small>
-        AI actions require your confirmation. Your request and records are sent to the AI service.
+        Your records are shared with AI. <Link to="/help">Details</Link>
       </small>
     </aside>
   );

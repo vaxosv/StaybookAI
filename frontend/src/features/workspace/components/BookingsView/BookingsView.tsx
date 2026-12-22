@@ -1,6 +1,6 @@
 import type { Workspace } from '../../hooks/use-workspace';
 import { request, dollars } from '../../services/client';
-import { blankBooking } from '../../hooks/use-workspace';
+import { Plus } from 'lucide-react';
 
 export function BookingsView({ workspace }: { workspace: Workspace }) {
   const {
@@ -10,7 +10,10 @@ export function BookingsView({ workspace }: { workspace: Workspace }) {
     setDraft,
     records,
     busy,
-    setEditing,
+    bookingForm,
+    setBookingForm,
+    addBooking,
+    closeBookingForm,
     active,
     name,
     payment,
@@ -20,14 +23,15 @@ export function BookingsView({ workspace }: { workspace: Workspace }) {
     setSearch,
     edit,
   } = workspace;
-  return (
-    <>
+  if (bookingForm === 'booking')
+    return (
       <section className="card">
         <h2>{editing ? 'Edit booking' : 'Add a booking'}</h2>
         <form onSubmit={submitBooking} className="form-grid">
           <label>
             Apartment
             <select
+              autoFocus
               required
               value={draft.propertyId}
               onChange={(e) => setDraft({ ...draft, propertyId: e.target.value })}
@@ -80,6 +84,7 @@ export function BookingsView({ workspace }: { workspace: Workspace }) {
           <label>
             Payment status
             <select
+              autoFocus
               value={draft.paymentStatus}
               onChange={(e) => setDraft({ ...draft, paymentStatus: e.target.value })}
             >
@@ -103,20 +108,15 @@ export function BookingsView({ workspace }: { workspace: Workspace }) {
             <button className="primary" disabled={busy}>
               {editing ? 'Save changes' : 'Add booking'}
             </button>
-            {editing && (
-              <button
-                type="button"
-                onClick={() => {
-                  setEditing(null);
-                  setDraft(blankBooking);
-                }}
-              >
-                Discard
-              </button>
-            )}
+            <button type="button" disabled={busy} onClick={closeBookingForm}>
+              Cancel
+            </button>
           </div>
         </form>
       </section>
+    );
+  if (bookingForm === 'payment')
+    return (
       <section className="card">
         <h2>Record payment</h2>
         <form
@@ -129,13 +129,14 @@ export function BookingsView({ workspace }: { workspace: Workspace }) {
                 date: payment.date,
                 amountCents: Math.round(Number(payment.amount) * 100),
               });
-              setPayment({ bookingId: '', date: '', amount: '' });
+              closeBookingForm();
             });
           }}
         >
           <label>
             Booking
             <select
+              autoFocus
               required
               value={payment.bookingId}
               onChange={(e) => setPayment({ ...payment, bookingId: e.target.value })}
@@ -168,54 +169,70 @@ export function BookingsView({ workspace }: { workspace: Workspace }) {
               onChange={(e) => setPayment({ ...payment, amount: e.target.value })}
             />
           </label>
-          <button className="primary" disabled={busy}>
-            Record payment
-          </button>
+          <div className="actions">
+            <button className="primary" disabled={busy}>
+              Record payment
+            </button>
+            <button type="button" disabled={busy} onClick={closeBookingForm}>
+              Cancel
+            </button>
+          </div>
         </form>
       </section>
-      <section className="card">
-        <div className="row">
-          <h2>Bookings</h2>
-          <input
-            placeholder="Search guest or apartment"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+    );
+  return (
+    <section className="card">
+      <div className="row">
+        <h2>Bookings</h2>
+        <div className="actions record-actions">
+          <button className="primary new-stay" onClick={addBooking}>
+            <Plus size={16} />
+            Add booking
+          </button>
+          <button onClick={() => setBookingForm('payment')}>Record payment</button>
         </div>
-        <div className="list">
-          {records.bookings
-            .filter((b) =>
-              (b.guest + ' ' + name(b.propertyId)).toLowerCase().includes(search.toLowerCase()),
-            )
-            .map((b) => (
-              <div className="item" key={b.id}>
-                <div>
-                  <strong>{b.guest}</strong>
-                  <p>
-                    {name(b.propertyId)} · {b.checkIn} – {b.checkOut}
-                  </p>
-                  <span>
-                    {dollars(b.priceCents)} · {b.canceled ? 'Canceled' : b.paymentStatus}
-                  </span>
-                </div>
-                {!b.canceled && (
-                  <div className="actions">
-                    <button onClick={() => edit(b)}>Edit</button>
-                    <button
-                      onClick={() => {
-                        if (window.confirm('Cancel this booking?'))
-                          void run(() => request('/cancel', { id: b.id }));
-                      }}
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                )}
+      </div>
+      <input
+        className="booking-search"
+        type="search"
+        aria-label="Search guest or apartment"
+        placeholder="Search guest or apartment"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+      <div className="list">
+        {records.bookings
+          .filter((b) =>
+            (b.guest + ' ' + name(b.propertyId)).toLowerCase().includes(search.toLowerCase()),
+          )
+          .map((b) => (
+            <div className="item" key={b.id}>
+              <div>
+                <strong>{b.guest}</strong>
+                <p>
+                  {name(b.propertyId)} · {b.checkIn} – {b.checkOut}
+                </p>
+                <span>
+                  {dollars(b.priceCents)} · {b.canceled ? 'Canceled' : b.paymentStatus}
+                </span>
               </div>
-            ))}
-          {!records.bookings.length && <p>No bookings yet.</p>}
-        </div>
-      </section>
-    </>
+              {!b.canceled && (
+                <div className="actions">
+                  <button onClick={() => edit(b)}>Edit</button>
+                  <button
+                    onClick={() => {
+                      if (window.confirm('Cancel this booking?'))
+                        void run(() => request('/cancel', { id: b.id }));
+                    }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
+            </div>
+          ))}
+        {!records.bookings.length && <p>No bookings yet.</p>}
+      </div>
+    </section>
   );
 }
