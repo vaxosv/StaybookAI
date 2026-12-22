@@ -34,6 +34,28 @@ test('shared client accounts provider usage and sends free-only model', async t 
   assert.equal(finishes[0].usage?.cost, '0');
   assert.equal(finishes[0].usage?.totalTokens, 15);
 });
+test('Groq requests use its API and retain usage without inventing cost', async t => {
+  const finishes: { status: string; usage?: GenerationUsage }[] = [];
+  let reservedModel = '';
+  const store = {
+    reserve: async (_owner: string, _key: string, model: string) => { reservedModel = model; return { requestId: 'request', generationId: 'generation' }; },
+    sent: async () => {},
+    finish: async (_request: string, _generation: string, status: string, usage?: GenerationUsage) => { finishes.push({ status, usage }); },
+  } as unknown as UsageStore;
+  const client = new SharedModelClient(store, 'secret', 'salt', { ownerDaily: 5, globalDaily: 40, globalMinute: 10 }, 'groq');
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    assert.equal(url, 'https://api.groq.com/openai/v1/chat/completions');
+    assert.equal(body.model, 'openai/gpt-oss-20b');
+    assert.equal(body.provider, undefined);
+    assert.equal(body.response_format.json_schema.strict, true);
+    return Response.json({ id: 'groq-id', model: body.model, usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 }, choices: [{ finish_reason: 'stop', message: { content: '{"answer":"ok"}' } }] });
+  });
+  assert.deepEqual(await client.request('owner', 'key', task, new AbortController().signal), { answer: 'ok' });
+  assert.equal(reservedModel, 'groq:openai/gpt-oss-20b');
+  assert.equal(finishes[0].usage?.totalTokens, 15);
+  assert.equal(finishes[0].usage?.cost, undefined);
+});
 test('missing usage stays unknown and failed network requests remain unresolved', async t => {
   const { finishes, client } = fixture();
   const fetchMock = t.mock.method(globalThis, 'fetch', async () => Response.json({ choices: [{ finish_reason: 'stop', message: { content: '{"answer":"ok"}' } }] }));

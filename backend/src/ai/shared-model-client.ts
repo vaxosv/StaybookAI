@@ -18,18 +18,19 @@ const completionSchema = z.object({
 
 /** One business-owned free-only provider connection; never expose its key. */
 export class SharedModelClient {
-  constructor(private readonly usage: UsageStore, private readonly key: string, private readonly userSalt: string, private readonly limits: UsageLimits) {}
+  constructor(private readonly usage: UsageStore, private readonly key: string, private readonly userSalt: string, private readonly limits: UsageLimits, private readonly provider: string = 'openrouter') {}
 
   async request(owner: string, idempotencyKey: string, task: ModelTask, signal: AbortSignal): Promise<unknown> {
     if (!Object.values(this.limits).every(value => Number.isSafeInteger(value) && value > 0)) throw new ServiceUnavailableException('AI usage limits are not configured.');
     if (!this.key || !this.userSalt) throw new ServiceUnavailableException('AI assistant is unavailable.');
+    if (this.provider !== 'openrouter' && this.provider !== 'groq') throw new ServiceUnavailableException('AI provider is not configured.');
     if (signal.aborted) throw new ServiceUnavailableException('The request was canceled.');
-    const model = 'z-ai/glm-5.3:free';
-    const record = await this.usage.reserve(owner, idempotencyKey, model, this.limits);
+    const model = this.provider === 'groq' ? 'openai/gpt-oss-20b' : 'z-ai/glm-5.3:free';
+    const record = await this.usage.reserve(owner, idempotencyKey, this.provider === 'groq' ? 'groq:' + model : model, this.limits);
     const traceUser = createHmac('sha256', this.userSalt).update('staybook-langfuse-user:').update(owner).digest('hex');
     const generation = propagateAttributes({ userId: traceUser }, () => startObservation(
       'generate-assistant-response',
-      { model, input: { task: task.format.name }, modelParameters: { max_tokens: task.maxTokens }, metadata: { feature: task.format.name, provider: 'openrouter' } },
+      { model, input: { task: task.format.name }, modelParameters: { max_tokens: task.maxTokens }, metadata: { feature: task.format.name, provider: this.provider } },
       { asType: 'generation' },
     ));
     let sent = false;
@@ -43,15 +44,15 @@ export class SharedModelClient {
       }
       await this.usage.sent(record.requestId, record.generationId);
       sent = true;
-      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      const response = await fetch(this.provider === 'groq' ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST', redirect: 'error',
         signal: AbortSignal.any([signal, AbortSignal.timeout(55_000)]),
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + this.key },
         body: JSON.stringify({
-          model, user: createHmac('sha256', this.userSalt).update('staybook-openrouter-user:').update(owner).digest('hex'),
+          model,
           messages: [{ role: 'system', content: task.prompt }, { role: 'user', content: JSON.stringify(task.input) }],
-          provider: { require_parameters: true, allow_fallbacks: true, data_collection: 'deny', zdr: true, max_price: { prompt: 0, completion: 0 } },
-          response_format: { type: 'json_schema', json_schema: task.format }, max_tokens: task.maxTokens,
+          ...(this.provider === 'openrouter' ? { user: createHmac('sha256', this.userSalt).update('staybook-openrouter-user:').update(owner).digest('hex'), provider: { require_parameters: true, allow_fallbacks: true, data_collection: 'deny', zdr: true, max_price: { prompt: 0, completion: 0 } }, max_tokens: task.maxTokens } : { max_completion_tokens: task.maxTokens }),
+          response_format: { type: 'json_schema', json_schema: task.format },
         }),
       });
       const data: unknown = await response.json().catch(() => null);

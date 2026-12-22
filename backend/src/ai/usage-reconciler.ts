@@ -28,7 +28,7 @@ export class UsageReconciler implements OnModuleInit, OnModuleDestroy {
       const work = await this.pool.query<{ id: string; provider_generation_id: string }>(`
         WITH pending AS (
           SELECT id FROM staybook_ai_generations
-          WHERE provider_generation_id IS NOT NULL AND cost IS NULL
+          WHERE provider_generation_id IS NOT NULL AND cost IS NULL AND requested_model NOT LIKE 'groq:%'
             AND reconciliation_attempts < 5 AND reconcile_after <= now()
           ORDER BY created_at LIMIT 10 FOR UPDATE SKIP LOCKED
         ) UPDATE staybook_ai_generations g

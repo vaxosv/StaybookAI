@@ -11,7 +11,7 @@ async function main() {
   let updated = 0;
   try {
     const rows = await pool.query(`SELECT id,provider_generation_id FROM staybook_ai_generations
-      WHERE provider_generation_id IS NOT NULL AND cost IS NULL
+      WHERE provider_generation_id IS NOT NULL AND cost IS NULL AND requested_model NOT LIKE 'groq:%'
       ORDER BY created_at LIMIT 50`);
     for (const row of rows.rows) {
       checked++;
