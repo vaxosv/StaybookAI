@@ -1,11 +1,25 @@
+import { copyFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { paths } from './src/app/paths.ts';
 
-// https://vite.dev/config/
 export default defineConfig({
-  // Relative asset URLs work for both GitHub Pages project sites and custom domains.
-  base: './',
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: 'workspace-entry-pages',
+      // Static hosting must serve the app even before the client router starts.
+      writeBundle({ dir }) {
+        if (!dir) return;
+        for (const path of Object.values(paths)) {
+          const folder = join(dir, path);
+          mkdirSync(folder, { recursive: true });
+          copyFileSync(join(dir, 'index.html'), join(folder, 'index.html'));
+        }
+      },
+    },
+  ],
   server: {
     host: 'localhost',
     port: 4200,

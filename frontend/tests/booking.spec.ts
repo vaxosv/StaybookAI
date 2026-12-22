@@ -31,7 +31,7 @@ test('owner can add an apartment and see it on a phone', async ({ page }) => {
     return route.fulfill({ status: 404, json: { message: 'Not found' } });
   });
   await page.goto('/');
-  await page.getByRole('button', { name: 'apartments', exact: true }).click();
+  await page.getByRole('link', { name: 'apartments', exact: true }).click();
   await page.getByRole('button', { name: 'Add apartment', exact: true }).click();
   await page.getByPlaceholder('Apartment name').fill('Garden');
   await page.getByLabel('Address').fill('123 Main Street');
@@ -45,7 +45,7 @@ test('owner can add an apartment and see it on a phone', async ({ page }) => {
   await page.getByLabel('Notes').fill('Fourth floor');
   await page.getByRole('button', { name: 'Save apartment' }).click();
   await expect(page.getByText('Fourth floor')).toBeVisible();
-  await page.getByRole('button', { name: 'reports', exact: true }).click();
+  await page.getByRole('link', { name: 'reports', exact: true }).click();
   await expect(page.getByText('Payments received')).toBeVisible();
 });
 

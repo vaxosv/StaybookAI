@@ -3,13 +3,13 @@ test.use({ viewport: { width: 390, height: 844 } });
 test('local owner creates an apartment and reservation', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByText('Your stays, in one place.')).toBeVisible();
-  await page.getByRole('button', { name: 'apartments', exact: true }).click();
+  await page.getByRole('link', { name: 'apartments', exact: true }).click();
   const apartment = 'Integration ' + Date.now();
   await page.getByRole('button', { name: 'Add apartment', exact: true }).click();
   await page.getByPlaceholder('Apartment name').fill(apartment);
   await page.getByRole('button', { name: 'Save apartment' }).click();
   await expect(page.getByText(apartment, { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'bookings', exact: true }).click();
+  await page.getByRole('link', { name: 'bookings', exact: true }).click();
   await page
     .getByRole('combobox', { name: 'Apartment', exact: true })
     .selectOption({ label: apartment });

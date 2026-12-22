@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { useAccount } from '../../account/hooks/use-account';
+import { useNavigate } from 'react-router';
+import { paths } from '../../../app/paths';
+import type { useAccount } from '../../account/hooks/use-account';
 import { getOverview, localDate } from '../utils/overview';
 import { request } from '../services/client';
 import type { Booking, Proposal, Records } from '../types/models';
@@ -16,14 +18,13 @@ export const blankBooking = {
   notes: '',
 };
 
-export function useWorkspace() {
-  const account = useAccount();
+export function useWorkspace(account: ReturnType<typeof useAccount>) {
+  const navigate = useNavigate();
+  const setTab = (tab: keyof typeof paths) => navigate(paths[tab]);
+  const [loading, setLoading] = useState(true);
   const currentSession = useRef(account.session?.sessionMarker);
   useEffect(() => { currentSession.current = account.session?.sessionMarker; }, [account.session?.sessionMarker]);
   const [records, setRecords] = useState<Records>(empty);
-  const [tab, setTab] = useState<'calendar' | 'bookings' | 'apartments' | 'expenses' | 'reports'>(
-    'calendar',
-  );
   const [error, setError] = useState('');
   const [property, setProperty] = useState({ name: '', address: '', notes: '' });
   const [propertyEdit, setPropertyEdit] = useState<string | null>(null);
@@ -49,35 +50,35 @@ export function useWorkspace() {
   const [search, setSearch] = useState('');
   const [payment, setPayment] = useState({ bookingId: '', date: '', amount: '' });
   const load = async () => setRecords(await request<Records>(''));
+  // WorkspacePage is keyed by session. Share the initial requests across effect
+  // replays, but never between owners or after signing out.
+  const initial = useRef<{
+    records: Promise<Records>;
+    usage: Promise<typeof usage>;
+  } | null>(null);
   useEffect(() => {
     let current = true;
-    // Reset account-specific data whenever the signed-in account changes.
-    // oxlint-disable-next-line react/set-state-in-effect
-    setHistory([]);
-    requestIdentity.current = null;
-    setPendingMessage('');
-    setChatLoading(false);
-    setBusy(false);
-    setProposal(null);
-    setQuestion('');
-    setChatError('');
-    setError('');
-    setRecords(empty);
-    setUsage(null);
-    if (account.session?.name) {
-      void request<{ used: number; limit: number; resets: string }>('/assistant/usage').then(value => { if (current) setUsage(value); }).catch(() => {});
-      void request<Records>('')
-        .then((value) => {
-          if (current) setRecords(value);
-        })
-        .catch((e: unknown) => {
-          if (current) setError(e instanceof Error ? e.message : 'Something went wrong.');
-        });
-    }
+    initial.current ??= {
+      records: request<Records>(''),
+      usage: request<typeof usage>('/assistant/usage').catch(() => null),
+    };
+    void initial.current.usage.then(value => {
+      if (current) setUsage(value);
+    });
+    void initial.current.records.then(
+      value => {
+        if (!current) return;
+        setRecords(value);
+        setLoading(false);
+      },
+      (e: unknown) => {
+        if (current) setError(e instanceof Error ? e.message : 'Something went wrong.');
+      },
+    );
     return () => {
       current = false;
     };
-  }, [account.session?.name, account.session?.sessionMarker]);
+  }, []);
   useEffect(() => {
     const conversation = conversationRef.current;
     if (conversation && followConversationRef.current)
@@ -190,7 +191,7 @@ export function useWorkspace() {
     account,
     usage,
     records,
-    tab,
+    loading,
     setTab,
     error,
     property,

@@ -97,21 +97,17 @@ function Preview() {
 }
 export function WelcomePage({ account }: { account: ReturnType<typeof useAccount> }) {
   const { session, pending, error } = account;
-  const [retrying, setRetrying] = useState(false);
   const available = session?.firebase || session?.preview;
   function enter() {
     if (session?.firebase) account.google();
     else if (session?.preview) account.signIn();
-    else {
-      setRetrying(true);
-      account.initialize();
-    }
+    else account.initialize();
   }
   return (
     <main className="landing" id="top">
       <nav className="landing-wrap" aria-label="Main">
         <a className="wordmark" href="#top">
-          <img src="./mark.svg" width="34" height="34" alt="" />
+          <img src="/mark.svg" width="34" height="34" alt="" />
           Staybook
         </a>
         <button disabled={pending} onClick={enter}>
@@ -147,14 +143,14 @@ export function WelcomePage({ account }: { account: ReturnType<typeof useAccount
               Start local session
             </button>
           )}
-          {error && (available || retrying) && (
+          {error && (
             <p role="alert">
               {available ? error : 'Sign-in is unavailable right now. Please try again later.'}
             </p>
           )}
           {session && !available && !error && <p role="status">Sign-in is temporarily unavailable.</p>}
         </div>
-        <img alt="" src="./apartments.svg" width="620" height="460" />
+        <img alt="" src="/apartments.svg" width="620" height="460" />
       </section>
       <section id="preview" aria-label="Workspace examples">
         <Preview />
