@@ -390,19 +390,6 @@ label {
   color: #a34323;
   border-radius: 8px;
 }
-.welcome {
-  max-width: 550px !important;
-  margin: 12vh auto !important;
-  text-align: center;
-}
-.welcome h1 {
-  font-size: 48px;
-  letter-spacing: -2px;
-  margin: 15px;
-}
-.welcome p {
-  font-size: 17px;
-}
 .account-dialog dialog {
   position: fixed;
   inset: 0;
@@ -499,12 +486,6 @@ dialog::backdrop {
   }
 }
 
-.signin-actions {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
