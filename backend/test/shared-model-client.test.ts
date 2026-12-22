@@ -7,14 +7,14 @@ import { responseFormat } from '../src/ai/model-request';
 import type { UsageStore, GenerationUsage } from '../src/ai/usage-store';
 
 const task = { prompt: 'test', input: { value: 1 }, format: responseFormat('answer', z.object({ answer: z.string() })), maxTokens: 10 };
-function fixture() {
+function fixture(provider = 'openrouter') {
   const finishes: { status: string; usage?: GenerationUsage }[] = [];
   const store = {
     reserve: async () => ({ requestId: 'request', generationId: 'generation' }),
     sent: async () => {},
     finish: async (_request: string, _generation: string, status: string, usage?: GenerationUsage) => { finishes.push({ status, usage }); },
   } as unknown as UsageStore;
-  return { finishes, client: new SharedModelClient(store, 'secret', 'salt', { ownerDaily: 5, globalDaily: 40, globalMinute: 10 }) };
+  return { finishes, client: new SharedModelClient(store, 'secret', 'salt', { ownerDaily: 5, globalDaily: 40, globalMinute: 10 }, provider) };
 }
 test('shared client accounts provider usage and sends free-only model', async t => {
   const { finishes, client } = fixture();
@@ -47,6 +47,7 @@ test('Groq requests use its API and retain usage without inventing cost', async 
     const body = JSON.parse(String(init.body));
     assert.equal(url, 'https://api.groq.com/openai/v1/chat/completions');
     assert.equal(body.model, 'openai/gpt-oss-20b');
+    assert.equal(body.reasoning_effort, 'low');
     assert.equal(body.provider, undefined);
     assert.equal(body.response_format.json_schema.strict, true);
     return Response.json({ id: 'groq-id', model: body.model, usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 }, choices: [{ finish_reason: 'stop', message: { content: '{"answer":"ok"}' } }] });
@@ -84,4 +85,23 @@ test('free model rate limit is reported without leaking provider response', asyn
   t.mock.method(globalThis, 'fetch', async () => Response.json({ error: { message: 'provider detail', metadata: { limit_source: 'upstream_provider_shared_pool' } } }, { status: 429 }));
   await assert.rejects(client.request('owner', 'key', task, new AbortController().signal), /usage limit/);
   assert.equal(finishes[0].usage?.errorCategory, 'http_429_upstream_provider_shared_pool');
+});
+
+test('Groq failures keep specific categories without exposing provider text or retrying', async t => {
+  const { client, finishes } = fixture('groq');
+  const responses = [
+    Response.json({error:{code:'json_validate_failed',message:'private detail'}},{status:400}),
+    Response.json({error:{code:'context_length_exceeded',message:'private detail'}},{status:400}),
+    Response.json({error:{code:'private detail',message:'private detail'}},{status:400}),
+    Response.json({choices:[{finish_reason:'length',message:{content:'private detail'}}]}),
+  ];
+  const mock = t.mock.method(globalThis, 'fetch', async () => responses.shift());
+  for (const key of ['a','b','c','d']) {
+    await assert.rejects(client.request('owner',key,task,new AbortController().signal),
+      (e: Error) => !e.message.includes('private detail'));
+  }
+  assert.equal(mock.mock.callCount(),4);
+  assert.deepEqual(finishes.map(f=>f.usage?.errorCategory), [
+    'http_400_json_validation','http_400_context_limit','http_400_invalid_request','output_limit',
+  ]);
 });
