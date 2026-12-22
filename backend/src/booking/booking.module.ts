@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
-import { AiModule } from '../ai/ai.module';
 import { AnalysisAccessService } from '../ai/analysis-access.service';
 import { AssistantController } from './assistant.controller';
 import { BookingController } from './booking.controller';
@@ -8,10 +7,13 @@ import { PostgresBookingStore } from './postgres-booking.store';
 import { POSTGRES } from '../database/database-token';
 import { Pool } from 'pg';
 import { SessionOperations } from '../ai/session-operations';
+import { UsageReconciler } from '../ai/usage-reconciler';
+import { UsageStore } from '../ai/usage-store';
+import { SharedModelClient } from '../ai/shared-model-client';
 import { BOOKING_STORE } from './booking-token';
 @Module({
-  imports: [AuthModule, AiModule],
+  imports: [AuthModule],
   controllers: [BookingController, AssistantController],
-  providers: [{ provide: BOOKING_STORE, useFactory: (pool: Pool) => new PostgresBookingStore(pool), inject: [POSTGRES] }, { provide: SessionOperations, useFactory: (pool: Pool) => new SessionOperations(pool), inject: [POSTGRES] }, AnalysisAccessService],
+  providers: [{ provide: BOOKING_STORE, useFactory: (pool: Pool) => new PostgresBookingStore(pool), inject: [POSTGRES] }, { provide: SessionOperations, useFactory: (pool: Pool) => new SessionOperations(pool), inject: [POSTGRES] }, { provide: UsageStore, useFactory: (pool: Pool) => new UsageStore(pool), inject: [POSTGRES] }, { provide: SharedModelClient, useFactory: (usage: UsageStore) => new SharedModelClient(usage, process.env.OPENROUTER_API_KEY || '', process.env.SESSION_SECRET || '', { ownerDaily: Number(process.env.AI_OWNER_DAILY_LIMIT || 5), globalDaily: Number(process.env.AI_GLOBAL_DAILY_LIMIT || 40), globalMinute: Number(process.env.AI_GLOBAL_MINUTE_LIMIT || 10) }), inject: [UsageStore] }, UsageReconciler, AnalysisAccessService],
 })
 export class BookingModule {}

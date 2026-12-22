@@ -12,7 +12,7 @@ Ask the assistant about reservations, availability and finances, or ask it to dr
 
 Sessions and connected AI credentials are stored server-side in PostgreSQL and expire after one hour. Signing out clears the app session and the browser’s Google sign-in.
 
-Connect OpenRouter in the app to use the assistant. The account owner pays the provider. Each request sends the message and the owner's property, booking and expense records to that provider. Review proposed actions before confirming. Model responses can be incorrect; the server validates actions and checks booking conflicts.
+The assistant uses a shared, server-managed OpenRouter connection and free models. Usage is tracked per owner and daily limits apply. Each request sends the message and the owner's property, booking and expense records to that provider. Review proposed actions before confirming. Model responses can be incorrect; the server validates actions and checks booking conflicts.
 
 PostgreSQL stores accounts, bookings, payments, expenses, and sessions. The one-time `backend/scripts/import-sqlite.cjs` script can import a SQLite backup into an empty migrated database; it must only be run once after a backup and authorization. Database migrations are in `migrations/`.
 
@@ -31,3 +31,24 @@ Reports count full booking value on the check-in date, payments on their recorde
 ## Current limitations
 
 Live Google sign-in and AI-provider access require verification with configured accounts. The free Amplify backend can pause when unused or when its plan limits are reached; monitor its availability and backups.
+
+## Shared AI configuration
+
+The backend uses the single server-only `OPENROUTER_API_KEY` with the `openrouter/free` router, zero-price limits, no-data-collection and zero-data-retention routing. OpenRouter can select different providers, and privacy settings can affect retention exceptions; review provider terms, privacy settings, and applicable data transfer requirements before sending real guest data. Store the key as an Amplify secret in each environment. Do not put the key into Git, browser variables or client-side code. `SESSION_SECRET` is also used to pseudonymize owner IDs sent to OpenRouter.
+
+Daily quotas reset at midnight UTC. `AI_OWNER_DAILY_LIMIT` defaults to 5, `AI_GLOBAL_DAILY_LIMIT` to 40, and `AI_GLOBAL_MINUTE_LIMIT` to 10. These are conservative initial values and may be changed through server environment variables. They count reserved attempts, including failures. They are distinct from OpenRouter's account-wide limits. A missing key, invalid quota configuration or unavailable free model makes the assistant unavailable without blocking manual booking management.
+
+Optional Langfuse tracing is enabled when the backend has `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, and `LANGFUSE_BASE_URL` configured. Set the URL to your Langfuse deployment or the cloud region for your project; keep the secret key in your server's secret store. Traces include the task type, a pseudonymous owner identifier, model, token usage, reported cost, and outcome. They do not include prompts, booking data, or model output. Rotating `SESSION_SECRET` changes the pseudonymous identifiers. Without all three settings, tracing is disabled and AI requests continue normally. Buffered traces are flushed during graceful shutdown.
+
+Usage is stored in `staybook_ai_requests` and `staybook_ai_generations`. Null token or cost fields mean usage is unknown. Requests interrupted before the provider response may remain unresolved because a provider generation ID is not always available. The server disables new requests if OpenRouter reports a nonzero cost. Investigate the event and provider account before an administrator resets `staybook_ai_control.enabled`. Users must independently revoke any old OpenRouter keys they no longer need. A bounded background process retries missing costs for known generation IDs. `backend/scripts/reconcile-ai-usage.cjs` can also recover missing costs for requests with a known provider generation ID when run with the appropriate database connection and server-only key. It is an operator-run tool and does not recover requests whose ID was never received.
+
+To inspect usage in DataGrip while connected as an authorized database administrator, run the following read-only query. Unknown counts should be reviewed before interpreting the totals.
+
+```sql
+SELECT owner_id, count(*) AS attempts,
+       sum(input_tokens) AS input_tokens, sum(output_tokens) AS output_tokens,
+       sum(cost) AS reported_cost, count(*) FILTER (WHERE cost IS NULL) AS unknown_costs
+FROM public.staybook_ai_generations
+GROUP BY owner_id
+ORDER BY attempts DESC;
+```

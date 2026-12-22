@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import './ai/tracing';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { concatMap, defer, tap } from 'rxjs';

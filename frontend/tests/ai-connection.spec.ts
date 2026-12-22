@@ -1,84 +1,22 @@
-import { test, expect } from '@playwright/test';
-test('AI connection dialog opens and provides provider options', async ({ page }) => {
-  await page.route('**/api/**', async (route) => {
+import { expect, test } from '@playwright/test';
+
+test('shared assistant sends a message without a provider connection dialog', async ({ page }) => {
+  await page.route('**/api/**', async route => {
     const path = new URL(route.request().url()).pathname;
-    if (path === '/api/session')
-      return route.fulfill({
-        json: {
-          name: 'Owner',
-          preview: false,
-          subscription: null,
-          openRouterModel: 'test',
-          connection: null,
-          firebase: null,
-        },
-      });
-    if (path === '/api/booking')
-      return route.fulfill({ json: { properties: [], bookings: [], payments: [], expenses: [] } });
-    return route.fulfill({ status: 500, json: { message: 'Connection failed for testing' } });
+    if (path === '/api/session') return route.fulfill({ json: { name: 'Owner', sessionMarker: 'owner-session', preview: false, subscription: null, firebase: null } });
+    if (path === '/api/booking') return route.fulfill({ json: { properties: [], bookings: [], payments: [], expenses: [] } });
+    if (path === '/api/booking/assistant/usage') return route.fulfill({ json: { used: 1, limit: 5, resets: 'UTC' } });
+    if (path === '/api/booking/assistant') {
+      expect(route.request().headers()['x-staybook-session']).toBe('owner-session');
+      expect(route.request().headers()['x-staybook-request']).toMatch(/^[0-9a-f-]{36}$/);
+      return route.fulfill({ json: { action: 'none', data: '', message: 'Hello owner' } });
+    }
+    return route.fulfill({ status: 404 });
   });
   await page.goto('/');
-  const dialog = page.getByRole('dialog', { name: 'AI connection' });
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole('button', { name: 'Close' }).click();
-  await expect(dialog).toBeHidden();
-  await page.getByRole('button', { name: 'Connect AI' }).click();
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('button', { name: /Connect OpenRouter/ })).toBeVisible();
-  await dialog.getByRole('button', { name: /Connect OpenRouter/ }).click();
-  await expect(dialog.getByRole('alert')).toHaveText('Connection failed for testing');
-});
-for (const viewport of [
-  { width: 390, height: 600 },
-  { width: 1440, height: 900 },
-]) {
-  test(`AI connection dialog stays centered at ${viewport.width}px`, async ({ page }) => {
-    await page.setViewportSize(viewport);
-    await page.route('**/api/**', async (route) => {
-      const path = new URL(route.request().url()).pathname;
-      if (path === '/api/session')
-        return route.fulfill({
-          json: {
-            name: 'Owner',
-            preview: false,
-            subscription: null,
-              openRouterModel: 'test',
-            connection: null,
-            firebase: null,
-          },
-        });
-      return route.fulfill({ json: { properties: [], bookings: [], payments: [], expenses: [] } });
-    });
-    await page.goto('/');
-    const dialog = page.getByRole('dialog', { name: 'AI connection' });
-    await expect(dialog).toBeVisible();
-    const box = await dialog.boundingBox();
-    expect(box).not.toBeNull();
-    expect(Math.abs(box!.x + box!.width / 2 - viewport.width / 2)).toBeLessThan(2);
-    expect(Math.abs(box!.y + box!.height / 2 - viewport.height / 2)).toBeLessThan(2);
-  });
-}
-test('AI connection can reopen if the browser closes its dialog', async ({ page }) => {
-  await page.route('**/api/**', async (route) => {
-    const path = new URL(route.request().url()).pathname;
-    if (path === '/api/session')
-      return route.fulfill({
-        json: {
-          name: 'Owner',
-          preview: false,
-          subscription: null,
-          openRouterModel: 'test',
-          connection: null,
-          firebase: null,
-        },
-      });
-    return route.fulfill({ json: { properties: [], bookings: [], payments: [], expenses: [] } });
-  });
-  await page.goto('/');
-  const dialog = page.getByRole('dialog', { name: 'AI connection' });
-  await expect(dialog).toBeVisible();
-  await dialog.evaluate((element) => (element as HTMLDialogElement).close());
-  await expect(dialog).toBeHidden();
-  await page.getByRole('button', { name: 'Connect AI' }).click();
-  await expect(dialog).toBeVisible();
+  await expect(page.getByText('1 of 5 daily messages used')).toBeVisible();
+  await page.getByLabel('Your message').fill('Hello');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.getByText('Hello owner')).toBeVisible();
+  await expect(page.getByRole('dialog')).toBeHidden();
 });

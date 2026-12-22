@@ -1,0 +1,65 @@
+import 'reflect-metadata';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { z } from 'zod';
+import { SharedModelClient } from '../src/ai/shared-model-client';
+import { responseFormat } from '../src/ai/model-request';
+import type { UsageStore, GenerationUsage } from '../src/ai/usage-store';
+
+const task = { prompt: 'test', input: { value: 1 }, format: responseFormat('answer', z.object({ answer: z.string() })), maxTokens: 10 };
+function fixture() {
+  const finishes: { status: string; usage?: GenerationUsage }[] = [];
+  const store = {
+    reserve: async () => ({ requestId: 'request', generationId: 'generation' }),
+    sent: async () => {},
+    finish: async (_request: string, _generation: string, status: string, usage?: GenerationUsage) => { finishes.push({ status, usage }); },
+  } as unknown as UsageStore;
+  return { finishes, client: new SharedModelClient(store, 'secret', 'salt', { ownerDaily: 5, globalDaily: 40, globalMinute: 10 }) };
+}
+test('shared client accounts provider usage and sends free-only model', async t => {
+  const { finishes, client } = fixture();
+  t.mock.method(globalThis, 'fetch', async (_url: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    assert.equal(body.model, 'openrouter/free');
+    assert.notEqual(body.user, 'owner');
+    assert.equal(body.provider.require_parameters, true);
+    assert.equal(body.provider.data_collection, 'deny');
+    assert.equal(body.provider.allow_fallbacks, true);
+    assert.equal(body.provider.zdr, true);
+    assert.deepEqual(body.provider.max_price, { prompt: 0, completion: 0 });
+    return Response.json({ id: 'provider-id', model: 'free-model', usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15, cost: 0 }, choices: [{ finish_reason: 'stop', message: { content: '{"answer":"ok"}' } }] });
+  });
+  assert.deepEqual(await client.request('owner', 'key', task, new AbortController().signal), { answer: 'ok' });
+  assert.equal(finishes[0].status, 'succeeded');
+  assert.equal(finishes[0].usage?.cost, '0');
+  assert.equal(finishes[0].usage?.totalTokens, 15);
+});
+test('missing usage stays unknown and failed network requests remain unresolved', async t => {
+  const { finishes, client } = fixture();
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () => Response.json({ choices: [{ finish_reason: 'stop', message: { content: '{"answer":"ok"}' } }] }));
+  await client.request('owner', 'key', task, new AbortController().signal);
+  assert.equal(finishes[0].usage?.cost, undefined);
+  fetchMock.mock.mockImplementation(async () => { throw Error('network'); });
+  await assert.rejects(client.request('owner', 'key2', task, new AbortController().signal));
+  assert.equal(finishes[1].status, 'unknown');
+});
+test('nonzero provider cost prevents delivery and is recorded', async t => {
+  const { finishes, client } = fixture();
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ usage: { cost: 0.01 }, choices: [{ finish_reason: 'stop', message: { content: '{"answer":"ok"}' } }] }));
+  await assert.rejects(client.request('owner', 'key', task, new AbortController().signal));
+  assert.equal(finishes[0].status, 'failed');
+  assert.equal(finishes[0].usage?.cost, '0.01');
+});
+test('invalid JSON is recorded as a failed generation with reported usage', async t => {
+  const { finishes, client } = fixture();
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ usage: { total_tokens: 3, cost: 0 }, choices: [{ finish_reason: 'stop', message: { content: 'not json' } }] }));
+  await assert.rejects(client.request('owner', 'key', task, new AbortController().signal));
+  assert.equal(finishes[0].status, 'failed');
+  assert.equal(finishes[0].usage?.totalTokens, 3);
+});
+test('free model rate limit is reported without leaking provider response', async t => {
+  const { finishes, client } = fixture();
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ error: { message: 'provider detail', metadata: { limit_source: 'upstream_provider_shared_pool' } } }, { status: 429 }));
+  await assert.rejects(client.request('owner', 'key', task, new AbortController().signal), /usage limit/);
+  assert.equal(finishes[0].usage?.errorCategory, 'http_429_upstream_provider_shared_pool');
+});

@@ -1,9 +1,10 @@
-import { Body, Controller, Headers, HttpCode, Inject, Post, Req, Res } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Headers, HttpCode, Inject, Post, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { concatMap, from, map, of } from 'rxjs';
 import { z } from 'zod';
 import { responseFormat } from '../ai/model-request';
 import { AnalysisAccessService } from '../ai/analysis-access.service';
+import { UsageStore } from '../ai/usage-store';
 import { SessionService } from '../auth/session.service';
 import { withClientDisconnect$ } from '../http/client-request';
 import { SchemaPipe } from '../http/schema.pipe';
@@ -30,14 +31,21 @@ export class AssistantController {
   constructor(
     private readonly sessions: SessionService,
     private readonly access: AnalysisAccessService,
+    private readonly usage: UsageStore,
     @Inject(BOOKING_STORE) private readonly store: PostgresBookingStore,
   ) {}
+  @Get('assistant/usage')
+  async currentUsage(@Req() req: Request) {
+    const session = this.sessions.require(req);
+    return { used: await this.usage.current(session.user.id), limit: Number(process.env.AI_OWNER_DAILY_LIMIT || 5), resets: 'UTC' };
+  }
   @Post('assistant')
   @HttpCode(200)
   ask(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
-    @Headers('x-staybook-connection') connectionId: string | undefined,
+    @Headers('x-staybook-request') requestId: string | undefined,
+    @Headers('x-staybook-session') marker: string | undefined,
     @Body(
       new SchemaPipe(
         z.object({
@@ -53,8 +61,12 @@ export class AssistantController {
     input: { message: string; today?: string; history: { role: 'user' | 'assistant'; text: string }[] },
   ) {
     const session = this.sessions.require(req);
+    if (!marker || marker !== session.sessionMarker) throw new BadRequestException('Your session changed. Reload before sending.');
+    const parsedId = z.uuid().safeParse(requestId);
+    if (!parsedId.success) throw new BadRequestException('A valid request ID is required.');
+    const idempotencyKey = parsedId.data;
     return withClientDisconnect$(res, (signal) =>
-      this.access.run$({ session, connectionId, signal }, (model) => {
+      this.access.run$({ session, idempotencyKey, signal }, (model) => {
         if (model.mode === 'local')
           return of({
             message:

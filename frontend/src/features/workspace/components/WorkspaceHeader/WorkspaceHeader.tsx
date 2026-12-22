@@ -8,11 +8,6 @@ export function WorkspaceHeader({ account }: { account: ReturnType<typeof useAcc
         <h1>Staybook</h1>
       </div>
       <div className="head-actions">
-        <button onClick={() => account.setDialog('accounts')}>
-          {account.session?.connection?.provider === 'local'
-            ? 'Connect AI'
-            : (account.session?.connection?.provider ?? 'Connect AI')}
-        </button>
         <button onClick={() => account.setDialog('profile')}>{account.session?.name}</button>
       </div>
     </header>

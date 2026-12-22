@@ -12,8 +12,7 @@ import {
   getAuth,
 } from 'firebase/auth';
 import { api } from '../../../shared/services/client';
-import type { FirebaseWebConfig, Provider, Session } from '../../../shared/types/models';
-import { completePopup, connectProvider } from '../services/provider-login';
+import type { FirebaseWebConfig, Session } from '../../../shared/types/models';
 
 function firebaseAuth(config: FirebaseWebConfig) {
   const existing = getApps().find((app) => app.name === '[DEFAULT]');
@@ -26,7 +25,7 @@ function firebaseAuth(config: FirebaseWebConfig) {
       });
 }
 
-export type DialogPage = 'accounts' | 'profile' | 'privacy' | null;
+export type DialogPage = 'profile' | 'privacy' | null;
 export function useAccount() {
   const [session, setSession] = useState<Session | null>(null);
   const [pending, setPending] = useState(false);
@@ -55,11 +54,6 @@ export function useAccount() {
     [],
   );
   const initialize = useCallback(() => {
-    const status = new URLSearchParams(location.search).get('auth');
-    if (status) {
-      history.replaceState({}, '', location.pathname);
-      if (completePopup(status)) return;
-    }
     void run(
       async () => {
         let value = await api.session();
@@ -82,11 +76,6 @@ export function useAccount() {
           value = await api.startPreview();
         return value;
       },
-      (value) => {
-        if (status === 'failed')
-          setError('Connection was not completed. Check provider access and try again.');
-        if (value.name && !value.connection) setDialog('accounts');
-      },
     );
   }, [run]);
   useEffect(() => {
@@ -108,7 +97,6 @@ export function useAccount() {
           if (auth.currentUser) {
             const restored = await api.signIn(await auth.currentUser.getIdToken());
             setSession(restored);
-            if (!restored.connection) setDialog('accounts');
           } else setSession(current);
         }
       } catch {
@@ -132,9 +120,8 @@ export function useAccount() {
   const signIn = () =>
     void run(
       () => api.startPreview(),
-      (s) => {
+      () => {
         sessionStorage.removeItem('signed-out');
-        if (!s.connection) setDialog('accounts');
       },
     );
   const google = () =>
@@ -189,9 +176,8 @@ export function useAccount() {
           );
         }
       },
-      (s) => {
+      () => {
         sessionStorage.removeItem('signed-out');
-        if (!s.connection) setDialog('accounts');
       },
     );
   const googleRedirect = () =>
@@ -209,12 +195,6 @@ export function useAccount() {
       }
       return null;
     });
-  const connect = (provider: Provider, preserveDraft: boolean) =>
-    void run(
-      () => connectProvider(provider, preserveDraft),
-      () => setDialog(null),
-    );
-  const disconnect = () => void run(api.disconnect, () => setDialog('accounts'));
   const logout = () =>
     void run(
       async () => {
@@ -242,8 +222,6 @@ export function useAccount() {
     signIn,
     google,
     googleRedirect,
-    connect,
-    disconnect,
     logout,
     refresh,
   };

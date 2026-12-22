@@ -18,7 +18,6 @@ export const firebase =
     : null;
 export const preview =
   local && !projectId && !apiKey && !authDomain && !appId && process.env.LOCAL_PREVIEW === 'true';
-export const openRouterModel = process.env.OPENROUTER_MODEL || 'openai/gpt-5.4-mini';
 if (!local && (!firebase || !origin.startsWith('https:'))) {
   throw Error('Hosted mode requires FIREBASE_PROJECT_ID, FIREBASE_API_KEY and an HTTPS APP_ORIGIN');
 }

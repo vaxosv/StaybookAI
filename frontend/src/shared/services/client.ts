@@ -1,4 +1,4 @@
-import type { Provider, Session } from '../types/models';
+import type { Session } from '../types/models';
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   let response: Response;
@@ -38,8 +38,4 @@ export const api = {
   startPreview: () => post<Session>('/api/auth/local', {}),
   signIn: (idToken: string) => post<Session>('/api/auth/google', { idToken }),
   signOut: () => post<Session>('/api/auth/logout', {}),
-  disconnect: () => post<Session>('/api/disconnect', {}),
-  useCalculator: () => post<{ session: Session }>('/api/connect', { provider: 'local' }),
-  authorize: (provider: Exclude<Provider, 'local'>) =>
-    post<{ url: string }>('/api/connect', { provider }),
 };

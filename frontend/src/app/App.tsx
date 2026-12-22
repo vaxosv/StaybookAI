@@ -22,10 +22,7 @@ export default function App() {
           session={account.session}
           pending={account.pending}
           error={account.error}
-          connect={(provider) => account.connect(provider, false)}
-          disconnect={account.disconnect}
           logout={account.logout}
-          setPage={account.setDialog}
         />
       </div>
     </div>

@@ -18,6 +18,8 @@ export const blankBooking = {
 
 export function useWorkspace() {
   const account = useAccount();
+  const currentSession = useRef(account.session?.sessionMarker);
+  useEffect(() => { currentSession.current = account.session?.sessionMarker; }, [account.session?.sessionMarker]);
   const [records, setRecords] = useState<Records>(empty);
   const [tab, setTab] = useState<'calendar' | 'bookings' | 'apartments' | 'expenses' | 'reports'>(
     'calendar',
@@ -30,7 +32,9 @@ export function useWorkspace() {
   const [draft, setDraft] = useState(blankBooking);
   const [editing, setEditing] = useState<string | null>(null);
   const [expense, setExpense] = useState({ description: '', date: '', amount: '', propertyId: '' });
+  const [usage, setUsage] = useState<{ used: number; limit: number; resets: string } | null>(null);
   const [question, setQuestion] = useState('');
+  const requestIdentity = useRef<{ text: string; id: string } | null>(null);
   const [history, setHistory] = useState<{ role: 'user' | 'assistant'; text: string }[]>([]);
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [chatLoading, setChatLoading] = useState(false);
@@ -50,12 +54,18 @@ export function useWorkspace() {
     // Reset account-specific data whenever the signed-in account changes.
     // oxlint-disable-next-line react/set-state-in-effect
     setHistory([]);
+    requestIdentity.current = null;
+    setPendingMessage('');
+    setChatLoading(false);
+    setBusy(false);
     setProposal(null);
     setQuestion('');
     setChatError('');
     setError('');
     setRecords(empty);
+    setUsage(null);
     if (account.session?.name) {
+      void request<{ used: number; limit: number; resets: string }>('/assistant/usage').then(value => { if (current) setUsage(value); }).catch(() => {});
       void request<Records>('')
         .then((value) => {
           if (current) setRecords(value);
@@ -67,7 +77,7 @@ export function useWorkspace() {
     return () => {
       current = false;
     };
-  }, [account.session?.name]);
+  }, [account.session?.name, account.session?.sessionMarker]);
   useEffect(() => {
     const conversation = conversationRef.current;
     if (conversation && followConversationRef.current)
@@ -119,12 +129,11 @@ export function useWorkspace() {
   const name = (id: string) => records.properties.find((p) => p.id === id)?.name ?? 'Apartment';
   async function ask(e: React.FormEvent) {
     e.preventDefault();
-    if (!account.session?.connection || account.session.connection.provider === 'local') {
-      account.setDialog('accounts');
-      return;
-    }
+    const submittedSession = account.session?.sessionMarker;
     const message = question.trim();
     if (!message || busy || chatLoading) return;
+    if (requestIdentity.current?.text !== message) requestIdentity.current = { text: message, id: crypto.randomUUID() };
+    const idempotencyKey = requestIdentity.current.id;
     setBusy(true);
     setChatLoading(true);
     followConversationRef.current = true;
@@ -134,8 +143,10 @@ export function useWorkspace() {
       const result = await request<Proposal>(
         '/assistant',
         { message, history: history.slice(-10), today },
-        account.session.connection.id,
+        idempotencyKey,
+        account.session?.sessionMarker ?? undefined,
       );
+      if (currentSession.current !== submittedSession) return;
       setProposal(result);
       setHistory((h) => [
         ...h,
@@ -143,12 +154,16 @@ export function useWorkspace() {
         { role: 'assistant' as const, text: result.message },
       ]);
       setQuestion('');
+      requestIdentity.current = null;
     } catch (e) {
-      setChatError(e instanceof Error ? e.message : 'Could not ask AI. Please try again.');
+      if (currentSession.current === submittedSession) setChatError(e instanceof Error ? e.message : 'Could not ask AI. Please try again.');
     } finally {
-      setPendingMessage('');
-      setChatLoading(false);
-      setBusy(false);
+      if (currentSession.current === submittedSession) void request<{ used: number; limit: number; resets: string }>('/assistant/usage').then(value => { if (currentSession.current === submittedSession) setUsage(value); }).catch(() => {});
+      if (currentSession.current === submittedSession) {
+        setPendingMessage('');
+        setChatLoading(false);
+        setBusy(false);
+      }
     }
   }
   function confirm() {
@@ -173,6 +188,7 @@ export function useWorkspace() {
   }
   return {
     account,
+    usage,
     records,
     tab,
     setTab,

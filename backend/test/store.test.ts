@@ -43,3 +43,15 @@ test('PostgreSQL account store preserves a canceled subscription on later login'
     assert.equal(await store.subscription('missing'), null);
   } finally { await pool.end(); }
 });
+
+test('legacy provider credentials are removed from restored sessions', async () => {
+  const store = { subscription: async () => null } as unknown as PostgresStore;
+  const sessions = new SessionService(store);
+  const legacy = { user: { id: 'google:owner', name: 'Owner' }, expires: Date.now() + 60000, calls: [], connection: { key: 'old-private-key' }, pending: { state: 'old' } };
+  const request = { session: { staybook: legacy }, sessionID: 'test' } as unknown as Request;
+  const restored = sessions.lookup(request);
+  assert.ok(restored?.sessionMarker);
+  assert.equal('connection' in legacy, false);
+  assert.equal('pending' in legacy, false);
+  assert.doesNotMatch(JSON.stringify(await sessions.describe(restored)), /old-private-key/);
+});

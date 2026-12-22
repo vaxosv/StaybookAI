@@ -3,6 +3,7 @@ import { ProposalDetails } from '../ProposalDetails/ProposalDetails';
 
 export function AssistantPanel({ workspace }: { workspace: Workspace }) {
   const {
+    usage,
     conversationRef,
     followConversationRef,
     history,
@@ -31,6 +32,7 @@ export function AssistantPanel({ workspace }: { workspace: Workspace }) {
         </div>
       </div>
       <p className="assistant-description">Ask about your apartments, bookings, or expenses.</p>
+      {usage && <small>{usage.used} of {usage.limit} daily messages used · resets at midnight UTC</small>}
       <div
         ref={conversationRef}
         className="conversation"
@@ -124,7 +126,7 @@ export function AssistantPanel({ workspace }: { workspace: Workspace }) {
       </div>
       {chatError && (
         <p className="chat-error" role="alert">
-          {chatError} Your message is still below; you can try again.
+          {chatError}
         </p>
       )}
       <form onSubmit={ask}>
@@ -141,8 +143,7 @@ export function AssistantPanel({ workspace }: { workspace: Workspace }) {
         </button>
       </form>
       <small>
-        AI actions require your confirmation. Your request and records are sent to your connected
-        provider.
+        AI actions require your confirmation. Your request and records are sent to the AI service.
       </small>
     </aside>
   );

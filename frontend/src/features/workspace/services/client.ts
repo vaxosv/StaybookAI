@@ -1,4 +1,4 @@
-export async function request<T>(path: string, body?: unknown, connectionId?: string): Promise<T> {
+export async function request<T>(path: string, body?: unknown, requestId?: string, sessionMarker?: string): Promise<T> {
   const res = await fetch(
     '/api/booking' + path,
     body === undefined
@@ -8,7 +8,8 @@ export async function request<T>(path: string, body?: unknown, connectionId?: st
           headers: {
             'Content-Type': 'application/json',
             'X-Staybook': '1',
-            ...(connectionId ? { 'X-Staybook-Connection': connectionId } : {}),
+            ...(requestId ? { 'X-Staybook-Request': requestId } : {}),
+            ...(sessionMarker ? { 'X-Staybook-Session': sessionMarker } : {}),
           },
           body: JSON.stringify(body),
         },
