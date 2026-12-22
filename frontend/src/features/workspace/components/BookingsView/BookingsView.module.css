@@ -1,0 +1,12 @@
+.recordActions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.recordActions button {
+  font-size: 13px;
+  padding-inline: 12px;
+}
+.bookingSearch {
+  width: 100%;
+  margin-top: 16px;
+}

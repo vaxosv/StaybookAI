@@ -1,4 +1,5 @@
 import type { Workspace } from '../../hooks/use-workspace';
+import styles from './ApartmentsView.module.css';
 import { request } from '../../services/client';
 
 export function ApartmentsView({ workspace }: { workspace: Workspace }) {
@@ -67,7 +68,7 @@ export function ApartmentsView({ workspace }: { workspace: Workspace }) {
                 onChange={(e) => setProperty({ ...property, address: e.target.value })}
               />
             </label>
-            <label className="property-notes">
+            <label className={styles.propertyNotes}>
               Notes <span>(optional)</span>
               <textarea
                 maxLength={500}
@@ -76,7 +77,7 @@ export function ApartmentsView({ workspace }: { workspace: Workspace }) {
                 onChange={(e) => setProperty({ ...property, notes: e.target.value })}
               />
             </label>
-            <div className="actions property-actions">
+            <div className={`actions ${styles.propertyActions}`}>
               <button className="primary" disabled={busy}>
                 Save apartment
               </button>
@@ -97,7 +98,7 @@ export function ApartmentsView({ workspace }: { workspace: Workspace }) {
       <div className="list">
         {records.properties.map((p) => (
           <div className="item" key={p.id}>
-            <div className="property-details">
+            <div className={styles.propertyDetails}>
               <strong>{p.name}</strong>
               {p.address && <p>{p.address}</p>}
               {p.notes && <p>{p.notes}</p>}

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { paths } from '../../../../app/paths';
 import type { useAccount } from '../../../account/hooks/use-account';
+import styles from './WorkspaceHeader.module.css';
 
 const tabs = {
   calendar: CalendarDays,
@@ -28,8 +29,8 @@ export function WorkspaceHeader({
   showAssistant: boolean;
 }) {
   return (
-    <header className="workspace-bar">
-      <NavLink className="workspace-brand" to={paths.calendar}>
+    <header className={styles.workspaceBar}>
+      <NavLink className={styles.workspaceBrand} to={paths.calendar}>
         <img src="/mark.svg" alt="" width="30" height="30" />
         Staybook
       </NavLink>
@@ -41,10 +42,10 @@ export function WorkspaceHeader({
           </NavLink>
         ))}
       </nav>
-      <div className="head-actions">
+      <div className={styles.headActions}>
         {showAssistant && (
           <button
-            className="assistant-shortcut"
+            className={styles.assistantShortcut}
             aria-label="Open assistant"
             onClick={() => {
               const panel = document.getElementById('assistant');

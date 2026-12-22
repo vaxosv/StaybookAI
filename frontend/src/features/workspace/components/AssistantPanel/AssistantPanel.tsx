@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { BookingPicker } from './BookingPicker';
 import type { Workspace } from '../../hooks/use-workspace';
 import { ProposalDetails } from '../ProposalDetails/ProposalDetails';
+import styles from './AssistantPanel.module.css';
 
 export function AssistantPanel({ workspace }: { workspace: Workspace }) {
   const {
@@ -24,8 +25,8 @@ export function AssistantPanel({ workspace }: { workspace: Workspace }) {
     question,
   } = workspace;
   return (
-    <aside id="assistant" className="card assistant-panel" aria-label="AI assistant">
-      <div className="assistant-heading">
+    <aside id="assistant" className={`card ${styles.assistantPanel}`} aria-label="AI assistant">
+      <div className={styles.assistantHeading}>
         <Sparkles size={19} color="#e4580a" />
         <h2>Assistant</h2>
         {usage && (
@@ -36,7 +37,7 @@ export function AssistantPanel({ workspace }: { workspace: Workspace }) {
       </div>
       <div
         ref={conversationRef}
-        className="conversation"
+        className={styles.conversation}
         aria-label="Conversation"
         aria-live="polite"
         aria-relevant="additions text"
@@ -47,11 +48,11 @@ export function AssistantPanel({ workspace }: { workspace: Workspace }) {
         }}
       >
         {history.length === 0 && !pendingMessage && (
-          <div className="chat-welcome">
+          <div className={styles.chatWelcome}>
             {['Who’s arriving this week?', 'Find available apartments'].map((example) => (
               <button
                 type="button"
-                className="suggestion"
+                className={styles.suggestion}
                 key={example}
                 onClick={() => setQuestion(example)}
               >
@@ -61,14 +62,17 @@ export function AssistantPanel({ workspace }: { workspace: Workspace }) {
           </div>
         )}
         {history.map((message, index) => (
-          <div className={'chat-message ' + message.role} key={index}>
+          <div
+            className={`${styles.chatMessage} ${message.role === 'user' ? styles.user : ''}`}
+            key={index}
+          >
             <span>{message.role === 'user' ? 'You' : 'Assistant'}</span>
             <p>{message.text}</p>
             {message.role === 'assistant' &&
               !(proposal?.bookingDraft && index === history.length - 1) && (
                 <button
                   type="button"
-                  className="copy-message"
+                  className={styles.copyMessage}
                   onClick={() => {
                     void navigator.clipboard
                       .writeText(message.text)
@@ -83,16 +87,16 @@ export function AssistantPanel({ workspace }: { workspace: Workspace }) {
           </div>
         ))}
         {pendingMessage && (
-          <div className="chat-message user">
+          <div className={`${styles.chatMessage} ${styles.user}`}>
             <span>You</span>
             <p>{pendingMessage}</p>
           </div>
         )}
         {chatLoading && (
-          <div className="chat-message assistant-message" role="status">
+          <div className={styles.chatMessage} role="status">
             <span>Assistant</span>
             <p>
-              <span className="loading-dots" aria-hidden="true">
+              <span className={styles.loadingDots} aria-hidden="true">
                 <i></i>
                 <i></i>
                 <i></i>
@@ -103,7 +107,7 @@ export function AssistantPanel({ workspace }: { workspace: Workspace }) {
         )}
         {proposal?.bookingDraft && <BookingPicker draft={proposal.bookingDraft} workspace={workspace} />}
         {proposal && proposal.action !== 'none' && (
-          <div className="proposal-card">
+          <div className={styles.proposalCard}>
             <strong>Review proposed {proposal.action.replace('-', ' ')}</strong>
 
             <ProposalDetails
@@ -123,7 +127,7 @@ export function AssistantPanel({ workspace }: { workspace: Workspace }) {
         )}
       </div>
       {chatError && (
-        <p className="chat-error" role="alert">
+        <p className={styles.chatError} role="alert">
           {chatError}
         </p>
       )}

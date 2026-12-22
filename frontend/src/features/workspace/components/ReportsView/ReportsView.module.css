@@ -1,0 +1,20 @@
+.totals dl {
+  margin: 8px 0 0;
+}
+.totals dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  font-size: 13px;
+  color: #626774;
+}
+.totals dl div + div {
+  border-top: 1px solid #eff0f3;
+}
+.totals dd {
+  margin: 0;
+  font-weight: 620;
+  color: #181a22;
+  font-variant-numeric: tabular-nums;
+}

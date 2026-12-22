@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { Session } from '../../../../shared/types/models';
 import type { DialogPage } from '../../hooks/use-account';
+import styles from './AccountDialog.module.css';
 export function AccountDialog({
   page,
   close,
@@ -35,15 +36,15 @@ export function AccountDialog({
       }}
       aria-labelledby="modal-title"
     >
-      <div className="panel">
-        <button className="quiet exit" aria-label="Close" onClick={close}>
+      <div className={styles.panel}>
+        <button className={`${styles.quiet} ${styles.exit}`} aria-label="Close" onClick={close}>
           ×
         </button>
         {page === 'profile' && (
           <>
             <h2 id="modal-title">{session?.name}</h2>
             {session?.subscription && (
-              <p className="subscription">
+              <p className={styles.subscription}>
                 <strong>{session.subscription.plan} plan</strong>{' '}
                 <span>{session.subscription.status.replace('_', ' ')}</span>
               </p>
@@ -54,7 +55,7 @@ export function AccountDialog({
                 : 'Signed in with Google.'}{' '}
               Sign out to clear your session.
             </p>
-            <button className="option" disabled={pending} onClick={logout}>
+            <button className={styles.option} disabled={pending} onClick={logout}>
               Sign out
             </button>
           </>
@@ -69,7 +70,7 @@ export function AccountDialog({
           </>
         )}
         {error && page !== 'privacy' && (
-          <p className="error" role="alert">
+          <p className={styles.error} role="alert">
             {error}
           </p>
         )}

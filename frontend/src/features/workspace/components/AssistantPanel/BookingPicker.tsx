@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Workspace } from '../../hooks/use-workspace';
+import styles from './AssistantPanel.module.css';
 import type { ChatBooking } from '../../types/models';
 import { dollars } from '../../services/client';
 
@@ -76,7 +77,7 @@ export function BookingPicker({ draft, workspace }: { draft: ChatBooking; worksp
 
   return (
     <form
-      className="booking-picker"
+      className={styles.bookingPicker}
       onSubmit={(e) => {
         e.preventDefault();
         if (selected) review(selected.id);
@@ -89,7 +90,7 @@ export function BookingPicker({ draft, workspace }: { draft: ChatBooking; worksp
       </strong>
       {!selected ? (
         <>
-          <div className="availability-summary" role="status">
+          <div className={styles.availabilitySummary} role="status">
             {checkIn ? (
               <>
                 {available.length ? 'Available' : 'No apartments available'}
@@ -105,7 +106,7 @@ export function BookingPicker({ draft, workspace }: { draft: ChatBooking; worksp
               <input type="date" value={checkIn} onChange={(e) => setCheckIn(e.target.value)} />
             </label>
           )}
-          <div className="apartment-choices" role="group" aria-label="Choose an apartment">
+          <div className={styles.apartmentChoices} role="group" aria-label="Choose an apartment">
             {available.map((p, index) => (
               <button type="button" key={p.id} disabled={busy} onClick={() => choose(p.id)}>
                 <span>
@@ -116,7 +117,7 @@ export function BookingPicker({ draft, workspace }: { draft: ChatBooking; worksp
             ))}
           </div>
           {available.length > 0 && (
-            <div className="choice-input">
+            <div className={styles.choiceInput}>
               <input
                 aria-label="Apartment name or number"
                 placeholder="Name or number"

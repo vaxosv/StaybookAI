@@ -1,13 +1,13 @@
-.shell > main.landing {
+.landing {
   --accent: #e4580a;
   --line: #e7e8ec;
-  max-width: none;
-  padding: 0;
+  max-width: none !important;
+  padding: 0 !important;
   background: white;
   font-family: 'Inter Variable', system-ui, sans-serif;
   min-height: 100vh;
 }
-.landing-wrap {
+.landingWrap {
   width: min(1160px, 88%);
   margin: auto;
 }
@@ -23,6 +23,14 @@
   letter-spacing: -0.02em;
   min-height: 44px;
   justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease,
+    opacity 120ms ease;
 }
 .landing a:focus-visible {
   outline: 3px solid #f48c52;
@@ -35,7 +43,7 @@
   gap: 34px;
   border-bottom: 1px solid var(--line);
 }
-.landing .wordmark {
+.wordmark {
   margin-right: auto;
   font-size: 25px;
   font-weight: 760;
@@ -45,14 +53,22 @@
   min-height: 40px;
   padding: 8px 16px;
 }
-.landing a:hover:not(.wordmark, .primary),
-.landing .redirect:hover {
+.landing a:hover:not(.wordmark),
+.redirect:hover {
   color: #bc4709;
+}
+.landing a:active {
+  transform: scale(0.96);
+  opacity: 0.82;
 }
 .landing button:hover:not(:disabled) {
   background: #f6f7f9;
 }
-.landing-intro {
+.landing button:active:not(:disabled) {
+  background: #ebedf2;
+  transform: scale(0.95);
+}
+.landingIntro {
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
@@ -60,7 +76,7 @@
   gap: 2%;
   scroll-margin-top: 90px;
 }
-.landing-intro img {
+.landingIntro img {
   width: 100%;
   height: auto;
 }
@@ -79,18 +95,18 @@
   margin: 19px 0 0;
   letter-spacing: -0.014em;
 }
-.landing-intro p {
+.landingIntro p {
   font-size: clamp(16px, 1.35vw, 18px);
   max-width: 465px;
 }
-.entry-actions {
+.entryActions {
   display: flex;
   align-items: center;
   gap: 24px;
   margin-top: 30px;
   flex-wrap: wrap;
 }
-.landing .entry-actions .primary {
+.entryActions :global(.primary) {
   color: white;
   border-radius: 9px;
   min-height: 50px;
@@ -100,10 +116,14 @@
   background: var(--accent);
   border-color: var(--accent);
 }
-.landing .entry-actions .primary:hover:not(:disabled) {
+.entryActions :global(.primary):hover:not(:disabled) {
   background: #c44804;
 }
-.landing .redirect {
+.entryActions :global(.primary):active:not(:disabled) {
+  background: #a83c02;
+  transform: scale(0.95);
+}
+.redirect {
   border: 0;
   padding: 0;
   color: #626774;
@@ -114,27 +134,33 @@
   color: #a34323;
   margin: 10px 0 0;
 }
-.landing #preview {
+.previewSection {
   background: #f6f7f9;
   border-top: 1px solid var(--line);
   padding: clamp(24px, 3vw, 38px) 0 48px;
 }
-.demo-panels {
+.demoPanels {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
-.demo-body {
+.demoBody {
   grid-area: 1/1;
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 8%;
+  align-items: start;
+  padding-top: 42px;
+  min-height: 365px;
 }
-.demo-body[aria-hidden='true'] {
+.demoBody[aria-hidden='true'] {
   visibility: hidden;
 }
-.demo-controls {
+.demoControls {
   display: flex;
   gap: 32px;
   border-bottom: 1px solid #d9dce3;
 }
-.demo-controls button {
+.demoControls button {
   background: transparent;
   color: #626774;
   border: 0;
@@ -143,27 +169,24 @@
   padding: 0 4px 16px;
   font-size: 16px;
 }
-.demo-controls button[aria-pressed='true'],
-.demo-controls button:hover {
+.demoControls button[aria-pressed='true'],
+.demoControls button:hover {
   color: #bc4709;
   border-color: var(--accent);
 }
-.demo-body {
-  display: grid;
-  grid-template-columns: 2fr 3fr;
-  gap: 8%;
-  align-items: start;
-  padding-top: 42px;
-  min-height: 365px;
+.demoControls button:active {
+  color: #bc4709;
+  background: #fff0e8;
+  transform: scale(0.96);
 }
-.demo-body h2 {
+.demoBody h2 {
   font-size: clamp(30px, 3vw, 42px);
   line-height: 1.1;
   letter-spacing: -0.055em;
   margin: 24px 0 0;
   text-wrap: balance;
 }
-.demo-sheet {
+.demoSheet {
   background: white;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -171,30 +194,30 @@
   box-shadow: 0 4px 18px #102b6a06;
   font-size: 14px;
 }
-.demo-title,
-.demo-row {
+.demoTitle,
+.demoRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 15px 0;
   gap: 12px;
 }
-.demo-sheet span {
+.demoSheet span {
   font-size: 13px;
   color: #626774;
 }
-.demo-row {
+.demoRow {
   border-top: 1px solid var(--line);
 }
-.demo-row > span {
+.demoRow > span {
   width: 24%;
 }
-.demo-row > div {
+.demoRow > div {
   flex: 1;
   display: grid;
   gap: 4px;
 }
-.demo-row b {
+.demoRow b {
   font-weight: 550;
   color: #ad4006;
   background: #fff0e8;
@@ -202,7 +225,7 @@
   border-radius: 6px;
   font-size: 13px;
 }
-.demo-sheet p {
+.demoSheet p {
   margin: 12px 0;
   padding: 14px;
   background: #f6f7f9;
@@ -210,91 +233,103 @@
   color: inherit;
   max-width: 85%;
 }
-.demo-sheet .demo-request {
+.demoSheet .demoRequest {
   background: #fff0e8;
   margin-left: auto;
   width: fit-content;
 }
 @media (max-width: 980px) {
-  .landing-wrap {
+  .landingWrap {
     width: 92%;
   }
-  .entry-actions {
+  .entryActions {
     gap: 14px;
   }
-  .entry-actions > * {
+  .entryActions > * {
     font-size: 13px !important;
   }
-  .landing .entry-actions .primary {
+  .entryActions :global(.primary) {
     padding: 10px 14px;
     gap: 7px;
   }
-  .demo-body {
+  .demoBody {
     gap: 4%;
   }
 }
 @media (max-width: 800px) {
-  .landing-wrap {
+  .landingWrap {
     width: min(90%, 560px);
   }
   .landing nav {
     height: 70px;
     gap: 18px;
   }
-  .landing-intro,
-  .demo-body {
+  .landingIntro,
+  .demoBody {
     grid-template-columns: 1fr;
     gap: 24px;
   }
-  .landing-intro {
+  .landingIntro {
     padding: 44px 0 26px;
   }
   .landing h1 {
     font-size: clamp(35px, 9.15vw, 56px);
   }
-  .landing-intro p {
+  .landingIntro p {
     margin-top: 16px;
   }
-  .entry-actions {
+  .entryActions {
     margin-top: 22px;
   }
-  .landing-intro img {
+  .landingIntro img {
     max-width: 420px;
     margin: auto;
   }
-  .demo-controls {
+  .demoControls {
     gap: 0;
     justify-content: space-between;
   }
-  .demo-controls button {
+  .demoControls button {
     font-size: 13px;
     gap: 5px;
     padding: 0 0 9px;
   }
-  .demo-body {
+  .demoBody {
     padding-top: 28px;
   }
-  .demo-body h2 {
+  .demoBody h2 {
     margin: 0;
   }
-  .demo-sheet {
+  .demoSheet {
     padding: 5px 14px;
     font-size: 13px;
   }
-  .demo-row {
+  .demoRow {
     gap: 7px;
   }
-  .demo-row span,
-  .demo-row b {
+  .demoRow span,
+  .demoRow b {
     font-size: 12px;
   }
 }
 @media (max-width: 520px) {
-  .landing .wordmark {
+  .wordmark {
     font-size: 22px;
   }
-  .demo-controls button {
+  .demoControls button {
     flex-direction: column;
     padding: 0 6px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing a,
+  .landing button {
+    transition: none;
+  }
+  .landing a:active,
+  .landing button:active:not(:disabled),
+  .entryActions :global(.primary):active:not(:disabled),
+  .demoControls button:active {
+    transform: none;
   }
 }

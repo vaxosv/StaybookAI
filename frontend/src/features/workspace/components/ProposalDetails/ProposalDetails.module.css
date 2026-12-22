@@ -1,0 +1,16 @@
+.proposalDetails {
+  margin: 12px 0;
+}
+.proposalDetails div {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 8px;
+  margin: 6px 0;
+}
+.proposalDetails dt {
+  color: #626774;
+}
+.proposalDetails dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

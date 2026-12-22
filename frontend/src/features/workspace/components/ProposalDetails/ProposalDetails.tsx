@@ -1,4 +1,5 @@
 import type { Booking, Property, Proposal } from '../../types/models';
+import styles from './ProposalDetails.module.css';
 import { dollars } from '../../services/client';
 
 function getProposalFields(
@@ -74,7 +75,7 @@ export function ProposalDetails({
   const fields = getProposalFields(proposal, properties, bookings);
   if (!fields) return <p>Details could not be displayed. Discard this proposal and ask again.</p>;
   return (
-    <dl className="proposal-details">
+    <dl className={styles.proposalDetails}>
       {fields.map(([label, value], index) => (
         <div key={index}>
           <dt>{label}</dt>

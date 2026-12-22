@@ -1,0 +1,112 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 20px;
+  align-items: start;
+}
+.content {
+  min-width: 0;
+}
+.workspaceSide {
+  position: sticky;
+  top: 86px;
+}
+.workspaceSide :global(.card) {
+  padding: 19px;
+}
+.workspaceSide h2 {
+  font-size: 17px;
+  letter-spacing: -0.5px;
+  margin: 0;
+}
+.workspaceSide small {
+  color: #626774;
+}
+.workspaceLoading span,
+.loadingPanel {
+  display: block;
+  background: #e7e8ec;
+  border-radius: 9px;
+}
+.workspaceLoading header span {
+  width: 108px;
+  height: 40px;
+}
+.loadingLayout {
+  max-width: 1450px;
+  margin: auto;
+  padding: 26px 4%;
+  display: grid;
+  grid-template-columns: 1fr 330px;
+  gap: 20px;
+}
+.loadingLayout span {
+  width: 48%;
+  height: 32px;
+  margin-bottom: 16px;
+}
+.loadingLayout span + span {
+  width: 82%;
+  height: 16px;
+  margin-bottom: 48px;
+}
+.loadingPanel {
+  min-height: 42vh;
+  background: linear-gradient(white 52px, #e7e8ec 53px, white 54px) 0 0 / 100% 68px;
+  border: 1px solid #e7e8ec;
+  border-radius: 14px;
+}
+.helpPage {
+  max-width: 740px;
+  margin: auto;
+}
+.helpPage h2 {
+  margin-bottom: 24px;
+  font-size: 25px;
+  letter-spacing: -0.8px;
+}
+.helpPage details {
+  border-top: 1px solid #e7e8ec;
+  padding: 16px 0;
+}
+.helpPage summary {
+  font-size: 16px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.helpPage p {
+  line-height: 1.7;
+  margin: 14px 0;
+}
+.helpPage a {
+  color: #ad4006;
+}
+@media (max-width: 1050px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 275px;
+    gap: 14px;
+  }
+}
+@media (max-width: 860px) {
+  .layout {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .content,
+  .workspaceSide {
+    width: 100%;
+  }
+  .workspaceSide {
+    position: static;
+  }
+}
+@media (max-width: 800px) {
+  .loadingLayout {
+    grid-template-columns: 1fr;
+    padding: 25px 16px;
+  }
+  .loadingLayout > .loadingPanel {
+    display: none;
+  }
+}

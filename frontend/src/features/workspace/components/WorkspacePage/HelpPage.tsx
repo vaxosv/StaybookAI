@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { paths } from '../../../../app/paths';
+import styles from './WorkspacePage.module.css';
 
 const topics = [
   [
@@ -36,7 +37,7 @@ const topics = [
 
 export function HelpPage() {
   return (
-    <section className="help-page card">
+    <section className={`${styles.helpPage} card`}>
       <h2>Staybook help</h2>
       {topics.map(([title, path, body]) => (
         <details key={title}>

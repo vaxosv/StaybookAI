@@ -1,4 +1,5 @@
 import type { Workspace } from '../../hooks/use-workspace';
+import styles from './ReportsView.module.css';
 import { dollars } from '../../services/client';
 
 export function ReportsView({ workspace }: { workspace: Workspace }) {
@@ -45,7 +46,7 @@ export function ReportsView({ workspace }: { workspace: Workspace }) {
           </div>
         )}
       </section>
-      <section className="card totals">
+      <section className={`card ${styles.totals}`}>
         <h2>All time</h2>
         <dl>
           {[

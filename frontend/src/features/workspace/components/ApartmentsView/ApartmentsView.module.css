@@ -1,0 +1,15 @@
+.propertyNotes,
+.propertyActions {
+  grid-column: 1 / -1;
+}
+.propertyNotes textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+.propertyDetails {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.propertyDetails p {
+  white-space: pre-wrap;
+}

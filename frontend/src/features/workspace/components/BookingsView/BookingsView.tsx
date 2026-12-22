@@ -1,4 +1,5 @@
 import type { Workspace } from '../../hooks/use-workspace';
+import styles from './BookingsView.module.css';
 import { request, dollars } from '../../services/client';
 import { Plus } from 'lucide-react';
 
@@ -184,7 +185,7 @@ export function BookingsView({ workspace }: { workspace: Workspace }) {
     <section className="card">
       <div className="row">
         <h2>Bookings</h2>
-        <div className="actions record-actions">
+        <div className={`actions ${styles.recordActions}`}>
           <button className="primary new-stay" onClick={addBooking}>
             <Plus size={16} />
             Add booking
@@ -193,7 +194,7 @@ export function BookingsView({ workspace }: { workspace: Workspace }) {
         </div>
       </div>
       <input
-        className="booking-search"
+        className={styles.bookingSearch}
         type="search"
         aria-label="Search guest or apartment"
         placeholder="Search guest or apartment"

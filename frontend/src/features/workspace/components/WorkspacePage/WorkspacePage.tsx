@@ -10,6 +10,7 @@ import { ReportsView } from '../ReportsView/ReportsView';
 import { ExpensesView } from '../ExpensesView/ExpensesView';
 import { AssistantPanel } from '../AssistantPanel/AssistantPanel';
 import { WorkspaceHeader } from '../WorkspaceHeader/WorkspaceHeader';
+import styles from './WorkspacePage.module.css';
 
 const views = {
   help: HelpPage,
@@ -58,11 +59,11 @@ export function WorkspacePage({
               {error}
             </p>
           )}
-          <div className="layout">
-            <section className="content">
+          <div className={styles.layout}>
+            <section className={styles.content}>
               <View workspace={workspace} />
             </section>
-            <div className="workspace-side">
+            <div className={styles.workspaceSide}>
               <AssistantPanel workspace={workspace} />
             </div>
           </div>

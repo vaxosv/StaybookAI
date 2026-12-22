@@ -5,7 +5,8 @@ import { useAccount } from '../features/account/hooks/use-account';
 import { WorkspacePage } from '../features/workspace/components/WorkspacePage/WorkspacePage';
 import { WorkspaceSkeleton } from '../features/workspace/components/WorkspacePage/WorkspaceSkeleton';
 import { paths } from './paths';
-import '../styles/booking.css';
+import dialogStyles from '../features/account/components/AccountDialog/AccountDialog.module.css';
+import '../styles/base.css';
 
 function SessionRoutes() {
   const account = useAccount();
@@ -43,7 +44,7 @@ function SessionRoutes() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       )}
-      <div className="account-dialog">
+      <div className={dialogStyles.accountDialog}>
         <AccountDialog
           page={account.dialog}
           close={() => account.setDialog(null)}

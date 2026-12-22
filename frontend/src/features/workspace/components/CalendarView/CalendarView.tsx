@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import type { Workspace } from '../../hooks/use-workspace';
+import styles from './CalendarView.module.css';
 
 export function CalendarView({ workspace }: { workspace: Workspace }) {
   const { today, overview, setTab, edit, name, month, setMonth, monthStart, days, active } = workspace;
@@ -20,7 +21,7 @@ export function CalendarView({ workspace }: { workspace: Workspace }) {
   };
   return (
     <>
-      <section className="overview" aria-label="Daily overview">
+      <section className={styles.overview} aria-label="Daily overview">
         <div className="row">
           <h2>
             Overview{' '}
@@ -43,8 +44,8 @@ export function CalendarView({ workspace }: { workspace: Workspace }) {
             Add booking
           </button>
         </div>
-        <div className="card overview-card">
-          <div className="overview-periods">
+        <div className={`card ${styles.overviewCard}`}>
+          <div className={styles.overviewPeriods}>
             <span>Today</span>
             <span>
               Through{' '}
@@ -54,7 +55,7 @@ export function CalendarView({ workspace }: { workspace: Workspace }) {
               })}
             </span>
           </div>
-          <div className="overview-grid">
+          <div className={styles.overviewGrid}>
             {groups.map(([label, stays], index) => (
               <button
                 key={label}
@@ -67,9 +68,9 @@ export function CalendarView({ workspace }: { workspace: Workspace }) {
             ))}
           </div>
           {rows.length > 0 && (
-            <div className="stay-list">
+            <div className={styles.stayList}>
               {rows.map((b) => (
-                <button key={b.id} className="stay-line" onClick={() => edit(b)}>
+                <button key={b.id} className={styles.stayLine} onClick={() => edit(b)}>
                   <strong>
                     {b.guest} · {name(b.propertyId)}
                   </strong>
@@ -88,7 +89,7 @@ export function CalendarView({ workspace }: { workspace: Workspace }) {
           )}
         </div>
       </section>
-      <section className="card month-card">
+      <section className={`card ${styles.monthCard}`}>
         <div className="row">
           <input
             aria-label="Month"
@@ -98,7 +99,7 @@ export function CalendarView({ workspace }: { workspace: Workspace }) {
               if (e.target.value) setMonth(e.target.value);
             }}
           />
-          <div className="month-actions">
+          <div className={styles.monthActions}>
             <button aria-label="Previous month" onClick={() => move(-1)}>
               <ChevronLeft size={17} />
             </button>
@@ -108,20 +109,20 @@ export function CalendarView({ workspace }: { workspace: Workspace }) {
             </button>
           </div>
         </div>
-        <div className="calendar">
-          <div className="weekdays">
+        <div>
+          <div className={styles.weekdays}>
             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
               <span key={d}>{d}</span>
             ))}
           </div>
-          <div className="days">
+          <div className={styles.days}>
             {Array.from({ length: monthStart.getDay() }, (_, i) => (
-              <div className="day blank" key={'blank' + i} />
+              <div className={`${styles.day} ${styles.blank}`} key={'blank' + i} />
             ))}
             {Array.from({ length: days }, (_, i) => {
               const day = month + '-' + String(i + 1).padStart(2, '0');
               return (
-                <div className="day" key={day}>
+                <div className={styles.day} key={day}>
                   <strong aria-current={day === today ? 'date' : undefined}>{i + 1}</strong>
                   {active
                     .filter((b) => b.checkIn <= day && b.checkOut > day)
@@ -139,7 +140,7 @@ export function CalendarView({ workspace }: { workspace: Workspace }) {
               );
             })}
             {Array.from({ length: (7 - ((monthStart.getDay() + days) % 7)) % 7 }, (_, i) => (
-              <div className="day blank" key={'end' + i} />
+              <div className={`${styles.day} ${styles.blank}`} key={'end' + i} />
             ))}
           </div>
         </div>

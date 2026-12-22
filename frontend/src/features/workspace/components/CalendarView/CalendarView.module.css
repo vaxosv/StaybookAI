@@ -1,0 +1,247 @@
+.overview h2 {
+  font-size: 26px;
+  margin: 0;
+  letter-spacing: -1px;
+}
+.overview time {
+  color: #626774;
+  font-size: 13px;
+  font-weight: 450;
+  letter-spacing: 0;
+}
+.overview h2 time {
+  margin-left: 8px;
+}
+.overviewCard {
+  padding: 0;
+  margin: 17px 0 20px;
+  overflow: hidden;
+}
+.overviewPeriods {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f9fafb;
+  border-bottom: 1px solid #e7e8ec;
+  color: #626774;
+  font-size: 12px;
+}
+.overviewPeriods span {
+  padding: 7px 20px;
+}
+.overviewPeriods span + span {
+  border-left: 1px solid #e7e8ec;
+}
+.overviewGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.overviewGrid button {
+  border: none;
+  border-radius: 0;
+  text-align: left;
+  padding: 17px 20px;
+  display: grid;
+  gap: 6px;
+}
+.overviewGrid button + button {
+  border-left: 1px solid #e7e8ec;
+}
+.overviewGrid button:not(:disabled):active {
+  transform: scale(0.99);
+  background-color: #ffe8d9;
+}
+.overviewGrid span {
+  font-size: 13px;
+  color: #626774;
+}
+.overviewGrid strong {
+  font-size: 24px;
+  letter-spacing: -0.8px;
+}
+.overviewGrid button[aria-pressed='true'] {
+  background: #fff0e8;
+  color: #bc4709;
+}
+.stayList {
+  max-height: 182px;
+  overflow: auto;
+}
+.stayLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  border: 0;
+  border-top: 1px solid #e7e8ec;
+  border-radius: 0;
+  width: 100%;
+  text-align: left;
+  padding: 13px 18px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.stayLine:not(:disabled):active {
+  transform: scale(0.99);
+  background-color: #ffe8d9;
+}
+.stayLine span {
+  margin-left: auto;
+  font-size: 12px;
+  color: #ad4006;
+}
+.monthCard {
+  padding: 18px 20px;
+}
+.monthCard input {
+  border: 0;
+  padding: 6px 0;
+  font-weight: 650;
+  font-size: 18px;
+  letter-spacing: -0.5px;
+  max-width: 55%;
+}
+.monthActions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.monthActions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 13px;
+  height: 34px;
+  padding: 7px;
+}
+.weekdays,
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.weekdays span {
+  color: #626774;
+  font-size: 12px;
+  padding: 18px 0 10px;
+  text-align: center;
+}
+.days {
+  gap: 1px;
+  border: 1px solid #e7e8ec;
+  background: #e7e8ec;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.day {
+  min-height: 78px;
+  background: white;
+  padding: 6px;
+  font-size: 12px;
+}
+.blank,
+.day:nth-child(7n),
+.day:nth-child(7n + 1) {
+  background: #f9fafb;
+}
+.day strong {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  font-size: 12px;
+}
+.day strong[aria-current] {
+  background: #e4580a;
+  color: white;
+  border-radius: 50%;
+}
+.day button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 4px 5px;
+  margin-top: 3px;
+  border: none;
+  border-radius: 4px;
+  background: #fff0e8;
+  color: #ad4006;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.day button:not(:disabled):active {
+  transform: scale(0.97);
+  background-color: #ffd9c2;
+}
+@media (max-width: 1050px) {
+  .overviewGrid button {
+    padding: 14px 10px;
+  }
+  .overviewGrid span {
+    font-size: 12px;
+  }
+  .day {
+    min-height: 62px;
+    padding: 3px;
+  }
+}
+@media (max-width: 860px) {
+  .overviewPeriods span {
+    text-align: center;
+    padding: 6px 0;
+  }
+  .monthCard {
+    padding: 12px;
+  }
+  .monthCard input {
+    font-size: 15px;
+  }
+  .overviewGrid button {
+    padding: 11px 4px;
+    text-align: center;
+    align-content: space-between;
+  }
+  .overviewGrid span {
+    font-size: 11px;
+  }
+  .overviewGrid strong {
+    font-size: 20px;
+  }
+  .day {
+    padding: 2px;
+    min-height: 54px;
+  }
+  .day button {
+    font-size: 10px;
+    padding: 4px 1px;
+  }
+  .stayLine span {
+    margin-left: 0;
+  }
+  .overview h2 {
+    font-size: 21px;
+  }
+  .overview h2 time {
+    display: block;
+    margin-left: 0;
+    margin-top: 4px;
+  }
+}
+@media (max-width: 800px) {
+  .day {
+    min-height: 65px;
+  }
+}
+@media (max-width: 420px) {
+  .overviewGrid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .overviewGrid button:not(:disabled):active,
+  .stayLine:not(:disabled):active,
+  .day button:not(:disabled):active {
+    transform: none;
+  }
+}

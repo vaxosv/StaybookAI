@@ -2,7 +2,7 @@ import '@fontsource-variable/inter';
 import { useState } from 'react';
 import { ArrowRight, CalendarDays, MessageSquareText, Wallet } from 'lucide-react';
 import type { useAccount } from '../../hooks/use-account';
-import './landing.css';
+import styles from './WelcomePage.module.css';
 
 const examples = [
   {
@@ -41,8 +41,8 @@ function Preview() {
   const [index, setIndex] = useState(0);
 
   return (
-    <div className="landing-wrap">
-      <div className="demo-controls" role="group" aria-label="Explore Staybook">
+    <div className={styles.landingWrap}>
+      <div className={styles.demoControls} role="group" aria-label="Explore Staybook">
         {examples.map(({ title, icon: Icon }, i) => (
           <button key={title} aria-pressed={index === i} onClick={() => setIndex(i)}>
             <Icon size={18} />
@@ -50,21 +50,21 @@ function Preview() {
           </button>
         ))}
       </div>
-      <div className="demo-panels" aria-live="polite">
+      <div className={styles.demoPanels} aria-live="polite">
         {examples.map((example, i) => (
-          <div className="demo-body" key={example.title} aria-hidden={index !== i}>
+          <div className={styles.demoBody} key={example.title} aria-hidden={index !== i}>
             <div>
               <h2>{example.heading}</h2>
               <p>{example.detail}</p>
             </div>
-            <div className="demo-sheet">
-              <div className="demo-title">
+            <div className={styles.demoSheet}>
+              <div className={styles.demoTitle}>
                 <strong>{['June 8 – 14', 'Cash flow · June 8 – 14', 'Guest message'][i]}</strong>
                 <span>Example</span>
               </div>
               {example.rows ? (
                 example.rows.map(([day, name, place, status]) => (
-                  <div key={day} className="demo-row">
+                  <div key={day} className={styles.demoRow}>
                     <span>{day}</span>
                     <div>
                       <strong>{name}</strong>
@@ -75,7 +75,7 @@ function Preview() {
                 ))
               ) : (
                 <>
-                  <p className="demo-request">How can I explain parking to Maya?</p>
+                  <p className={styles.demoRequest}>How can I explain parking to Maya?</p>
                   <p>
                     Hi Maya, you can park in space 4 behind Park Loft. Turn left just after the main
                     entrance. See you Friday!
@@ -83,7 +83,7 @@ function Preview() {
                 </>
               )}
               {i === 1 && (
-                <div className="demo-title">
+                <div className={styles.demoTitle}>
                   <strong>Net cash flow</strong>
                   <strong>$740</strong>
                 </div>
@@ -104,9 +104,9 @@ export function WelcomePage({ account }: { account: ReturnType<typeof useAccount
     else account.initialize();
   }
   return (
-    <main className="landing" id="top">
-      <nav className="landing-wrap" aria-label="Main">
-        <a className="wordmark" href="#top">
+    <main className={styles.landing} id="top">
+      <nav className={styles.landingWrap} aria-label="Main">
+        <a className={styles.wordmark} href="#top">
           <img src="/mark.svg" width="34" height="34" alt="" />
           Staybook
         </a>
@@ -114,7 +114,7 @@ export function WelcomePage({ account }: { account: ReturnType<typeof useAccount
           Sign in <ArrowRight size={16} />
         </button>
       </nav>
-      <section className="landing-wrap landing-intro" id="get-started">
+      <section className={`${styles.landingWrap} ${styles.landingIntro}`} id="get-started">
         <div>
           <h1>
             Manage your
@@ -126,7 +126,7 @@ export function WelcomePage({ account }: { account: ReturnType<typeof useAccount
             about availability or get help drafting guest messages.
           </p>
           {available && (
-            <div className="entry-actions">
+            <div className={styles.entryActions}>
               <button className="primary" onClick={enter} disabled={pending}>
                 {session?.firebase ? 'Sign in with Google' : 'Start local session'}
                 <ArrowRight size={18} />
@@ -134,7 +134,7 @@ export function WelcomePage({ account }: { account: ReturnType<typeof useAccount
             </div>
           )}
           {session?.firebase && (
-            <button className="redirect" onClick={account.googleRedirect} disabled={pending}>
+            <button className={styles.redirect} onClick={account.googleRedirect} disabled={pending}>
               Sign in with Google in this tab
             </button>
           )}
@@ -152,7 +152,7 @@ export function WelcomePage({ account }: { account: ReturnType<typeof useAccount
         </div>
         <img alt="" src="/apartments.svg" width="620" height="460" />
       </section>
-      <section id="preview" aria-label="Workspace examples">
+      <section className={styles.previewSection} id="preview" aria-label="Workspace examples">
         <Preview />
       </section>
     </main>

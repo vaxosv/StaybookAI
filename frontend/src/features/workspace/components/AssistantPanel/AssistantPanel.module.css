@@ -1,0 +1,209 @@
+.assistantPanel {
+  min-width: 0;
+}
+.assistantHeading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.assistantHeading h2 {
+  margin: 3px 0 0;
+}
+.assistantHeading small {
+  margin-left: auto;
+  font-size: 11px;
+}
+.conversation {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+  max-height: clamp(260px, calc(100dvh - 270px), 580px);
+  margin-top: 16px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 0;
+  scrollbar-gutter: auto;
+}
+.conversation > * {
+  flex: 0 0 auto;
+}
+.chatWelcome p {
+  margin: 6px 0 12px;
+  font-size: 12px;
+}
+.suggestion {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  margin: 0 0 6px;
+  padding: 10px;
+  font-size: 12px;
+  background: #f6f7f9;
+  border: 0;
+  min-height: 38px;
+  align-items: center;
+}
+.suggestion span {
+  color: #c85b22;
+}
+.chatMessage {
+  min-width: 0;
+}
+.chatMessage > span {
+  display: block;
+  margin-bottom: 5px;
+  color: #777c87;
+  font-weight: 600;
+  font-size: 12px;
+}
+.chatMessage p {
+  margin: 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f6f7f9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.chatMessage.user p {
+  background: #fff0e8;
+}
+.copyMessage {
+  margin-top: 6px;
+  font-size: 12px;
+}
+.proposalCard {
+  border: 1px solid #f1d4c3;
+  border-radius: 12px;
+  padding: 13px;
+  font-size: 13px;
+}
+.proposalCard p {
+  margin: 6px 0;
+  font-size: 12px;
+}
+.proposalCard pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}
+.proposalCard :global(.actions) {
+  flex-wrap: wrap;
+}
+.proposalCard button {
+  font-size: 12px;
+}
+.chatError {
+  padding: 10px;
+  border-radius: 8px;
+  background: #fff0e8;
+  color: #a34323;
+  font-size: 12px !important;
+}
+.assistantPanel form {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+}
+.assistantPanel > form {
+  position: relative;
+  margin: 10px 0;
+}
+.assistantPanel textarea {
+  min-height: 70px;
+  max-height: 120px;
+  resize: vertical;
+}
+.assistantPanel > form textarea {
+  resize: none;
+  min-height: 88px;
+  padding: 12px 46px 12px 10px;
+  font-size: 14px;
+}
+.assistantPanel > form button {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 7px;
+  display: grid;
+  place-items: center;
+}
+.assistantPanel > small {
+  font-size: 11px;
+}
+.assistantPanel a {
+  color: #ad4006;
+}
+.loadingDots {
+  display: inline-flex;
+  gap: 3px;
+  margin-right: 4px;
+}
+.loadingDots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #c66b39;
+  animation: chat-pulse 1s infinite alternate;
+}
+.loadingDots i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.loadingDots i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes chat-pulse {
+  to {
+    opacity: 0.25;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loadingDots i {
+    animation: none;
+  }
+}
+.bookingPicker {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.apartmentChoices {
+  display: grid;
+  gap: 6px;
+}
+.apartmentChoices button {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+.apartmentChoices button:hover {
+  background: #fff0e8;
+  border-color: #e4580a;
+}
+.apartmentChoices button:not(:disabled):active {
+  transform: scale(0.99);
+  background-color: #ffe8d9;
+}
+.choiceInput {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+}
+.availabilitySummary {
+  color: #535967;
+  line-height: 1.5;
+}
+.apartmentChoices button span {
+  font-weight: 600;
+}
+.apartmentChoices button small {
+  color: #626774;
+}
