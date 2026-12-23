@@ -294,7 +294,6 @@
   border-color: #e4580a;
 }
 .apartmentChoices button:not(:disabled):active {
-  transform: scale(0.99);
   background-color: #ffe8d9;
 }
 .choiceInput {

@@ -31,6 +31,7 @@ test('owner can add an apartment and see it on a phone', async ({ page }) => {
     return route.fulfill({ status: 404, json: { message: 'Not found' } });
   });
   await page.goto('/');
+  await page.getByRole('button', { name: 'Open menu' }).click();
   await page.getByRole('link', { name: 'apartments', exact: true }).click();
   await page.getByRole('button', { name: 'Add apartment', exact: true }).click();
   await page.getByPlaceholder('Apartment name').fill('Garden');
@@ -46,7 +47,7 @@ test('owner can add an apartment and see it on a phone', async ({ page }) => {
   await page.getByRole('button', { name: 'Save apartment' }).click();
   await expect(page.getByText('Fourth floor')).toBeVisible();
   await page.getByRole('link', { name: 'reports', exact: true }).click();
-  await expect(page.getByText('Payments received')).toBeVisible();
+  await expect(page.getByText('Payments received').first()).toBeVisible();
 });
 
 test('overview highlights relevant bookings and opens the selected record', async ({ page }) => {
@@ -64,11 +65,12 @@ test('overview highlights relevant bookings and opens the selected record', asyn
   });
   await page.goto('/');
   const overview = page.getByRole('region', { name: 'Daily overview' });
-  await expect(overview.getByText('Alex · Garden')).toHaveCount(1);
-  await expect(overview.getByText('Sam · Garden')).toBeVisible();
+  await expect(overview.getByRole('button', { name: /Alex.*Garden/ })).toBeVisible();
+  await expect(overview.getByRole('button', { name: /Sam.*Garden/ })).toBeVisible();
   await expect(overview.getByText('Canceled')).toHaveCount(0);
-  await overview.getByRole('button', { name: /Alex · Garden/ }).first().click();
-  await expect(page.getByRole('heading', { name: 'Edit booking' })).toBeVisible();
+  await overview.getByRole('button', { name: /Alex.*Garden/ }).first().click();
+  await expect(page.getByRole('heading', { name: 'Alex' })).toBeVisible();
+  await page.getByRole('button', { name: 'Edit booking' }).click();
   await expect(page.getByLabel('Guest name')).toHaveValue('Alex');
 });
 
@@ -83,6 +85,7 @@ test('assistant displays booking proposal in readable form and confirms only on 
     return route.fulfill({ status: 404, json: { message: 'Not found' } });
   });
   await page.goto('/');
+  await page.getByRole('link', { name: 'AI Assistant' }).click();
   await page.getByLabel('Your message').fill('Book Garden for Alex');
   await page.getByRole('button', { name: 'Send message' }).click();
   await expect(page.getByText('$800.00')).toBeVisible();
@@ -113,6 +116,7 @@ for (const choice of ['tap', 'first one', "Taylor’s apartment"]) {
       return route.fulfill({status:404});
     });
     await page.goto('/dashboard');
+    await page.getByRole('link', { name: 'AI Assistant' }).click();
     await page.getByLabel('Your message').fill('Alex will stay in the apartment, he payed 100$, he will leave tomorrow');
     await page.getByRole('button',{name:'Send message'}).click();
     await expect(page.getByText('Alex · $100.00 · paid')).toBeVisible();
@@ -155,6 +159,7 @@ test('availability offers only free apartments and rechecks the full stay before
     return route.fulfill({status:404});
   });
   await page.goto('/dashboard');
+  await page.getByRole('link', { name: 'AI Assistant' }).click();
   await page.getByLabel('Your message').fill('give me options');
   await page.getByRole('button',{name:'Send message'}).click();
   const options=page.getByRole('group',{name:'Choose an apartment'});

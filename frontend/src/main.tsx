@@ -1,9 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './app/App.tsx';
-import { installTapFeedback } from './shared/utils/tap-feedback.ts';
-
-installTapFeedback();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

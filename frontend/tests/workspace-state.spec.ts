@@ -79,6 +79,7 @@ test('ignores an earlier account’s records after switching accounts', async ({
   await page.getByRole('button', { name: 'First owner' }).click();
   await page.getByRole('button', { name: 'Sign out' }).click();
   await page.getByRole('button', { name: 'Start local session' }).click();
+  await page.getByRole('button', { name: 'Open menu' }).click();
   await page.getByRole('link', { name: 'apartments', exact: true }).click();
   await expect(page.getByText('Second apartment')).toBeVisible();
   const firstResponse = page.waitForResponse((response) => response.url().endsWith('/api/booking'));
@@ -109,14 +110,15 @@ test('protected links survive refresh and browser history without flashing empty
   await expect(page.getByRole('button', { name: 'Owner' })).toBeVisible();
   await expect(page.getByText('Booking value')).toHaveCount(0);
   data.resolve();
-  await expect(page.getByText('Payments received')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'All time' })).toBeVisible();
+  await expect(page.getByText('Payments received').first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'All-time overview' })).toBeVisible();
   await page.reload();
-  await expect(page.getByText('Payments received')).toBeVisible();
+  await expect(page.getByText('Payments received').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Open menu' }).click();
   await page.getByRole('link', { name: 'expenses' }).click();
   await expect(page).toHaveURL(/\/expenses$/);
   await page.goBack();
-  await expect(page.getByText('Payments received')).toBeVisible();
+  await expect(page.getByText('Payments received').first()).toBeVisible();
   await page.goForward();
   await expect(page.getByRole('link', { name: 'expenses' })).toHaveAttribute('aria-current', 'page');
 });
@@ -148,6 +150,7 @@ test('help opens separately and preserves the calendar month and unsent chat', a
   await page.getByRole('button', { name: 'Next month' }).click();
   await expect(month).not.toHaveValue(original);
   const next = await month.inputValue();
+  await page.getByRole('button', { name: 'Open AI Assistant' }).click();
   await page.getByLabel('Your message').fill('Check availability');
   await page.getByRole('link', { name: 'Help', exact: true }).click();
   await expect(page).toHaveURL('/help');
@@ -160,10 +163,10 @@ test('help opens separately and preserves the calendar month and unsent chat', a
 
 test('booking, payment and expense forms open only on request', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.route('**/api/session', route => route.fulfill({ json: session('Owner') }));
-  await page.route('**/api/booking', route => route.fulfill({ json: records('Garden') }));
-  await page.route('**/api/booking/assistant/usage', route => route.fulfill({ status: 503 }));
-  await page.route('**/api/booking/expense', route => route.fulfill({ json: { id: 'test' } }));
+  await page.route('**/api/session', (route) => route.fulfill({ json: session('Owner') }));
+  await page.route('**/api/booking', (route) => route.fulfill({ json: records('Garden') }));
+  await page.route('**/api/booking/assistant/usage', (route) => route.fulfill({ status: 503 }));
+  await page.route('**/api/booking/expense', (route) => route.fulfill({ json: { id: 'test' } }));
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
   const guest = page.getByLabel('Guest name');
   const amount = page.getByLabel('Amount (USD)');

@@ -1,15 +1,38 @@
 import { expect, test } from '@playwright/test';
 
-const session = { name: 'Owner', preview: true, firebase: null, subscription: null, sessionMarker: 'test' };
-const booking = { id: 'b1', propertyId: 'p1', guest: 'Alex', contact: '', checkIn: '2026-12-23', checkOut: '2026-12-26', priceCents: 48000, paymentStatus: 'paid', notes: '', canceled: 0 };
-const records = { properties: [{ id: 'p1', name: 'Garden', address: '12 Garden Street', notes: '' }], bookings: [booking], expenses: [], payments: [] };
+const session = {
+  name: 'Owner',
+  preview: true,
+  firebase: null,
+  subscription: null,
+  sessionMarker: 'test',
+};
+const booking = {
+  id: 'b1',
+  propertyId: 'p1',
+  guest: 'Alex',
+  contact: '',
+  checkIn: '2026-12-23',
+  checkOut: '2026-12-26',
+  priceCents: 48000,
+  paymentStatus: 'paid',
+  notes: '',
+  canceled: 0,
+};
+const records = {
+  properties: [{ id: 'p1', name: 'Garden', address: '12 Garden Street', notes: '' }],
+  bookings: [booking],
+  expenses: [],
+  payments: [],
+};
 
 test.beforeEach(async ({ page }) => {
-  await page.route('**/api/**', route => {
+  await page.route('**/api/**', (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === '/api/session') return route.fulfill({ json: session });
     if (path === '/api/booking') return route.fulfill({ json: records });
-    if (path === '/api/booking/assistant/usage') return route.fulfill({ json: { used: 0, limit: 10, resets: '' } });
+    if (path === '/api/booking/assistant/usage')
+      return route.fulfill({ json: { used: 0, limit: 10, resets: '' } });
     return route.fulfill({ status: 404, json: { message: 'Not found' } });
   });
 });
@@ -50,4 +73,24 @@ test('cancellation requires an explicit confirmation', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Keep booking' }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('heading', { name: 'Alex' })).toBeVisible();
+});
+
+test('booking form submits the guest and price and returns to the list', async ({ page }) => {
+  let submitted: unknown;
+  await page.route('**/api/booking/reservation', (route) => {
+    submitted = route.request().postDataJSON();
+    return route.fulfill({ json: { id: 'new-booking' } });
+  });
+  await page.goto('/bookings');
+  await page.getByRole('button', { name: 'Add booking', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Apartment', exact: true }).selectOption('p1');
+  await page.getByLabel('Guest name').fill('Taylor');
+  await page.getByLabel('Check-in').fill('2027-01-01');
+  await page.getByLabel('Check-out').fill('2027-01-03');
+  await page.getByLabel('Price (USD)').fill('125.50');
+  await page.getByRole('button', { name: 'Add booking', exact: true }).click();
+  await expect
+    .poll(() => submitted)
+    .toMatchObject({ data: { guest: 'Taylor', priceCents: 12550, propertyId: 'p1' } });
+  await expect(page.getByRole('searchbox')).toBeVisible();
 });

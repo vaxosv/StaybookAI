@@ -1,0 +1,61 @@
+import { useEffect, useRef, useState } from 'react';
+import type { useAccount } from '../../account/hooks/use-account';
+import { request } from '../services/client';
+import type { Records } from '../types/models';
+
+export type Usage = { used: number; limit: number; resets: string };
+const empty: Records = { properties: [], bookings: [], expenses: [], payments: [] };
+
+/** Owns the workspace snapshot, its initial load and mutations that refresh it. */
+export function useWorkspaceData(account: ReturnType<typeof useAccount>) {
+  const [records, setRecords] = useState<Records>(empty);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [usage, setUsage] = useState<Usage | null>(null);
+  const currentSession = useRef(account.session?.sessionMarker);
+  useEffect(() => {
+    currentSession.current = account.session?.sessionMarker;
+  }, [account.session?.sessionMarker]);
+
+  // Keep initial requests stable across Strict Mode effect replays within a session.
+  const initial = useRef<{ records: Promise<Records>; usage: Promise<Usage | null> } | null>(null);
+  useEffect(() => {
+    let current = true;
+    initial.current ??= {
+      records: request<Records>(''),
+      usage: request<Usage>('/assistant/usage').catch(() => null),
+    };
+    void initial.current.usage.then((value) => {
+      if (current) setUsage(value);
+    });
+    void initial.current.records.then(
+      (value) => {
+        if (current) {
+          setRecords(value);
+          setLoading(false);
+        }
+      },
+      (reason: unknown) => {
+        if (current) setError(reason instanceof Error ? reason.message : 'Something went wrong.');
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, []);
+
+  async function run(action: () => Promise<unknown>) {
+    setBusy(true);
+    setError('');
+    try {
+      await action();
+      setRecords(await request<Records>(''));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Something went wrong.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  return { records, loading, error, setError, busy, setBusy, usage, setUsage, currentSession, run };
+}

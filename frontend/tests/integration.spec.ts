@@ -3,6 +3,7 @@ test.use({ viewport: { width: 390, height: 844 } });
 test('local owner creates an apartment and reservation', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('region', { name: 'Daily overview' })).toBeVisible();
+  await page.getByRole('button', { name: 'Open menu' }).click();
   await page.getByRole('link', { name: 'apartments', exact: true }).click();
   const apartment = 'Integration ' + Date.now();
   await page.getByRole('button', { name: 'Add apartment', exact: true }).click();

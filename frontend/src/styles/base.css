@@ -40,13 +40,6 @@ button {
   color: #181a22;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  transition:
-    transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    background-color 120ms ease,
-    border-color 120ms ease,
-    color 120ms ease,
-    opacity 120ms ease,
-    box-shadow 120ms ease;
 }
 button:disabled {
   opacity: 0.55;
@@ -194,7 +187,6 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 button:not(:disabled):active {
-  transform: scale(0.96);
   background-color: #f0f2f6;
 }
 .shell > main button:not(.primary):hover {
@@ -206,29 +198,6 @@ button:not(:disabled):active {
 button.primary:not(:disabled):active {
   background: #c44804;
   border-color: #c44804;
-}
-.staybook-tap-ripple {
-  position: fixed;
-  width: 52px;
-  height: 52px;
-  margin-left: -26px;
-  margin-top: -26px;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 9999;
-  background: radial-gradient(circle, rgba(228, 88, 10, 0.34) 0%, rgba(228, 88, 10, 0.14) 55%, transparent 72%);
-  transform: scale(0.2);
-  opacity: 1;
-  animation: staybook-tap-ripple 340ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-.staybook-tap-ripple.primary {
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.2) 55%, transparent 72%);
-}
-@keyframes staybook-tap-ripple {
-  to {
-    transform: scale(1.35);
-    opacity: 0;
-  }
 }
 @media (max-width: 800px) {
   input,
@@ -263,13 +232,5 @@ button.primary:not(:disabled):active {
   }
   .inline input {
     min-width: 100%;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  button {
-    transition: none;
-  }
-  button:not(:disabled):active {
-    transform: none;
   }
 }

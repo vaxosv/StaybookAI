@@ -14,6 +14,7 @@ test('shared assistant sends a message without a provider connection dialog', as
     return route.fulfill({ status: 404 });
   });
   await page.goto('/');
+  await page.getByRole('button', { name: 'Open AI Assistant' }).click();
   await expect(page.getByText('1 of 10 used')).toBeVisible();
   await page.getByLabel('Your message').fill('Hello');
   await page.getByRole('button', { name: 'Send message' }).click();

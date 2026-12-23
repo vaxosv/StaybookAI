@@ -47,7 +47,6 @@
   border-left: 1px solid #e7e8ec;
 }
 .overviewGrid button:not(:disabled):active {
-  transform: scale(0.99);
   background-color: #ffe8d9;
 }
 .overviewGrid span {
@@ -81,7 +80,6 @@
   overflow-wrap: anywhere;
 }
 .stayLine:not(:disabled):active {
-  transform: scale(0.99);
   background-color: #ffe8d9;
 }
 .stayLine span {
@@ -171,7 +169,6 @@
   text-overflow: ellipsis;
 }
 .day button:not(:disabled):active {
-  transform: scale(0.97);
   background-color: #ffd9c2;
 }
 @media (max-width: 1050px) {
@@ -244,14 +241,6 @@
     overflow-wrap: anywhere;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .overviewGrid button:not(:disabled):active,
-  .stayLine:not(:disabled):active,
-  .day button:not(:disabled):active {
-    transform: none;
-  }
-}
-
 .overviewCard { padding: 24px; }
 .summaryGroups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
 .summaryGroup h3, .stayList h3 { margin: 0 0 14px; color: #626774; font-size: 12px; font-weight: 600; }
