@@ -5,8 +5,19 @@
 .period, .totals { padding: 22px 24px; }
 .sectionHeading h3 { margin: 0 0 5px; font-size: 17px; }
 .dateFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 20px; max-width: 600px; }
-.dateFields label { min-width: 0; }
-.dateFields input { display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 44px; }
+.dateFields label { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
+.dateFields input {
+  display: block;
+  align-self: stretch;
+  box-sizing: border-box;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.dateFields input::-webkit-date-and-time-value { text-align: left; }
 .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 20px 0; }
 .metric { display: flex; align-items: flex-start; gap: 14px; min-width: 0; padding: 20px; background: #fff; border: 1px solid #e7e8ec; border-radius: 14px; }
 .metricIcon { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 12px; color: #bc4709; background: #fff0e8; }

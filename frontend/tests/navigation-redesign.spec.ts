@@ -94,3 +94,23 @@ test('booking form submits the guest and price and returns to the list', async (
     .toMatchObject({ data: { guest: 'Taylor', priceCents: 12550, propertyId: 'p1' } });
   await expect(page.getByRole('searchbox')).toBeVisible();
 });
+
+for (const width of [375, 430]) {
+  test(`report date inputs fit inside their card at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 852 });
+    await page.goto('/reports');
+    const card = page.getByRole('region', { name: 'Report period' });
+    const cardBox = await card.boundingBox();
+    expect(cardBox).not.toBeNull();
+    for (const label of ['From', 'To']) {
+      const input = page.getByLabel(label, { exact: true });
+      await expect(input).toBeVisible();
+      const inputBox = await input.boundingBox();
+      expect(inputBox).not.toBeNull();
+      expect(inputBox!.x).toBeGreaterThan(cardBox!.x);
+      expect(inputBox!.x + inputBox!.width).toBeLessThan(cardBox!.x + cardBox!.width);
+    }
+    await page.getByLabel('From', { exact: true }).fill('2026-02-01');
+    await expect(page.getByLabel('From', { exact: true })).toHaveValue('2026-02-01');
+  });
+}
