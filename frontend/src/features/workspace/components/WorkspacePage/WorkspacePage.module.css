@@ -1,15 +1,75 @@
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 310px;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   align-items: start;
 }
 .content {
   min-width: 0;
 }
+.assistantLayout {
+  display: block;
+  max-width: 740px;
+  margin: auto;
+}
+.assistantLayout .workspaceSide {
+  position: static;
+}
 .workspaceSide {
-  position: sticky;
-  top: 86px;
+  display: none;
+  position: fixed;
+  right: 64px;
+  bottom: 64px;
+  z-index: 5;
+  width: min(360px, calc(100vw - 48px));
+}
+.desktopAssistantOpen,
+.assistantLayout .workspaceSide {
+  display: block;
+}
+.desktopAssistantButton:global(.primary) {
+  position: fixed;
+  z-index: 5;
+  right: 64px;
+  bottom: 104px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 50px;
+  border: 0;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #e4580a;
+  color: white;
+  font-weight: 600;
+  border: 1px solid #e4580a;
+  box-shadow: 0 8px 24px #181a222b;
+  isolation: isolate;
+}
+.desktopAssistantButton.assistantAttention:global(.primary) {
+  background: linear-gradient(135deg, #f47a2b, #e4580a 55%, #c94b05);
+  border-color: #ffffff75;
+  box-shadow: 0 8px 24px #e4580a45, inset 0 1px 0 #ffffff80;
+}
+.assistantAttention::before {
+  content: '';
+  position: absolute;
+  inset: -30% auto -30% -70%;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, #ffffff70, transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+  animation: assistant-shine 3.5s ease-in-out infinite;
+}
+@keyframes assistant-shine {
+  0%, 35% { left: -70%; }
+  75%, 100% { left: 130%; }
+}
+.desktopAssistantButton:hover {
+  box-shadow: 0 10px 28px #181a223d;
+}
+@media (prefers-reduced-motion: reduce) {
+  .assistantAttention::before { animation: none; }
 }
 .workspaceSide :global(.card) {
   padding: 19px;
@@ -81,13 +141,24 @@
 .helpPage a {
   color: #ad4006;
 }
+.settingsPage { max-width: 740px; margin: auto; }
+.settingsHeading { margin-bottom: 24px; }
+.settingsHeading h2 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.8px; }
+.settingsHeading p { margin: 0; font-size: 14px; }
+.settingsCard { padding: 8px 20px; }
+.settingsCard .settingsOption { display: flex; align-items: center; width: 100%; gap: 16px; padding: 20px 4px; border: 0; border-radius: 0; text-align: left; }
+.settingsCard .settingsOption + .settingsOption { border-top: 1px solid #e7e8ec; }
+.settingsCard .settingsOptionText { display: grid; flex: 1; min-width: 0; gap: 6px; }
+.settingsCard .settingsOption > svg:first-child { flex: none; color: #ad4006; }
 @media (max-width: 1050px) {
   .layout {
-    grid-template-columns: minmax(0, 1fr) 275px;
     gap: 14px;
   }
 }
 @media (max-width: 860px) {
+  .desktopAssistantButton:global(.primary) {
+    display: none;
+  }
   .layout {
     display: flex;
     flex-direction: column;
@@ -97,8 +168,33 @@
   .workspaceSide {
     width: 100%;
   }
+  .desktopAssistantOpen {
+    display: none;
+  }
   .workspaceSide {
-    position: static;
+    display: none;
+    position: fixed;
+    top: calc(60px + env(safe-area-inset-top));
+    right: 0;
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    left: 0;
+    z-index: 3;
+    background: #f6f7f9;
+  }
+  .workspaceSideOpen {
+    display: block;
+  }
+  .assistantLayout .workspaceSideOpen {
+    position: fixed;
+    bottom: 0;
+  }
+  .workspaceSide :global(.card) {
+    padding: 0;
+    margin: 0;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
   }
 }
 @media (max-width: 800px) {

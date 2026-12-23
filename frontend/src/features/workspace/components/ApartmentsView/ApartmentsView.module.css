@@ -13,3 +13,72 @@
 .propertyDetails p {
   white-space: pre-wrap;
 }
+.backButton {
+  border: 0;
+  padding: 8px 0;
+  margin-bottom: 12px;
+  color: #ad4006;
+  font-weight: 600;
+}
+.apartmentCard { container-type: inline-size; }
+.page { max-width: 1100px; margin: 0 auto; }
+.pageHeading { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 24px; }
+.pageHeading h2 { margin: 0; font-size: 26px; letter-spacing: -0.8px; }
+.pageHeading button { min-height: 44px; white-space: nowrap; }
+.listHeading { margin-bottom: 14px; }
+.listHeading h3 { margin: 0 0 5px; font-size: 17px; }
+.listHeading p { margin: 0; font-size: 13px; }
+.propertyList { background: #fff; border: 1px solid #e7e8ec; border-radius: 12px; overflow: hidden; }
+.columnHeadings { display: none; }
+.propertyRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 16px;
+  align-items: start;
+  padding: 16px 20px;
+}
+.propertyRow + .propertyRow { border-top: 1px solid #e7e8ec; }
+.propertyName { min-width: 0; overflow-wrap: anywhere; }
+.propertyDetails { grid-column: 1; }
+.propertyDetails span { color: #858993; font-size: 12px; }
+.propertyDetails p { margin: 5px 0 0; }
+.propertyRow > button { grid-column: 2; grid-row: 1; }
+.propertyRow .editButton { min-height: 40px; padding: 8px 16px; border: 0; border-radius: 12px; background: #f6f7f9; font-size: 13px; font-weight: 600; }
+.emptyState { margin: 0; padding: 32px 20px; text-align: center; font-size: 14px; }
+@media (max-width: 600px) {
+  .pageHeading h2 { font-size: 23px; }
+  .pageHeading { gap: 12px; }
+  .pageHeading button { padding: 10px 12px; font-size: 13px; }
+  .propertyRow { padding: 16px; gap: 5px 14px; }
+  .propertyName { font-size: 15px; }
+  .propertyAddress span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .propertyAddress p { margin: 0; font-size: 13px; line-height: 1.45; }
+  .propertyRowNotes { margin-top: 8px; }
+  .propertyRowNotes p { font-size: 13px; line-height: 1.45; }
+  .propertyRow > button { grid-row: 1 / span 3; align-self: center; }
+}
+@container (min-width: 700px) {
+  .columnHeadings, .propertyRow {
+    display: grid;
+    grid-template-columns: minmax(140px, 1fr) minmax(150px, 1fr) minmax(180px, 1.5fr) 72px;
+    align-items: center;
+    gap: 20px;
+  }
+  .columnHeadings {
+    padding: 12px 20px;
+    border-bottom: 1px solid #e7e8ec;
+    background: #f9fafb;
+    color: #626774;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .columnHeadings span:last-child { text-align: right; }
+  .propertyName { grid-column: 1; }
+  .propertyDetails { grid-column: auto; }
+  .propertyDetails span { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .propertyDetails p { margin: 0; }
+  .propertyAddress { grid-column: 2; }
+  .propertyRowNotes { grid-column: 3; }
+  .propertyRow > button { grid-column: 4; grid-row: 1; }
+  .propertyRow .editButton { border: 1px solid #e7e8ec; border-radius: 8px; background: #fff; }
+}

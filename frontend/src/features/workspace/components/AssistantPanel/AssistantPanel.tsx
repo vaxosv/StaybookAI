@@ -1,11 +1,11 @@
-import { ArrowUp, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowUp, Sparkles, X } from 'lucide-react';
 import { Link } from 'react-router';
 import { BookingPicker } from './BookingPicker';
 import type { Workspace } from '../../hooks/use-workspace';
 import { ProposalDetails } from '../ProposalDetails/ProposalDetails';
 import styles from './AssistantPanel.module.css';
 
-export function AssistantPanel({ workspace }: { workspace: Workspace }) {
+export function AssistantPanel({ workspace, closeMobile, closeDesktop }: { workspace: Workspace; closeMobile: () => void; closeDesktop: () => void }) {
   const {
     usage,
     conversationRef,
@@ -27,13 +27,15 @@ export function AssistantPanel({ workspace }: { workspace: Workspace }) {
   return (
     <aside id="assistant" className={`card ${styles.assistantPanel}`} aria-label="AI assistant">
       <div className={styles.assistantHeading}>
-        <Sparkles size={19} color="#e4580a" />
-        <h2>Assistant</h2>
+        <button type="button" className={styles.backButton} onClick={closeMobile} aria-label="Back to workspace"><ArrowLeft size={20} /></button>
+        <span className={styles.assistantIcon}><Sparkles size={19} /></span>
+        <div className={styles.headingText}><h2>AI Assistant</h2><span>Staybook assistant</span></div>
         {usage && (
           <small title="Daily messages used">
             {usage.used} of {usage.limit} used
           </small>
         )}
+        <button type="button" className={styles.desktopClose} onClick={closeDesktop} aria-label="Close assistant"><X size={18} /></button>
       </div>
       <div
         ref={conversationRef}
@@ -49,6 +51,7 @@ export function AssistantPanel({ workspace }: { workspace: Workspace }) {
       >
         {history.length === 0 && !pendingMessage && (
           <div className={styles.chatWelcome}>
+            <p className={styles.welcomeMessage}>Hello! How can I help you manage your stays today?</p>
             {['Who’s arriving this week?', 'Find available apartments'].map((example) => (
               <button
                 type="button"
@@ -146,7 +149,7 @@ export function AssistantPanel({ workspace }: { workspace: Workspace }) {
           </button>
         </form>
       )}
-      <small>
+      <small className={styles.privacyNote}>
         Your records are shared with AI. <Link to="/help">Details</Link>
       </small>
     </aside>

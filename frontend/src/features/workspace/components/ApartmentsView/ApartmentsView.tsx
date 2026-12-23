@@ -1,4 +1,5 @@
 import type { Workspace } from '../../hooks/use-workspace';
+import { Plus } from 'lucide-react';
 import styles from './ApartmentsView.module.css';
 import { request } from '../../services/client';
 
@@ -14,20 +15,26 @@ export function ApartmentsView({ workspace }: { workspace: Workspace }) {
     busy,
     records,
   } = workspace;
+  function closePropertyForm() {
+    setPropertyEdit(null);
+    setProperty({ name: '', address: '', notes: '' });
+    setPropertyFormOpen(false);
+  }
   return (
-    <section className="card">
-      <div className="row">
-        <h2>Apartments</h2>
+    <section className={`${propertyFormOpen ? 'card' : styles.page} ${styles.apartmentCard}`}>
+      {propertyFormOpen && <button type="button" className={styles.backButton} disabled={busy} onClick={closePropertyForm}>← Back to apartments</button>}
+      <div className={styles.pageHeading}>
+        <h2>{propertyFormOpen ? (propertyEdit ? 'Edit apartment' : 'Add apartment') : 'Apartments'}</h2>
         {!propertyFormOpen && (
           <button
-            className="primary"
+            className="primary new-stay"
             onClick={() => {
               setPropertyEdit(null);
               setProperty({ name: '', address: '', notes: '' });
               setPropertyFormOpen(true);
             }}
           >
-            Add apartment
+            <Plus size={16} /> Add apartment
           </button>
         )}
       </div>
@@ -83,11 +90,7 @@ export function ApartmentsView({ workspace }: { workspace: Workspace }) {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setPropertyEdit(null);
-                  setProperty({ name: '', address: '', notes: '' });
-                  setPropertyFormOpen(false);
-                }}
+                onClick={closePropertyForm}
               >
                 Cancel
               </button>
@@ -95,15 +98,15 @@ export function ApartmentsView({ workspace }: { workspace: Workspace }) {
           </form>
         </>
       )}
-      <div className="list">
+      {!propertyFormOpen && <>
+      <div className={styles.propertyList}>
+        {records.properties.length > 0 && <div className={styles.columnHeadings} aria-hidden="true"><span>Apartment</span><span>Address</span><span>Notes</span><span>Actions</span></div>}
         {records.properties.map((p) => (
-          <div className="item" key={p.id}>
-            <div className={styles.propertyDetails}>
-              <strong>{p.name}</strong>
-              {p.address && <p>{p.address}</p>}
-              {p.notes && <p>{p.notes}</p>}
-            </div>
-            <button
+          <div className={styles.propertyRow} key={p.id}>
+            <strong className={styles.propertyName}>{p.name}</strong>
+            {p.address && <div className={`${styles.propertyDetails} ${styles.propertyAddress}`}><span>Address</span><p>{p.address}</p></div>}
+            {p.notes && <div className={`${styles.propertyDetails} ${styles.propertyRowNotes}`}><span>Notes</span><p>{p.notes}</p></div>}
+            <button className={styles.editButton}
               onClick={() => {
                 setProperty({ name: p.name, address: p.address, notes: p.notes });
                 setPropertyEdit(p.id);
@@ -114,8 +117,9 @@ export function ApartmentsView({ workspace }: { workspace: Workspace }) {
             </button>
           </div>
         ))}
-        {!records.properties.length && <p>No apartments yet.</p>}
+        {!records.properties.length && <p className={styles.emptyState}>No apartments yet.</p>}
       </div>
+      </>}
     </section>
   );
 }

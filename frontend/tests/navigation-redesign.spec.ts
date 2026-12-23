@@ -1,0 +1,53 @@
+import { expect, test } from '@playwright/test';
+
+const session = { name: 'Owner', preview: true, firebase: null, subscription: null, sessionMarker: 'test' };
+const booking = { id: 'b1', propertyId: 'p1', guest: 'Alex', contact: '', checkIn: '2026-12-23', checkOut: '2026-12-26', priceCents: 48000, paymentStatus: 'paid', notes: '', canceled: 0 };
+const records = { properties: [{ id: 'p1', name: 'Garden', address: '12 Garden Street', notes: '' }], bookings: [booking], expenses: [], payments: [] };
+
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/**', route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/api/session') return route.fulfill({ json: session });
+    if (path === '/api/booking') return route.fulfill({ json: records });
+    if (path === '/api/booking/assistant/usage') return route.fulfill({ json: { used: 0, limit: 10, resets: '' } });
+    return route.fulfill({ status: 404, json: { message: 'Not found' } });
+  });
+});
+
+test('desktop sidebar persists and assistant opens as a floating chat', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/dashboard');
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  const sidebar = page.getByRole('navigation', { name: 'All workspace sections' });
+  await expect(sidebar.getByRole('link', { name: 'apartments' })).toBeVisible();
+  await page.reload();
+  await expect(sidebar.getByRole('link', { name: 'apartments' })).toBeVisible();
+  await page.getByRole('button', { name: 'Open AI Assistant' }).click();
+  await expect(page.getByLabel('Your message')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open AI Assistant' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Close assistant' }).click();
+  await expect(page.getByRole('button', { name: 'Open AI Assistant' })).toBeVisible();
+});
+
+test('mobile navigation opens assistant and booking details with a return path', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/bookings');
+  await page.getByRole('button', { name: 'View details' }).click();
+  await expect(page.getByRole('heading', { name: 'Alex' })).toBeVisible();
+  await page.getByRole('button', { name: 'Back to bookings' }).click();
+  await page.getByRole('link', { name: 'AI Assistant' }).click();
+  await expect(page.getByLabel('Your message')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Workspace' })).toBeHidden();
+  await page.getByRole('button', { name: 'Back to workspace' }).click();
+  await expect(page.getByRole('navigation', { name: 'Workspace' })).toBeVisible();
+});
+
+test('cancellation requires an explicit confirmation', async ({ page }) => {
+  await page.goto('/bookings');
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText('Alex')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Keep booking' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Alex' })).toBeVisible();
+});

@@ -29,9 +29,12 @@ export function useWorkspace(account: ReturnType<typeof useAccount>) {
   const [property, setProperty] = useState({ name: '', address: '', notes: '' });
   const [propertyEdit, setPropertyEdit] = useState<string | null>(null);
   const [propertyFormOpen, setPropertyFormOpen] = useState(false);
-  const [bookingForm, setBookingForm] = useState<'booking' | 'payment' | null>(null);
+  const [bookingForm, setBookingForm] = useState<'booking' | 'payment' | 'details' | null>(null);
+  const [selectedBookingId, setSelectedBookingId] = useState<string | null>(null);
+  const [bookingDetailsOrigin, setBookingDetailsOrigin] = useState<'calendar' | 'bookings'>('calendar');
   const [draft, setDraft] = useState(blankBooking);
   const [editing, setEditing] = useState<string | null>(null);
+  const [bookingEditFromDetails, setBookingEditFromDetails] = useState(false);
   const [usage, setUsage] = useState<{ used: number; limit: number; resets: string } | null>(null);
   const [question, setQuestion] = useState('');
   const requestIdentity = useRef<{ text: string; id: string } | null>(null);
@@ -119,6 +122,7 @@ export function useWorkspace(account: ReturnType<typeof useAccount>) {
     });
   }
   function edit(b: Booking) {
+    setBookingEditFromDetails(bookingForm === 'details');
     setDraft({
       propertyId: b.propertyId,
       guest: b.guest,
@@ -131,6 +135,12 @@ export function useWorkspace(account: ReturnType<typeof useAccount>) {
     });
     setEditing(b.id);
     setBookingForm('booking');
+    setTab('bookings');
+  }
+  function showBooking(b: Booking, origin: 'calendar' | 'bookings' = 'calendar') {
+    setSelectedBookingId(b.id);
+    setBookingDetailsOrigin(origin);
+    setBookingForm('details');
     setTab('bookings');
   }
   const active = records.bookings.filter((b) => !b.canceled);
@@ -224,8 +234,11 @@ export function useWorkspace(account: ReturnType<typeof useAccount>) {
     draft,
     setDraft,
     editing,
+    bookingEditFromDetails,
     bookingForm,
     setBookingForm,
+    selectedBookingId,
+    bookingDetailsOrigin,
     addBooking,
     closeBookingForm,
     question,
@@ -253,6 +266,7 @@ export function useWorkspace(account: ReturnType<typeof useAccount>) {
     run,
     submitBooking,
     edit,
+    showBooking,
     active,
     today,
     overview,

@@ -118,6 +118,11 @@ header h1 {
   margin: auto;
   padding: 26px 4%;
 }
+@media (min-width: 861px) {
+  html.staybook-sidebar-pinned .shell > main {
+    margin-left: 260px;
+  }
+}
 small {
   color: #858993;
   font-size: 12px;
@@ -226,17 +231,27 @@ button.primary:not(:disabled):active {
   }
 }
 @media (max-width: 800px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
   header {
     padding: 16px;
   }
   .shell > main {
-    padding: 25px 16px;
+    padding: 20px 16px calc(90px + env(safe-area-inset-bottom));
   }
   .card {
     padding: 18px;
   }
   .form-grid {
     grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 801px) and (max-width: 860px) {
+  .shell > main {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom));
   }
 }
 @media (max-width: 420px) {

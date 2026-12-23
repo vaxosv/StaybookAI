@@ -1,5 +1,6 @@
 .assistantPanel {
   min-width: 0;
+  scroll-margin-top: 80px;
 }
 .assistantHeading {
   display: flex;
@@ -8,6 +9,22 @@
 }
 .assistantHeading h2 {
   margin: 3px 0 0;
+}
+.backButton, .headingText > span {
+  display: none;
+}
+.desktopClose {
+  margin-left: auto;
+  padding: 6px;
+  border: 0;
+  display: inline-flex;
+}
+.assistantIcon {
+  color: #e4580a;
+  display: inline-flex;
+}
+.welcomeMessage {
+  display: none;
 }
 .assistantHeading small {
   margin-left: auto;
@@ -122,7 +139,9 @@
   resize: none;
   min-height: 88px;
   padding: 12px 46px 12px 10px;
-  font-size: 14px;
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 .assistantPanel > form button {
   position: absolute;
@@ -137,6 +156,92 @@
 }
 .assistantPanel a {
   color: #ad4006;
+}
+@media (min-width: 861px) {
+  .assistantPanel {
+    display: flex;
+    flex-direction: column;
+    height: min(600px, calc(100dvh - 100px));
+  }
+  .conversation {
+    flex: 1;
+    max-height: none;
+  }
+}
+@media (max-width: 860px) {
+  .desktopClose { display: none; }
+  .assistantPanel {
+    display: flex;
+    flex-direction: column;
+    background: #f6f7f9;
+  }
+  .assistantHeading {
+    flex: none;
+    padding: 12px 16px;
+    background: #fff;
+    border-bottom: 1px solid #e7e8ec;
+  }
+  .backButton {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px;
+    border: 0;
+    background: transparent;
+  }
+  .assistantIcon {
+    padding: 10px;
+    border-radius: 50%;
+    background: #fff0e8;
+  }
+  .headingText > span {
+    display: block;
+    color: #626774;
+    font-size: 12px;
+    margin-top: 3px;
+  }
+  .privacyNote {
+    order: 1;
+    display: block;
+    padding: 12px 14px;
+    margin: 14px 16px 0;
+    border: 1px solid #e7e8ec;
+    border-radius: 12px;
+    background: #fff;
+  }
+  .conversation {
+    order: 2;
+    flex: 1;
+    max-height: none;
+    padding: 4px 16px 16px;
+  }
+  .chatError { order: 3; margin: 0 16px; }
+  .assistantPanel > form {
+    order: 4;
+    flex: none;
+    margin: 0;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: #fff;
+    border-top: 1px solid #e7e8ec;
+  }
+  .assistantPanel > form textarea {
+    min-height: 48px;
+    padding: 12px 48px 10px 12px;
+    font-size: 16px;
+  }
+  .assistantPanel > form button { right: 24px; bottom: calc(17px + env(safe-area-inset-bottom)); }
+  .welcomeMessage {
+    display: block;
+    max-width: 85%;
+    margin: 0 0 12px !important;
+    padding: 14px;
+    border-radius: 4px 16px 16px 16px;
+    background: #fff;
+    color: #181a22;
+    font-size: 14px !important;
+  }
+  .suggestion { width: fit-content; max-width: 100%; background: #fff; border: 1px solid #e7e8ec; }
+  .chatMessage { max-width: 85%; align-self: flex-start; }
+  .chatMessage.user { align-self: flex-end; }
 }
 .loadingDots {
   display: inline-flex;

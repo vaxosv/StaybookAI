@@ -4,7 +4,7 @@ import type { Workspace } from '../../hooks/use-workspace';
 import styles from './CalendarView.module.css';
 
 export function CalendarView({ workspace }: { workspace: Workspace }) {
-  const { today, overview, setTab, edit, name, month, setMonth, monthStart, days, active } = workspace;
+  const { today, overview, setTab, showBooking, name, month, setMonth, monthStart, days, active } = workspace;
   const [filter, setFilter] = useState<number | null>(null);
   const groups = [
     ['Arrival', overview.arrivals],
@@ -20,7 +20,7 @@ export function CalendarView({ workspace }: { workspace: Workspace }) {
     setMonth(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'));
   };
   return (
-    <>
+    <div className={styles.calendarLayout}>
       <section className={styles.overview} aria-label="Daily overview">
         <div className="row">
           <h2>
@@ -45,39 +45,28 @@ export function CalendarView({ workspace }: { workspace: Workspace }) {
           </button>
         </div>
         <div className={`card ${styles.overviewCard}`}>
-          <div className={styles.overviewPeriods}>
-            <span>Today</span>
-            <span>
-              Through{' '}
-              {new Date(overview.through + 'T12:00:00').toLocaleDateString('en-US', {
-                month: 'short',
-                day: 'numeric',
-              })}
-            </span>
-          </div>
-          <div className={styles.overviewGrid}>
-            {groups.map(([label, stays], index) => (
-              <button
-                key={label}
-                aria-pressed={filter === index}
-                onClick={() => setFilter(filter === index ? null : index)}
-              >
-                <span>{index < 2 ? label + 's' : label}</span>
-                <strong>{stays.length}</strong>
-              </button>
+          <div className={styles.summaryGroups}>
+            {['Today', `Through ${new Date(overview.through + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`].map((period, groupIndex) => (
+              <div className={styles.summaryGroup} key={period}>
+                <h3>{period}</h3>
+                <div className={styles.overviewGrid}>
+                  {groups.slice(groupIndex * 2, groupIndex * 2 + 2).map(([label, stays], itemIndex) => {
+                    const index = groupIndex * 2 + itemIndex;
+                    return <button key={label} aria-pressed={filter === index} onClick={() => setFilter(filter === index ? null : index)}>
+                      <span>{index < 2 ? label + 's' : label}</span><strong>{stays.length}</strong>
+                    </button>;
+                  })}
+                </div>
+              </div>
             ))}
           </div>
           {rows.length > 0 && (
             <div className={styles.stayList}>
+              <h3>{filter === null ? 'Bookings to review' : `${groups[filter][0]} bookings`}</h3>
               {rows.map((b) => (
-                <button key={b.id} className={styles.stayLine} onClick={() => edit(b)}>
-                  <strong>
-                    {b.guest} · {name(b.propertyId)}
-                  </strong>
-                  <time>
-                    {b.checkIn} – {b.checkOut}
-                  </time>
-                  <span>
+                <button key={b.id} className={styles.stayLine} onClick={() => showBooking(b)}>
+                  <span className={styles.stayIdentity}><strong>{b.guest}</strong><span>{name(b.propertyId)} · {b.checkIn} – {b.checkOut}</span></span>
+                  <span className={styles.stayReason}>
                     {groups
                       .filter(([, stays]) => stays.includes(b))
                       .map(([label]) => label)
@@ -87,6 +76,7 @@ export function CalendarView({ workspace }: { workspace: Workspace }) {
               ))}
             </div>
           )}
+          {rows.length === 0 && <p className={styles.overviewEmpty}>{filter === null ? 'Nothing to review right now.' : 'No bookings in this category.'}</p>}
         </div>
       </section>
       <section className={`card ${styles.monthCard}`}>
@@ -129,7 +119,7 @@ export function CalendarView({ workspace }: { workspace: Workspace }) {
                     .map((b) => (
                       <button
                         key={b.id}
-                        onClick={() => edit(b)}
+                        onClick={() => showBooking(b)}
                         title={name(b.propertyId) + ' · ' + b.guest}
                         aria-label={b.guest + ' · ' + name(b.propertyId) + ' · ' + day}
                       >
@@ -145,6 +135,6 @@ export function CalendarView({ workspace }: { workspace: Workspace }) {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

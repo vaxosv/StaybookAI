@@ -1,20 +1,26 @@
-.totals dl {
-  margin: 8px 0 0;
-}
-.totals dl div {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 0;
-  font-size: 13px;
-  color: #626774;
-}
-.totals dl div + div {
-  border-top: 1px solid #eff0f3;
-}
-.totals dd {
-  margin: 0;
-  font-weight: 620;
-  color: #181a22;
-  font-variant-numeric: tabular-nums;
+.page { max-width: 1100px; margin: 0 auto; }
+.heading { margin-bottom: 24px; }
+.heading h2 { margin: 0 0 5px; font-size: 26px; letter-spacing: -0.8px; }
+.heading p, .sectionHeading p { margin: 0; color: #626774; font-size: 14px; }
+.period, .totals { padding: 22px 24px; }
+.sectionHeading h3 { margin: 0 0 5px; font-size: 17px; }
+.dateFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 20px; max-width: 600px; }
+.dateFields input { width: 100%; min-height: 44px; }
+.metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 20px 0; }
+.metric { display: flex; align-items: flex-start; gap: 14px; min-width: 0; padding: 20px; background: #fff; border: 1px solid #e7e8ec; border-radius: 14px; }
+.metricIcon { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 12px; color: #bc4709; background: #fff0e8; }
+.metric div { display: grid; min-width: 0; gap: 7px; }
+.metric div > span { color: #626774; font-size: 13px; }
+.metric strong { font-size: 24px; letter-spacing: -0.8px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.totals dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin: 20px 0 0; }
+.totals dl div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 15px 0; border-top: 1px solid #e7e8ec; color: #626774; font-size: 14px; }
+.totals dd { margin: 0; font-weight: 650; color: #181a22; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) {
+  .heading h2 { font-size: 23px; }
+  .period, .totals { padding: 18px; }
+  .dateFields, .metrics { gap: 10px; }
+  .metric { flex-direction: column; gap: 10px; padding: 14px; }
+  .metric strong { font-size: 20px; }
+  .metric div > span { line-height: 1.35; }
+  .totals dl { grid-template-columns: 1fr; }
 }
