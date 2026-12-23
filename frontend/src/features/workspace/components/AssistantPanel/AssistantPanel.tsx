@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { ArrowLeft, ArrowUp, Sparkles, X } from 'lucide-react';
 import { Link } from 'react-router';
 import { BookingPicker } from './BookingPicker';
@@ -5,7 +6,11 @@ import type { Workspace } from '../../hooks/use-workspace';
 import { ProposalDetails } from '../ProposalDetails/ProposalDetails';
 import styles from './AssistantPanel.module.css';
 
-export function AssistantPanel({ workspace, closeMobile, closeDesktop }: { workspace: Workspace; closeMobile: () => void; closeDesktop: () => void }) {
+export function AssistantPanel({ workspace, closeMobile, closeDesktop, isOpen }: { workspace: Workspace; closeMobile: () => void; closeDesktop: () => void; isOpen: boolean }) {
+  const composerRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (isOpen) composerRef.current?.focus({ preventScroll: true });
+  }, [isOpen]);
   const {
     usage,
     conversationRef,
@@ -137,6 +142,7 @@ export function AssistantPanel({ workspace, closeMobile, closeDesktop }: { works
       {!proposal?.bookingDraft && (
         <form onSubmit={ask}>
           <textarea
+            ref={composerRef}
             id="question"
             aria-label="Your message"
             required

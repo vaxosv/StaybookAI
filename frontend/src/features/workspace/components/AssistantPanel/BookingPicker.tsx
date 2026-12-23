@@ -119,6 +119,7 @@ export function BookingPicker({ draft, workspace }: { draft: ChatBooking; worksp
           {available.length > 0 && (
             <div className={styles.choiceInput}>
               <input
+                autoFocus
                 aria-label="Apartment name or number"
                 placeholder="Name or number"
                 value={choice}
@@ -143,7 +144,7 @@ export function BookingPicker({ draft, workspace }: { draft: ChatBooking; worksp
           {!draft.guest && (
             <label>
               Guest
-              <input required maxLength={500} value={guest} onChange={(e) => setGuest(e.target.value)} />
+              <input autoFocus required maxLength={500} value={guest} onChange={(e) => setGuest(e.target.value)} />
             </label>
           )}
           <label>
@@ -162,6 +163,7 @@ export function BookingPicker({ draft, workspace }: { draft: ChatBooking; worksp
             <label>
               Total price (USD)
               <input
+                autoFocus={Boolean(draft.guest)}
                 type="number"
                 min="0"
                 max="100000000"

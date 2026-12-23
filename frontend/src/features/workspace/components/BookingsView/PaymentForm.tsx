@@ -24,7 +24,6 @@ export function PaymentForm({ workspace }: { workspace: Workspace }) {
         <label>
           Booking
           <select
-            autoFocus
             required
             value={payment.bookingId}
             onChange={(e) => setPayment({ ...payment, bookingId: e.target.value })}
@@ -49,6 +48,7 @@ export function PaymentForm({ workspace }: { workspace: Workspace }) {
         <label>
           Amount (USD)
           <input
+            autoFocus
             required
             type="number"
             min="0.01"

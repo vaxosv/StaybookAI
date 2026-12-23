@@ -85,7 +85,7 @@ export function WorkspacePage({
               <View workspace={workspace} />
             </section>}
             <div className={`${styles.workspaceSide} ${tab === 'assistant' ? styles.workspaceSideOpen : ''} ${desktopAssistantOpen ? styles.desktopAssistantOpen : ''}`}>
-              <AssistantPanel workspace={workspace} closeMobile={() => workspace.setTab('calendar')} closeDesktop={() => setDesktopAssistantOpen(false)} />
+              <AssistantPanel workspace={workspace} closeMobile={() => workspace.setTab('calendar')} closeDesktop={() => setDesktopAssistantOpen(false)} isOpen={tab === 'assistant' || desktopAssistantOpen} />
             </div>
           </div>
           {tab !== 'assistant' && !desktopAssistantOpen && <button className={`primary ${styles.desktopAssistantButton} ${!assistantSeen ? styles.assistantAttention : ''}`} aria-label="Open AI Assistant" aria-expanded={false} aria-controls="assistant" onClick={toggleDesktopAssistant}><Sparkles size={20} /> AI Assistant</button>}

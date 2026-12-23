@@ -65,6 +65,45 @@ test('mobile navigation opens assistant and booking details with a return path',
   await expect(page.getByRole('navigation', { name: 'Workspace' })).toBeVisible();
 });
 
+test('editing a booking focuses the guest name without opening the apartment picker', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/bookings');
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  const apartment = page.getByRole('combobox', { name: 'Apartment', exact: true });
+  await expect(apartment).toHaveValue('p1');
+  await expect(page.getByLabel('Guest name')).toBeFocused();
+  await expect(apartment).not.toBeFocused();
+  await apartment.focus();
+  await expect(apartment).toBeFocused();
+});
+
+test('apartment forms and assistant focus their text inputs on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/apartments');
+  await page.getByRole('button', { name: 'Add apartment' }).click();
+  await expect(page.getByLabel('Apartment name')).toBeFocused();
+  await page.getByRole('button', { name: 'Back to apartments' }).click();
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  await expect(page.getByLabel('Apartment name')).toBeFocused();
+  await page.getByRole('link', { name: 'AI Assistant' }).click();
+  await expect(page.getByLabel('Your message')).toBeFocused();
+});
+
+for (const { path, action, heading, focus } of [
+  { path: '/bookings', action: 'Add booking', heading: 'Add a booking', focus: 'Guest name' },
+  { path: '/bookings', action: 'Record payment', heading: 'Record payment', focus: 'Amount (USD)' },
+  { path: '/expenses', action: 'Add expense', heading: 'Add expense', focus: 'Description' },
+]) {
+  test(`${heading} focuses a text field instead of a picker on mobile`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    await page.getByRole('button', { name: action, exact: true }).click();
+    await expect(page.getByRole('heading', { name: heading })).toBeVisible();
+    await expect(page.getByLabel(focus, { exact: true })).toBeFocused();
+    await expect(page.locator('form select:focus, form input[type="date"]:focus')).toHaveCount(0);
+  });
+}
+
 test('cancellation requires an explicit confirmation', async ({ page }) => {
   await page.goto('/bookings');
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();

@@ -59,6 +59,7 @@ export function ApartmentsView({ workspace }: { workspace: Workspace }) {
             <label>
               Apartment name
               <input
+                autoFocus
                 required
                 maxLength={500}
                 placeholder="Apartment name"

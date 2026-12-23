@@ -31,7 +31,6 @@ export function BookingForm({ workspace }: { workspace: Workspace }) {
         <label>
           Apartment
           <select
-            autoFocus
             required
             value={draft.propertyId}
             onChange={(e) => setDraft({ ...draft, propertyId: e.target.value })}
@@ -47,6 +46,7 @@ export function BookingForm({ workspace }: { workspace: Workspace }) {
         <label>
           Guest name
           <input
+            autoFocus
             required
             value={draft.guest}
             onChange={(e) => setDraft({ ...draft, guest: e.target.value })}
