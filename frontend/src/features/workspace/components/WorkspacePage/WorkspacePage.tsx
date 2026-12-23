@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { HelpPage } from './HelpPage';
 import { SettingsPage } from './SettingsPage';
@@ -23,6 +23,18 @@ const views = {
   reports: ReportsView,
   expenses: ExpensesView,
 };
+const assistantSeenKey = 'staybook-assistant-seen';
+const assistantAttentionInterval = 20 * 60 * 1000;
+
+function readAssistantSeen() {
+  try {
+    const seenAt = Number(sessionStorage.getItem(assistantSeenKey));
+    if (!Number.isFinite(seenAt) || seenAt <= 0) return { at: null, active: false };
+    return { at: seenAt, active: seenAt + assistantAttentionInterval > Date.now() };
+  } catch {
+    return { at: null, active: false };
+  }
+}
 export function WorkspacePage({
   account,
   tab,
@@ -32,14 +44,22 @@ export function WorkspacePage({
 }) {
   const workspace = useWorkspace(account);
   const [desktopAssistantOpen, setDesktopAssistantOpen] = useState(false);
-  const [assistantSeen, setAssistantSeen] = useState(() => {
-    try { return sessionStorage.getItem('staybook-assistant-seen') === '1'; } catch { return false; }
-  });
+  const [assistantSeen, setAssistantSeen] = useState(readAssistantSeen);
+  const markAssistantSeen = useCallback(() => {
+    const now = Date.now();
+    try { sessionStorage.setItem(assistantSeenKey, String(now)); } catch { /* Keep the state for this page. */ }
+    setAssistantSeen({ at: now, active: true });
+  }, []);
+  useEffect(() => {
+    if (!assistantSeen.active || assistantSeen.at === null) return;
+    const timeout = setTimeout(() => {
+      try { sessionStorage.removeItem(assistantSeenKey); } catch { /* Keep the state for this page. */ }
+      setAssistantSeen({ at: null, active: false });
+    }, Math.max(0, assistantSeen.at + assistantAttentionInterval - Date.now()));
+    return () => clearTimeout(timeout);
+  }, [assistantSeen]);
   function toggleDesktopAssistant() {
-    if (!desktopAssistantOpen && !assistantSeen) {
-      setAssistantSeen(true);
-      try { sessionStorage.setItem('staybook-assistant-seen', '1'); } catch { /* Keep the state for this page. */ }
-    }
+    if (!desktopAssistantOpen && !assistantSeen.active) markAssistantSeen();
     setDesktopAssistantOpen(!desktopAssistantOpen);
   }
   const { loading, error } = workspace;
@@ -48,16 +68,15 @@ export function WorkspacePage({
     if (tab !== 'assistant') return;
     // Visiting the full assistant page also counts as opening it in this tab.
     // oxlint-disable-next-line react/set-state-in-effect
-    setAssistantSeen(true);
-    try { sessionStorage.setItem('staybook-assistant-seen', '1'); } catch { /* Keep the state for this page. */ }
-  }, [tab]);
+    markAssistantSeen();
+  }, [tab, markAssistantSeen]);
   useEffect(() => {
     if (tab !== 'bookings') setBookingForm(null);
   }, [tab, setBookingForm]);
   const View = tab === 'assistant' ? null : views[tab];
   return (
     <>
-      <WorkspaceHeader account={account} assistantSeen={assistantSeen} />
+      <WorkspaceHeader account={account} assistantSeen={assistantSeen.active} />
       {tab === 'help' ? (
         <main>
           <HelpPage />
@@ -88,7 +107,7 @@ export function WorkspacePage({
               <AssistantPanel workspace={workspace} closeMobile={() => workspace.setTab('calendar')} closeDesktop={() => setDesktopAssistantOpen(false)} isOpen={tab === 'assistant' || desktopAssistantOpen} />
             </div>
           </div>
-          {tab !== 'assistant' && !desktopAssistantOpen && <button className={`primary ${styles.desktopAssistantButton} ${!assistantSeen ? styles.assistantAttention : ''}`} aria-label="Open AI Assistant" aria-expanded={false} aria-controls="assistant" onClick={toggleDesktopAssistant}><Sparkles size={20} /> AI Assistant</button>}
+          {tab !== 'assistant' && !desktopAssistantOpen && <button className={`primary ${styles.desktopAssistantButton} ${!assistantSeen.active ? styles.assistantAttention : ''}`} aria-label="Open AI Assistant" aria-expanded={false} aria-controls="assistant" onClick={toggleDesktopAssistant}><Sparkles size={20} /> AI Assistant</button>}
         </main>
       )}
     </>
