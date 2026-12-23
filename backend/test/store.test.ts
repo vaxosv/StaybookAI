@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SessionService } from '../src/auth/session.service';
 import type { PostgresStore } from '../src/auth/postgres-store';
-import type { Request, Response } from 'express';
+import type { Request } from 'express';
 
 test('sessions use the shared request store and keep account plans server-side', async () => {
   const users = new Map<string, string>();
@@ -19,13 +19,12 @@ test('sessions use the shared request store and keep account plans server-side',
     destroy(callback: (error?: Error) => void) { destroyed = true; delete (this as { staybook?: unknown }).staybook; callback(); },
   };
   const request = { session: data } as unknown as Request;
-  const response = {} as Response;
-  const session = await sessions.create(request, response, 'google:user', 'First');
+  const session = await sessions.create(request, 'google:user', 'First');
   assert.equal(regenerated, true);
   assert.equal(users.get('google:user'), 'First');
   assert.equal(sessions.require(request), session);
   assert.equal((await sessions.describe(session)).subscription?.status, 'canceled');
-  await sessions.logout(request, response);
+  await sessions.logout(request);
   assert.equal(destroyed, true);
   assert.equal(sessions.lookup(request), undefined);
 });

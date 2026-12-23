@@ -1,5 +1,5 @@
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
-import { Request, Response } from 'express';
+import { Request } from 'express';
 import { randomToken } from './tokens';
 import { Session as StaybookSession } from './session.types';
 import { firebase, preview } from '../config';
@@ -37,7 +37,7 @@ export class SessionService {
     return session;
   }
 
-  async create(request: Request, _response: Response, id: string, name: string) {
+  async create(request: Request, id: string, name: string) {
     await this.store.login(id, name);
     await new Promise<void>((resolve, reject) => request.session.regenerate(error => error ? reject(error) : resolve()));
     const session: StaybookSession = { sessionMarker: randomToken(), user: { id, name }, expires: Date.now() + sessionLifetimeMs };
@@ -49,7 +49,7 @@ export class SessionService {
     session.activeAnalysis?.abort();
   }
 
-  async logout(request: Request, _response: Response) {
+  async logout(request: Request) {
     const session = this.lookup(request);
     if (session) this.disconnect(session);
     await new Promise<void>((resolve, reject) => request.session.destroy(error => error ? reject(error) : resolve()));
