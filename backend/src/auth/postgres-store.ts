@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
 import { z } from 'zod';
 
@@ -7,7 +6,7 @@ const subscriptionSchema = z.object({
   status: z.enum(['active', 'past_due', 'canceled', 'expired']),
   periodEnd: z.number().int().nullable(),
 });
-export type PostgresSubscription = z.infer<typeof subscriptionSchema>;
+type PostgresSubscription = z.infer<typeof subscriptionSchema>;
 
 /** Server-side account storage. Subscription status is never accepted from clients. */
 export class PostgresStore {
@@ -38,19 +37,5 @@ export class PostgresStore {
     const { plan, status, periodEnd } = subscriptionSchema.parse(value);
     const result = await this.pool.query('UPDATE staybook_subscriptions SET plan=$1,status=$2,period_end=$3,updated_at=$4 WHERE user_id=$5', [plan, status, periodEnd, Date.now(), userId]);
     if (!result.rowCount) throw new Error('Subscription not found');
-  }
-
-  async get(name: string): Promise<string | undefined> {
-    const result = await this.pool.query<{ value: string }>('SELECT value FROM staybook_settings WHERE name=$1', [name]);
-    return result.rows[0]?.value;
-  }
-
-  async put(name: string, value: string) {
-    await this.pool.query('INSERT INTO staybook_settings(name,value) VALUES($1,$2) ON CONFLICT(name) DO UPDATE SET value=excluded.value', [name, value]);
-  }
-
-  async hostId(): Promise<string> {
-    const result = await this.pool.query<{ value: string }>('INSERT INTO staybook_settings(name,value) VALUES($1,$2) ON CONFLICT(name) DO UPDATE SET value=staybook_settings.value RETURNING value', ['host', 'urn:uuid:' + randomUUID()]);
-    return result.rows[0].value;
   }
 }

@@ -40,7 +40,7 @@ export class SessionService {
   async create(request: Request, _response: Response, id: string, name: string) {
     await this.store.login(id, name);
     await new Promise<void>((resolve, reject) => request.session.regenerate(error => error ? reject(error) : resolve()));
-    const session: StaybookSession = { sessionMarker: randomToken(), user: { id, name }, expires: Date.now() + sessionLifetimeMs, calls: [] };
+    const session: StaybookSession = { sessionMarker: randomToken(), user: { id, name }, expires: Date.now() + sessionLifetimeMs };
     request.session.staybook = session;
     return session;
   }

@@ -20,16 +20,12 @@
     "@nestjs/platform-express": "^11.1.0",
     "@opentelemetry/sdk-node": "^0.223.3",
     "connect-pg-simple": "^10.0.0",
-    "cookie": "^1.0.2",
-    "decimal.js": "^10.6.0",
     "express": "^5.1.0",
     "express-session": "^1.19.0",
     "firebase-admin": "^14.7.0",
-    "jose": "^5.10.0",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
-    "yaml": "^2.8.0",
     "zod": "^4.3.6"
   },
   "devDependencies": {

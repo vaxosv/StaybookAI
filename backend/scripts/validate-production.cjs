@@ -61,7 +61,7 @@ async function main() {
       console.log('Checking shared sessions');
       store = new PostgresSessionStore(fakePool);
       const sid = 'smoke-' + suffix;
-      const session = { cookie: { expires: new Date(Date.now() + 60000) }, staybook: { user: { id: owner, name: 'Test' }, expires: Date.now() + 60000, calls: [] } };
+      const session = { cookie: { expires: new Date(Date.now() + 60000) }, staybook: { user: { id: owner, name: 'Test' }, expires: Date.now() + 60000 } };
       const set = () => new Promise((resolve, reject) => store.set(sid, session, error => error ? reject(error) : resolve()));
       const destroy = () => new Promise((resolve, reject) => store.destroy(sid, error => error ? reject(error) : resolve()));
       await set();

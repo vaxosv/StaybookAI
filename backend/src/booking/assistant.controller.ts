@@ -1,6 +1,6 @@
 import { BadRequestException, Body, Controller, Get, Headers, HttpCode, Inject, Post, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { concatMap, from, map, of } from 'rxjs';
+import { concatMap, from, map } from 'rxjs';
 import { z } from 'zod';
 import { responseFormat } from '../ai/model-request';
 import { AnalysisAccessService } from '../ai/analysis-access.service';
@@ -72,13 +72,6 @@ export class AssistantController {
     const idempotencyKey = parsedId.data;
     return withClientDisconnect$(res, (signal) =>
       this.access.run$({ session, idempotencyKey, signal }, (model) => {
-        if (model.mode === 'local')
-          return of({
-            message:
-              'Connect an AI provider to use the assistant. You can manage records manually in the meantime.',
-            action: 'none',
-            data: '',
-          });
         return from(this.store.list(session.user.id)).pipe(concatMap((records) => model
           .request$({
             prompt:

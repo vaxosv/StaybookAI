@@ -7,14 +7,13 @@ import { SessionOperations } from './session-operations';
 import { SharedModelClient } from './shared-model-client';
 
 interface AnalysisRequest { session: Session; idempotencyKey: string; signal: AbortSignal }
-export interface LiveModel { mode: 'live'; request$(task: ModelTask): Observable<unknown> }
-export type AnalysisAccess = { mode: 'local' } | LiveModel;
+interface LiveModel { request$(task: ModelTask): Observable<unknown> }
 function sessionEnded() { return new ConflictException('This session ended. Sign in again.'); }
 
 @Injectable()
 export class AnalysisAccessService {
   constructor(private readonly client: SharedModelClient, private readonly operations: SessionOperations) {}
-  run$<T>(request: AnalysisRequest, execute: (access: AnalysisAccess) => Observable<T>): Observable<T> {
+  run$<T>(request: AnalysisRequest, execute: (access: LiveModel) => Observable<T>): Observable<T> {
     return defer(async () => {
       const { session, signal } = request;
       if (signal.aborted || session.expires <= Date.now()) throw sessionEnded();
@@ -40,7 +39,7 @@ export class AnalysisAccessService {
       heartbeat.unref();
       const deadline = setTimeout(() => cancellation.abort(), 115_000);
       deadline.unref();
-      return defer(() => execute({ mode: 'live', request$: (task) => defer(() => {
+      return defer(() => execute({ request$: (task) => defer(() => {
         if (signal.aborted || session.expires <= Date.now()) throw sessionEnded();
         return from(this.client.request(session.user.id, request.idempotencyKey, task, signal));
       }) })).pipe(abortOn(signal, sessionEnded), finalize(() => {

@@ -3,8 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import type { Response as ExpressResponse } from 'express';
-import { firstValueFrom, lastValueFrom, NEVER, of } from 'rxjs';
-import { readStream$ } from '../src/ai/providers/response-stream';
+import { firstValueFrom, NEVER, of } from 'rxjs';
 import { withClientDisconnect$ } from '../src/http/client-request';
 
 test('disconnect and normal completion remove HTTP close listeners', async () => {
@@ -23,36 +22,3 @@ test('disconnect and normal completion remove HTTP close listeners', async () =>
   assert.equal(response.listenerCount('close'), 0);
 });
 
-test('SSE completion survives split UTF-8, CRLF and multiple frames in a chunk', async () => {
-  const text =
-    'data: {"type":"response.created"}\r\n\r\n' +
-    'data: {"type":"response.output_text.delta","delta":"გამარჯობა"}\r\n\r\n' +
-    'data: {"type":"response.completed"}\r\n\r\n';
-  const encoded = new TextEncoder().encode(text);
-  let cancelled = false;
-  const body = new ReadableStream<Uint8Array>({
-    start(controller) {
-      for (let index = 0; index < encoded.length; index += 3)
-        controller.enqueue(encoded.slice(index, index + 3));
-    },
-    cancel() {
-      cancelled = true;
-    },
-  });
-  assert.equal(await lastValueFrom(readStream$(new Response(body))), 'გამარჯობა');
-  // The reader closes even when the server keeps the HTTP stream open.
-  await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(cancelled, true);
-});
-
-test('SSE errors and malformed events withhold partial output', async () => {
-  for (const frame of [
-    'data: {"type":"response.failed"}\n\n',
-    'data: {"type":"response.incomplete"}\n\n',
-    'data: {"type":"response.output_text.delta"}\n\n',
-    'data: {bad json}\n\n',
-    'data: {"type":"response.output_text.delta","delta":"partial"}\n\n',
-  ]) {
-    await assert.rejects(lastValueFrom(readStream$(new Response(frame))));
-  }
-});

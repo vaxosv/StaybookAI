@@ -15,7 +15,7 @@ test('a late request cannot recreate a signed-out session', async () => {
   const pg = db.adapters.createPg();
   const pool = new pg.Pool() as unknown as Pool;
   const store = new PostgresSessionStore(pool);
-  const data = { cookie: { expires: new Date(Date.now() + 60000) }, staybook: { user: { id: 'user', name: 'User' }, expires: Date.now() + 60000, calls: [] } } as unknown as SessionData;
+  const data = { cookie: { expires: new Date(Date.now() + 60000) }, staybook: { user: { id: 'user', name: 'User' }, expires: Date.now() + 60000 } } as unknown as SessionData;
   const set = () => new Promise<void>((resolve, reject) => store.set('sid', data, error => error ? reject(error) : resolve()));
   const destroy = () => new Promise<void>((resolve, reject) => store.destroy('sid', error => error ? reject(error) : resolve()));
   try {
