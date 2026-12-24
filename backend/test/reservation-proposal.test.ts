@@ -197,6 +197,30 @@ test('booking conversation merges an AI draft with the pending booking', () => {
   });
 });
 
+test('updated notes and contact from the AI draft replace pending values', () => {
+  const pending = {
+    ...stay,
+    propertyId: 'studio',
+    guest: 'Alex',
+    contact: 'old@example.com',
+    checkIn: '2027-04-12',
+    checkOut: '2027-04-13',
+    checkoutTime: '',
+    priceCents: 10000,
+    paymentStatus: 'unpaid' as const,
+    notes: 'Old note',
+  };
+  const draft = {
+    ...pending,
+    notes: 'He is a nice person',
+    contact: '9808298485',
+  };
+  const result = bookingConversation(draft, context, pending);
+  assert.equal(result.action, 'reservation');
+  assert.equal(JSON.parse(result.data).data.notes, 'He is a nice person');
+  assert.equal(JSON.parse(result.data).data.contact, '9808298485');
+});
+
 test('booking conversation keeps the existing booking id and pending fields when omitted', () => {
   const pending = {
     ...stay,
