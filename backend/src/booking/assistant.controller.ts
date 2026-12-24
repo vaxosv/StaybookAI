@@ -9,9 +9,9 @@ import { SessionService } from '../auth/session.service';
 import { withClientDisconnect$ } from '../http/client-request';
 import { SchemaPipe } from '../http/schema.pipe';
 import { BOOKING_STORE } from './booking-token';
-import { apartmentOptions, optionContext } from './apartment-options';
+import { apartmentOptions } from './apartment-options';
 import { bookingAssistantPrompt } from './assistant-prompt';
-import { bookingConversation, bookingSelection, friendlyMessage, isAbandonRequest } from './booking-conversation';
+import { bookingConversation, bookingSelection, friendlyMessage } from './booking-conversation';
 import { reservationDraft } from './reservation-proposal';
 import { expenseInput, propertyInput } from './booking-input';
 import type { PostgresBookingStore } from './postgres-booking.store';
@@ -94,8 +94,6 @@ export class AssistantController {
               input.draft ?? null,
               input.selection,
               records,
-              input.message,
-              today,
             ));
           return model
             .request$({
@@ -113,9 +111,6 @@ export class AssistantController {
             .pipe(map((value) => validateProposal(
               answer.parse(value),
               records,
-              input.message,
-              input.history,
-              today,
               input.draft ?? null,
             )));
         }));
@@ -124,29 +119,22 @@ export class AssistantController {
   }
 }
 
-// Refuse malformed model actions before they reach the review screen. The normal
-// owner-scoped write endpoints still validate ownership and conflicts on confirmation.
-function validateProposal(
+// The model owns message understanding and returns an action plus structured
+// draft. This router applies state rules and validates proposals before review.
+export function validateProposal(
   { reservation, ...result }: z.infer<typeof answer>,
   records: Awaited<ReturnType<PostgresBookingStore['list']>>,
-  text: string, history: { role: 'user' | 'assistant'; text: string }[], today: string,
   pendingDraft: z.infer<typeof reservationDraft> | null = null,
 ) {
-  if (pendingDraft && isAbandonRequest(text))
-    return { action: 'abandon' as const, message: 'Booking draft abandoned.', reservation: null, data: '' };
   if (result.action === 'abandon') {
     if (!pendingDraft)
       return { action: 'none' as const, message: 'There is no booking draft to abandon.', data: '' };
     return { action: 'abandon' as const, message: 'Booking draft abandoned.', reservation: null, data: '' };
   }
-  const context = optionContext(text, history);
-  if (result.action === 'availability' ||
-    (result.action === 'none' && (context || /which (?:apartment|property)|choose (?:an|a) (?:apartment|property)/i.test(result.message)))) {
-    return apartmentOptions(reservation, records, context ?? text, today, pendingDraft);
-  }
-  const bookingRequest = /^(?!who\b)[\p{L}’' -]{1,60}\s+will stay\b|\b(?:add|create|make) (?:a |an |new )?(?:booking|reservation)\b/iu.test(text);
-  if (result.action === 'reservation' || (result.action === 'none' && (reservation || bookingRequest)))
-    return bookingConversation(reservation, records, text, today, false, pendingDraft);
+  if (result.action === 'availability')
+    return apartmentOptions(reservation, records, pendingDraft);
+  if (result.action === 'reservation' || (result.action === 'none' && reservation))
+    return bookingConversation(reservation, records, pendingDraft);
   result.message = friendlyMessage(result.message, records);
   if (result.action === 'none') return { ...result, data: '' };
   const schemas = {
