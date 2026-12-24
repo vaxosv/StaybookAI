@@ -6,14 +6,15 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { UsageStore } from '../src/ai/usage-store';
 
-function fixture(owner = 0, global = 0, minute = 0, duplicate = false) {
+function fixture(owner = 0, global = 0, minute = 0, duplicate = false, superuser = false) {
   const queries: string[] = [];
   const client = {
     async query(sql: string) {
       queries.push(sql);
       if (sql.includes('SELECT enabled FROM staybook_ai_control')) return { rows: [{ enabled: true }] };
+      if (sql.includes('EXISTS(SELECT 1 FROM staybook_superusers WHERE user_id=$1)')) return { rows: [{ admin: superuser }] };
       if (sql.includes('SELECT id FROM staybook_ai_requests')) return { rowCount: duplicate ? 1 : 0, rows: [] };
-      if (sql.includes('FILTER (WHERE owner_id')) return { rows: [{ owner_count: String(owner), global_count: String(global), minute_count: String(minute) }] };
+      if (sql.includes('AS owner_count')) return { rows: [{ owner_count: String(owner), global_count: String(global), minute_count: String(minute) }] };
       return { rowCount: 1, rows: [] };
     },
     release() { queries.push('release'); },
@@ -43,6 +44,16 @@ test('usage migration parses as PostgreSQL', async () => {
   const sql = readFileSync(resolve(__dirname, '../../migrations/20261221195752_create_ai_usage.sql'), 'utf8');
   await parse(sql);
   await parse(readFileSync(resolve(__dirname, '../../migrations/20261222172904_owner_quota_exemption.sql'), 'utf8'));
+});
+
+test('super admin bypasses all AI limits and stays out of project counts', async () => {
+  const { store, queries } = fixture(99, 99, 99, false, true);
+  const result = await store.reserve('google:111473637982074175661', '9f3ea155-42e7-4c7b-bab4-54888b53b42d', 'groq:openai/gpt-oss-20b', limits);
+  assert.notEqual(result.requestId, result.generationId);
+  assert.ok(queries.some(q => q.includes('EXISTS(SELECT 1 FROM staybook_superusers WHERE user_id=$1)')));
+  const counts = queries.find(q => q.includes('AS owner_count'));
+  assert.match(counts ?? '', /NOT EXISTS \(SELECT 1 FROM staybook_superusers/);
+  assert.ok(queries.includes('COMMIT'));
 });
 
 test('disabled free-only guard blocks reservations', async () => {

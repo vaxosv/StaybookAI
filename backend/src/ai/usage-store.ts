@@ -35,13 +35,18 @@ export class UsageStore {
       await client.query("UPDATE staybook_ai_generations SET status='unknown',updated_at=now() WHERE status IN ('reserved','sent') AND updated_at < now() - interval '5 minutes'");
       const existing = await client.query('SELECT id FROM staybook_ai_requests WHERE owner_id=$1 AND idempotency_key=$2', [ownerId, idempotencyKey]);
       if (existing.rowCount) throw new ConflictException('This message was already submitted. Edit it before trying again.');
+      const superuser = await client.query<{ admin: boolean }>(
+        'SELECT EXISTS(SELECT 1 FROM staybook_superusers WHERE user_id=$1) AS admin',
+        [ownerId],
+      );
+      const unlimited = Boolean(superuser.rows[0]?.admin);
       const counts = await client.query<{ owner_count: string; global_count: string; minute_count: string }>(`
-        SELECT count(*) FILTER (WHERE owner_id=$1 AND NOT owner_quota_exempt AND created_at >= date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') AS owner_count,
-          count(*) FILTER (WHERE created_at >= date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') AS global_count,
-          count(*) FILTER (WHERE created_at > now() - interval '1 minute') AS minute_count
-        FROM staybook_ai_requests`, [ownerId]);
+        SELECT count(*) FILTER (WHERE r.owner_id=$1 AND NOT r.owner_quota_exempt AND r.created_at >= date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') AS owner_count,
+          count(*) FILTER (WHERE r.created_at >= date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC' AND NOT EXISTS (SELECT 1 FROM staybook_superusers su WHERE su.user_id = r.owner_id)) AS global_count,
+          count(*) FILTER (WHERE r.created_at > now() - interval '1 minute' AND NOT EXISTS (SELECT 1 FROM staybook_superusers su WHERE su.user_id = r.owner_id)) AS minute_count
+        FROM staybook_ai_requests r`, [ownerId]);
       const count = counts.rows[0];
-      if (Number(count.owner_count) >= limits.ownerDaily || Number(count.global_count) >= limits.globalDaily || Number(count.minute_count) >= limits.globalMinute)
+      if (!unlimited && (Number(count.owner_count) >= limits.ownerDaily || Number(count.global_count) >= limits.globalDaily || Number(count.minute_count) >= limits.globalMinute))
         throw new ServiceUnavailableException('The AI usage limit has been reached. Please try again later.');
       const requestId = randomUUID();
       const generationId = randomUUID();

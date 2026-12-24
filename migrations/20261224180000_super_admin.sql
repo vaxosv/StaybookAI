@@ -4,3 +4,9 @@ CREATE TABLE public.staybook_superusers (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 ALTER TABLE public.staybook_superusers ENABLE ROW LEVEL SECURITY;
+INSERT INTO public.staybook_superusers(user_id)
+SELECT 'google:111473637982074175661'
+WHERE EXISTS (
+  SELECT 1 FROM public.staybook_users WHERE id = 'google:111473637982074175661'
+)
+ON CONFLICT (user_id) DO NOTHING;
