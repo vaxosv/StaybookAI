@@ -3,6 +3,7 @@ import { Request, Response, NextFunction, json } from 'express';
 import { origin, local, port } from '../config';
 
 const localHosts = new Set([new URL(origin).host, '127.0.0.1:' + port, 'localhost:' + port]);
+const mcpEndpoint = /^\/api\/mcp\/?$/;
 
 function checkRequest(request: Request, response: Response, next: NextFunction) {
   response.set({
@@ -12,7 +13,8 @@ function checkRequest(request: Request, response: Response, next: NextFunction) 
   });
   if (local && !localHosts.has(request.headers.host ?? '')) return response.sendStatus(403);
   if (request.method !== 'POST') return next();
-  if (request.headers.origin !== origin || request.headers['x-staybook'] !== '1') {
+  // MCP clients are not browsers and send Bearer tokens instead; only this exact path is exempt.
+  if (!mcpEndpoint.test(request.path) && (request.headers.origin !== origin || request.headers['x-staybook'] !== '1')) {
     return response.status(403).json({ message: 'Invalid request origin.' });
   }
   if (!request.is('application/json')) {

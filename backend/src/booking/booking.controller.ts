@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { SessionService } from '../auth/session.service';
 import { SchemaPipe } from '../http/schema.pipe';
 import { BOOKING_STORE } from './booking-token';
-import { bookingInput, expenseInput, propertyInput } from './booking-input';
+import { bookingInput, expenseInput, paymentInput, propertyInput } from './booking-input';
 import type { PostgresBookingStore } from './postgres-booking.store';
 import { Inject } from '@nestjs/common';
 
@@ -52,16 +52,8 @@ export class BookingController {
   }
   @Post('payment') payment(
     @Req() req: Request,
-    @Body(
-      new SchemaPipe(
-        z.object({
-          bookingId: z.string().min(1),
-          date: z.iso.date(),
-          amountCents: z.number().int().positive().max(10000000000),
-        }),
-      ),
-    )
-    input: { bookingId: string; date: string; amountCents: number },
+    @Body(new SchemaPipe(paymentInput))
+    input: z.infer<typeof paymentInput>,
   ) {
     return this.store.payment(this.sessions.require(req).user.id, input);
   }

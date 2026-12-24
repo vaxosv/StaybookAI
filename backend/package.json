@@ -16,6 +16,7 @@
     "@aws-amplifygen3/db-js": "^1.0.0",
     "@langfuse/otel": "^6.2.0",
     "@langfuse/tracing": "^6.2.0",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "@nestjs/common": "^11.1.0",
     "@nestjs/core": "^11.1.0",
     "@nestjs/platform-express": "^11.1.0",
