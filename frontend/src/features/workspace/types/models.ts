@@ -30,8 +30,13 @@ export type ChatBooking = Omit<Booking, 'id' | 'canceled' | 'priceCents'> & {
   checkoutTime?: string;
   priceCents: number | null;
 };
+export type BookingChoice = { label: string; value: string };
 export type Proposal = {
   bookingDraft?: ChatBooking;
+  choices?: {
+    field: 'propertyId';
+    options: BookingChoice[];
+  } | null;
   message: string;
   action:
     | 'none'

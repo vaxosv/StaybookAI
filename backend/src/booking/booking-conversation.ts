@@ -1,8 +1,12 @@
 import type { z } from 'zod';
-import { prepareReservation, type reservationDraft } from './reservation-proposal';
+import {
+  reservationProgress,
+  reservationQuestionDraft,
+  type reservationDraft,
+} from './reservation-proposal';
 
 type Draft = z.infer<typeof reservationDraft>;
-type Context = Parameters<typeof prepareReservation>[1];
+type Context = Parameters<typeof reservationProgress>[1];
 
 const uuid = /\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b/gi;
 
@@ -49,6 +53,7 @@ export function bookingConversation(
   today: string,
   showOptions = false,
   pendingDraft: Draft | null = null,
+  explicitPropertyId: string | null = null,
 ) {
   const { properties } = context;
   const normalize = (s: string) => s.toLowerCase().replaceAll('’', "'").trim();
@@ -99,7 +104,11 @@ export function bookingConversation(
   };
 
   let propertyId: string | null;
-  if (pendingDraft) {
+  if (explicitPropertyId) {
+    propertyId = properties.some((p) => p.id === explicitPropertyId) ? explicitPropertyId : null;
+  } else if (showOptions) {
+    propertyId = null;
+  } else if (pendingDraft) {
     // Keep the chosen apartment across follow-up edits unless the model proposes a different one.
     const proposedId = draft?.propertyId ?? null;
     propertyId =
@@ -136,42 +145,37 @@ export function bookingConversation(
     notes,
   };
 
-  if (!properties.length) return prepareReservation(fields, context);
-  const knownExisting =
-    existingBookingId === null ||
-    context.bookings.some((b) => b.id === existingBookingId && !b.canceled);
-  if (!knownExisting) return prepareReservation(fields, context);
-
-  if (!showOptions) {
-    const result = prepareReservation(fields, context);
-    if (result.action === 'reservation') return result;
-  }
-  const resolvedPropertyId = showOptions
-    ? ''
-    : (properties.find((p) => p.id === fields.propertyId)?.id ??
-      (properties.length === 1 && existingBookingId === null ? properties[0].id : ''));
+  const autoSelectSingle = !showOptions;
+  const { fields: normalized, progress } = reservationProgress(fields, context, autoSelectSingle);
+  if (progress.ready) return progress.response;
   return {
     action: 'none' as const,
     data: '',
-    message: showOptions
-      ? 'Select an apartment to start a booking.'
-      : resolvedPropertyId
-        ? 'Complete the missing details below.'
-        : 'Which apartment is this stay for?',
-    bookingDraft: {
-      existingBookingId,
-      propertyId: resolvedPropertyId,
-      guest: fields.guest,
-      contact: fields.contact,
-      checkIn: fields.checkIn,
-      checkOut: fields.checkOut,
-      checkoutTime: fields.checkoutTime,
-      priceCents: fields.priceCents,
-      paymentStatus: fields.paymentStatus,
-      notes:
-        checkoutTime && !fields.notes.includes(checkoutTime)
-          ? [fields.notes, 'Checkout: ' + checkoutTime].filter(Boolean).join('\n')
-          : fields.notes,
-    },
+    message: progress.message,
+    ...(progress.choices ? { choices: progress.choices } : {}),
+    bookingDraft: reservationQuestionDraft(normalized, context, autoSelectSingle),
   };
+}
+
+export function bookingSelection(
+  draft: Draft | null,
+  selection: { field: 'propertyId'; value: string },
+  context: Context,
+  text: string,
+  today: string,
+) {
+  const base: Draft = draft ?? {
+    existingBookingId: null,
+    propertyId: null,
+    guest: '',
+    contact: '',
+    checkIn: '',
+    checkOut: '',
+    checkoutTime: '',
+    priceCents: null,
+    paymentStatus: 'unpaid',
+    notes: '',
+  };
+  const next = { ...base, propertyId: selection.value };
+  return bookingConversation(next, context, text, today, false, draft, selection.value);
 }

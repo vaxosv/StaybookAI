@@ -26,7 +26,36 @@ test('availability and a later request for options carry the guest and date into
   assert.equal(result.bookingDraft.propertyId, '');
   assert.equal(result.bookingDraft.priceCents, null);
   assert.equal(result.action, 'none');
+  assert.equal(result.message, 'Which apartment is this stay for?');
+  assert.deepEqual(result.choices, {
+    field: 'propertyId',
+    options: [
+      { label: 'Central', value: 'a' },
+      { label: 'Tbilisi', value: 'b' },
+    ],
+  });
   assert.equal(optionContext('give me options', [{ role: 'user', text: 'Summarize expenses' }]), null);
+});
+
+test('availability choices appear before asking for a guest name', () => {
+  const records = {
+    properties: [
+      { id: 'a', name: 'Central' },
+      { id: 'b', name: 'Tbilisi' },
+    ],
+    bookings: [],
+  };
+  const result = apartmentOptions(null, records, 'Find available apartments', '2026-12-22');
+  assert.equal(result.action, 'none');
+  assert.equal(result.message, 'Which apartment is this stay for?');
+  assert.deepEqual(result.choices, {
+    field: 'propertyId',
+    options: [
+      { label: 'Central', value: 'a' },
+      { label: 'Tbilisi', value: 'b' },
+    ],
+  });
+  assert.equal(result.bookingDraft?.guest, '');
 });
 
 test('availability keeps pending draft details and resets only the apartment', () => {
@@ -61,4 +90,12 @@ test('availability keeps pending draft details and resets only the apartment', (
   assert.match(result.bookingDraft.notes, /Late arrival/);
   assert.equal(result.bookingDraft.propertyId, '');
   assert.equal(result.action, 'none');
+  assert.equal(result.message, 'Which apartment is this stay for?');
+  assert.deepEqual(result.choices, {
+    field: 'propertyId',
+    options: [
+      { label: 'Central', value: 'a' },
+      { label: 'Tbilisi', value: 'b' },
+    ],
+  });
 });

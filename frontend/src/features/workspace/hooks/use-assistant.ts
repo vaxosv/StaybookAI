@@ -18,7 +18,6 @@ export function useAssistant({ account, data, today }: Dependencies) {
   const [history, setHistory] = useState<{ role: 'user' | 'assistant'; text: string }[]>([]);
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [bookingDraft, setBookingDraft] = useState<ChatBooking | null>(null);
-  const [editingDraft, setEditingDraft] = useState(false);
   const [chatLoading, setChatLoading] = useState(false);
   const [chatError, setChatError] = useState('');
   const [pendingMessage, setPendingMessage] = useState('');
@@ -29,26 +28,19 @@ export function useAssistant({ account, data, today }: Dependencies) {
     const conversation = conversationRef.current;
     if (conversation && followConversationRef.current)
       conversation.scrollTop = conversation.scrollHeight;
-  }, [history, pendingMessage, proposal]);
-
-  function updateBookingDraft(patch: Partial<ChatBooking>) {
-    setBookingDraft((current) => (current ? { ...current, ...patch } : current));
-  }
+  }, [history, pendingMessage, proposal, bookingDraft]);
 
   function discardBooking() {
     setProposal(null);
     setBookingDraft(null);
-    setEditingDraft(false);
   }
 
-  async function ask(event: React.FormEvent) {
-    event.preventDefault();
+  async function sendAssistant(
+    message: string,
+    selection: { field: 'propertyId'; value: string } | undefined,
+    idempotencyKey: string,
+  ) {
     const submittedSession = account.session?.sessionMarker;
-    const message = question.trim();
-    if (!message || busy || chatLoading) return;
-    if (requestIdentity.current?.text !== message)
-      requestIdentity.current = { text: message, id: crypto.randomUUID() };
-    const idempotencyKey = requestIdentity.current.id;
     setBusy(true);
     setChatLoading(true);
     followConversationRef.current = true;
@@ -62,6 +54,7 @@ export function useAssistant({ account, data, today }: Dependencies) {
           history: history.slice(-10),
           today,
           ...(bookingDraft ? { draft: bookingDraft } : {}),
+          ...(selection ? { selection } : {}),
         },
         idempotencyKey,
         account.session?.sessionMarker ?? undefined,
@@ -70,10 +63,8 @@ export function useAssistant({ account, data, today }: Dependencies) {
       if (result.action === 'abandon') {
         setProposal(null);
         setBookingDraft(null);
-        setEditingDraft(false);
       } else {
         setProposal(result);
-        setEditingDraft(false);
         if (result.bookingDraft) {
           setBookingDraft(result.bookingDraft);
         } else if (result.action === 'reservation') {
@@ -118,17 +109,18 @@ export function useAssistant({ account, data, today }: Dependencies) {
     }
   }
 
-  function reviewStay(booking: ChatBooking) {
-    if (booking.priceCents === null) return;
-    followConversationRef.current = true;
-    const { existingBookingId, checkoutTime: _checkoutTime, ...fields } = booking;
-    const message = existingBookingId
-      ? 'Review these changes before saving them.'
-      : 'Review this booking before saving it.';
-    const payload = existingBookingId ? { id: existingBookingId, data: fields } : { data: fields };
-    setBookingDraft(booking);
-    setEditingDraft(false);
-    setProposal({ action: 'reservation', message, data: JSON.stringify(payload) });
+  async function ask(event: React.FormEvent) {
+    event.preventDefault();
+    const message = question.trim();
+    if (!message || busy || chatLoading) return;
+    if (requestIdentity.current?.text !== message)
+      requestIdentity.current = { text: message, id: crypto.randomUUID() };
+    await sendAssistant(message, undefined, requestIdentity.current.id);
+  }
+
+  async function choose(field: 'propertyId', value: string, label: string) {
+    if (busy || chatLoading) return;
+    await sendAssistant(label, { field, value }, crypto.randomUUID());
   }
 
   function confirm() {
@@ -147,7 +139,6 @@ export function useAssistant({ account, data, today }: Dependencies) {
       ]);
       setProposal(null);
       setBookingDraft(null);
-      setEditingDraft(false);
     });
   }
 
@@ -158,10 +149,6 @@ export function useAssistant({ account, data, today }: Dependencies) {
     proposal,
     setProposal,
     bookingDraft,
-    setBookingDraft,
-    updateBookingDraft,
-    editingDraft,
-    setEditingDraft,
     discardBooking,
     chatLoading,
     chatError,
@@ -170,7 +157,7 @@ export function useAssistant({ account, data, today }: Dependencies) {
     conversationRef,
     followConversationRef,
     ask,
-    reviewStay,
+    choose,
     confirm,
   };
 }

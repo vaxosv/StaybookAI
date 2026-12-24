@@ -1,5 +1,6 @@
 import {
   bookingConversation,
+  bookingSelection,
   friendlyMessage,
   isAbandonRequest,
 } from '../src/booking/booking-conversation';
@@ -45,9 +46,22 @@ test('ambiguous apartments and missing booking details prompt a follow-up instea
     properties: [studio, { id: 'loft', name: 'Loft' }],
   });
   assert.equal(choices.action, 'none');
-  assert.match(choices.message, /Studio, Loft/);
-  assert.match(prepareReservation({ ...stay, priceCents: null }, context).message, /price/);
-  assert.match(prepareReservation({ ...stay, checkOut: stay.checkIn }, context).message, /dates/);
+  assert.equal(choices.message, 'Which apartment is this stay for?');
+  assert.deepEqual(choices.choices, {
+    field: 'propertyId',
+    options: [
+      { label: 'Studio', value: 'studio' },
+      { label: 'Loft', value: 'loft' },
+    ],
+  });
+  assert.equal(
+    prepareReservation({ ...stay, priceCents: null }, context).message,
+    'What is the total booking price in USD?',
+  );
+  assert.equal(
+    prepareReservation({ ...stay, checkOut: stay.checkIn }, context).message,
+    'Checkout must be after check-in. What date is check-out?',
+  );
   assert.equal(prepareReservation({ ...stay, propertyId: 'unknown' }, context).action, 'none');
 });
 
@@ -56,6 +70,126 @@ test('an unrecognized edit never becomes a new stay and known edits retain their
   assert.equal(prepareReservation(edit, context).action, 'none');
   const proposal = prepareReservation(edit, { ...context, bookings: [{ id: 'prior', canceled: 0 }] });
   assert.equal(JSON.parse(proposal.data).id, 'prior');
+});
+
+test('missing details are asked one at a time without a form', () => {
+  const blank = { ...stay, guest: '', checkIn: '', checkOut: '', priceCents: null };
+  assert.equal(prepareReservation(blank, context).message, 'What name should I put on the booking?');
+  assert.equal(
+    prepareReservation({ ...blank, guest: 'Alex' }, context).message,
+    'What date is check-in?',
+  );
+  assert.equal(
+    prepareReservation({ ...blank, guest: 'Alex', checkIn: '2026-12-31' }, context).message,
+    'What date is check-out?',
+  );
+  assert.equal(
+    prepareReservation({ ...blank, guest: 'Alex', checkIn: '2026-12-31', checkOut: '2027-01-01' }, context).message,
+    'What is the total booking price in USD?',
+  );
+});
+
+test('apartments unavailable for the stay are excluded from choices and conflicts ask again', () => {
+  const loft = { id: 'loft', name: 'Loft' };
+  const busyContext = {
+    properties: [studio, loft],
+    bookings: [
+      {
+        id: 'old',
+        canceled: 0,
+        propertyId: 'studio',
+        checkIn: '2026-12-30',
+        checkOut: '2027-01-02',
+      },
+    ],
+  };
+  const conflict = prepareReservation({ ...stay, propertyId: 'studio' }, busyContext);
+  assert.equal(conflict.action, 'none');
+  assert.equal(conflict.message, 'That apartment is already booked for those dates. Which apartment should I use?');
+  assert.deepEqual(conflict.choices, {
+    field: 'propertyId',
+    options: [{ label: 'Loft', value: 'loft' }],
+  });
+  const allBusy = {
+    ...busyContext,
+    bookings: [
+      ...busyContext.bookings,
+      { id: 'other', canceled: 0, propertyId: 'loft', checkIn: '2026-12-30', checkOut: '2027-01-02' },
+    ],
+  };
+  const noOptions = prepareReservation({ ...stay, propertyId: 'studio' }, allBusy);
+  assert.equal(noOptions.action, 'none');
+  assert.equal(noOptions.message, 'That apartment is already booked for those dates. What other dates should I use?');
+  assert.equal(noOptions.choices, undefined);
+  const choiceContext = {
+    ...busyContext,
+    bookings: [],
+  };
+  const options = bookingConversation(
+    { ...stay, propertyId: null, guest: '', checkIn: '2026-12-31', checkOut: '' },
+    choiceContext,
+    'Alex will stay December 31',
+    '2026-12-31',
+  );
+  assert.ok('choices' in options);
+  assert.deepEqual(options.choices, {
+    field: 'propertyId',
+    options: [
+      { label: 'Studio', value: 'studio' },
+      { label: 'Loft', value: 'loft' },
+    ],
+  });
+});
+
+test('editing a booking ignores its own stay when checking apartment conflicts', () => {
+  const editContext = {
+    properties: [studio, { id: 'loft', name: 'Loft' }],
+    bookings: [
+      {
+        id: 'prior',
+        canceled: 0,
+        propertyId: 'studio',
+        checkIn: '2026-12-31',
+        checkOut: '2027-01-01',
+      },
+    ],
+  };
+  const result = prepareReservation(
+    { ...stay, existingBookingId: 'prior', propertyId: 'studio' },
+    editContext,
+  );
+  assert.equal(result.action, 'reservation');
+  assert.equal(JSON.parse(result.data).id, 'prior');
+});
+
+test('selecting an exact apartment id bypasses the shared-prefix ambiguity guard', () => {
+  const records = {
+    properties: [
+      { id: 't1', name: "Taylor's apartment" },
+      { id: 't2', name: "Taylor's apartment 2" },
+    ],
+    bookings: [],
+  };
+  const pending = { ...stay, propertyId: null, guest: 'Alex', checkIn: '2027-04-12', checkOut: '2027-04-13' };
+  const result = bookingSelection(
+    pending,
+    { field: 'propertyId', value: 't2' },
+    records,
+    "Taylor's apartment 2",
+    '2026-12-31',
+  );
+  assert.equal(result.action, 'reservation');
+  assert.equal(JSON.parse(result.data).data.propertyId, 't2');
+  const incomplete = bookingSelection(
+    { ...pending, priceCents: null },
+    { field: 'propertyId', value: 't2' },
+    records,
+    "Taylor's apartment 2",
+    '2026-12-31',
+  );
+  assert.equal(incomplete.action, 'none');
+  assert.equal(incomplete.message, 'What is the total booking price in USD?');
+  assert.equal(incomplete.bookingDraft?.propertyId, 't2');
 });
 
 test('an informal paid stay retains the guest, amount and departure even if AI only asks for an apartment', () => {
@@ -73,6 +207,13 @@ test('an informal paid stay retains the guest, amount and departure even if AI o
     assert.equal(result.bookingDraft.checkOut, '2027-01-01');
     assert.equal(result.bookingDraft.propertyId, '');
     assert.doesNotMatch(result.message, /ID|price/i);
+    assert.deepEqual(result.choices, {
+      field: 'propertyId',
+      options: [
+        { label: 'Studio', value: 'studio' },
+        { label: 'Studio 2', value: 'other' },
+      ],
+    });
   }
 });
 

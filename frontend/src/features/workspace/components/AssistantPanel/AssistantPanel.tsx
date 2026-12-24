@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { ArrowLeft, ArrowUp, Sparkles, X } from 'lucide-react';
 import { Link } from 'react-router';
-import { BookingPicker } from './BookingPicker';
 import type { Workspace } from '../../hooks/use-workspace';
 import { ProposalDetails } from '../ProposalDetails/ProposalDetails';
 import styles from './AssistantPanel.module.css';
@@ -22,9 +21,8 @@ export function AssistantPanel({ workspace, closeMobile, closeDesktop, isOpen }:
     setChatError,
     proposal,
     bookingDraft,
-    editingDraft,
-    setEditingDraft,
     discardBooking,
+    choose,
     records,
     busy,
     confirm,
@@ -33,10 +31,9 @@ export function AssistantPanel({ workspace, closeMobile, closeDesktop, isOpen }:
     ask,
     question,
   } = workspace;
-  const showPicker =
-    Boolean(bookingDraft) &&
-    ((proposal?.action === 'none' && Boolean(proposal.bookingDraft)) ||
-      (proposal?.action === 'reservation' && editingDraft));
+  const pendingQuestion =
+    proposal?.action === 'none' && Boolean(proposal.bookingDraft) && Boolean(bookingDraft);
+  const choices = pendingQuestion ? proposal?.choices : null;
   return (
     <aside id="assistant" className={`card ${styles.assistantPanel}`} aria-label="AI assistant">
       <div className={styles.assistantHeading}>
@@ -121,11 +118,39 @@ export function AssistantPanel({ workspace, closeMobile, closeDesktop, isOpen }:
             </p>
           </div>
         )}
-        {showPicker && <BookingPicker key={history.length} workspace={workspace} />}
+        {pendingQuestion && (
+          <div className={styles.replyOptions}>
+            {choices && choices.options.length > 0 && (
+              <div
+                className={styles.answerChoices}
+                role="group"
+                aria-label="Choose an apartment"
+              >
+                {choices.options.map((option) => (
+                  <button
+                    type="button"
+                    key={option.value}
+                    disabled={busy || chatLoading}
+                    onClick={() => choose(choices.field, option.value, option.label)}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            )}
+            <button
+              type="button"
+              className={styles.abandon}
+              disabled={busy || chatLoading}
+              onClick={discardBooking}
+            >
+              Abandon booking
+            </button>
+          </div>
+        )}
         {proposal &&
           proposal.action !== 'none' &&
-          proposal.action !== 'abandon' &&
-          !(proposal.action === 'reservation' && editingDraft) && (
+          proposal.action !== 'abandon' && (
           <div className={styles.proposalCard}>
             <strong>Review proposed {proposal.action.replace('-', ' ')}</strong>
 
@@ -134,19 +159,17 @@ export function AssistantPanel({ workspace, closeMobile, closeDesktop, isOpen }:
               properties={records.properties}
               bookings={records.bookings}
             />
+            {proposal.action === 'reservation' && (
+              <p className={styles.reviewHint}>Want a change? Tell me in chat.</p>
+            )}
             <div className="actions">
               <button className="primary" disabled={busy} onClick={confirm}>
                 Confirm change
               </button>
               {proposal.action === 'reservation' ? (
-                <>
-                  <button disabled={busy || !bookingDraft} onClick={() => setEditingDraft(true)}>
-                    Edit booking
-                  </button>
-                  <button disabled={busy} onClick={discardBooking}>
-                    Abandon booking
-                  </button>
-                </>
+                <button disabled={busy} onClick={discardBooking}>
+                  Abandon booking
+                </button>
               ) : (
                 <button disabled={busy} onClick={() => setProposal(null)}>
                   Discard

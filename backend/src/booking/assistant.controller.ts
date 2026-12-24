@@ -1,6 +1,6 @@
 import { BadRequestException, Body, Controller, Get, Headers, HttpCode, Inject, Post, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { concatMap, from, map } from 'rxjs';
+import { concatMap, from, map, of } from 'rxjs';
 import { z } from 'zod';
 import { responseFormat } from '../ai/model-request';
 import { AnalysisAccessService } from '../ai/analysis-access.service';
@@ -11,7 +11,7 @@ import { SchemaPipe } from '../http/schema.pipe';
 import { BOOKING_STORE } from './booking-token';
 import { apartmentOptions, optionContext } from './apartment-options';
 import { bookingAssistantPrompt } from './assistant-prompt';
-import { bookingConversation, friendlyMessage, isAbandonRequest } from './booking-conversation';
+import { bookingConversation, bookingSelection, friendlyMessage, isAbandonRequest } from './booking-conversation';
 import { reservationDraft } from './reservation-proposal';
 import { expenseInput, propertyInput } from './booking-input';
 import type { PostgresBookingStore } from './postgres-booking.store';
@@ -63,6 +63,12 @@ export class AssistantController {
             .max(12)
             .default([]),
           draft: reservationDraft.nullable().optional(),
+          selection: z
+            .object({
+              field: z.literal('propertyId'),
+              value: z.string().min(1).max(100),
+            })
+            .optional(),
         }),
       ),
     )
@@ -71,6 +77,7 @@ export class AssistantController {
       today?: string;
       history: { role: 'user' | 'assistant'; text: string }[];
       draft?: z.infer<typeof reservationDraft> | null;
+      selection?: { field: 'propertyId'; value: string };
     },
   ) {
     const session = this.sessions.require(req);
@@ -78,29 +85,40 @@ export class AssistantController {
     const parsedId = z.uuid().safeParse(requestId);
     if (!parsedId.success) throw new BadRequestException('A valid request ID is required.');
     const idempotencyKey = parsedId.data;
+    const today = input.today ?? new Date().toISOString().slice(0, 10);
     return withClientDisconnect$(res, (signal) =>
       this.access.run$({ session, idempotencyKey, signal }, (model) => {
-        return from(this.store.list(session.user.id)).pipe(concatMap((records) => model
-          .request$({
-            prompt: bookingAssistantPrompt,
-            input: {
-              message: input.message,
-              history: input.history,
-              today: input.today ?? new Date().toISOString().slice(0, 10),
+        return from(this.store.list(session.user.id)).pipe(concatMap((records) => {
+          if (input.selection)
+            return of(bookingSelection(
+              input.draft ?? null,
+              input.selection,
               records,
-              pendingDraft: input.draft ?? null,
-            },
-            format: responseFormat('booking_assistant', answer),
-            maxTokens: 1200,
-          })
-          .pipe(map((value) => validateProposal(
-            answer.parse(value),
-            records,
-            input.message,
-            input.history,
-            input.today ?? new Date().toISOString().slice(0, 10),
-            input.draft ?? null,
-          )))));
+              input.message,
+              today,
+            ));
+          return model
+            .request$({
+              prompt: bookingAssistantPrompt,
+              input: {
+                message: input.message,
+                history: input.history,
+                today,
+                records,
+                pendingDraft: input.draft ?? null,
+              },
+              format: responseFormat('booking_assistant', answer),
+              maxTokens: 1200,
+            })
+            .pipe(map((value) => validateProposal(
+              answer.parse(value),
+              records,
+              input.message,
+              input.history,
+              today,
+              input.draft ?? null,
+            )));
+        }));
       }),
     );
   }

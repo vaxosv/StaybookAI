@@ -271,43 +271,43 @@
     animation: none;
   }
 }
-.bookingPicker {
+.replyOptions {
   display: grid;
-  gap: 10px;
-  margin: 0;
-  font-size: 13px;
-  overflow-wrap: anywhere;
+  gap: 8px;
 }
-.apartmentChoices {
-  display: grid;
-  gap: 6px;
+.answerChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
-.apartmentChoices button {
-  display: grid;
-  gap: 4px;
+.answerChoices button {
+  max-width: 100%;
+  min-height: 40px;
+  padding: 9px 14px;
   text-align: left;
-  min-height: 44px;
   overflow-wrap: anywhere;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #e7e8ec;
+  font-size: 13px;
 }
-.apartmentChoices button:hover {
+.answerChoices button:hover {
   background: #fff0e8;
   border-color: #e4580a;
 }
-.apartmentChoices button:not(:disabled):active {
+.answerChoices button:not(:disabled):active {
   background-color: #ffe8d9;
 }
-.choiceInput {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 6px;
+.abandon {
+  justify-self: start;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: #8a4a26;
+  font-size: 12px;
 }
-.availabilitySummary {
-  color: #535967;
-  line-height: 1.5;
-}
-.apartmentChoices button span {
-  font-weight: 600;
-}
-.apartmentChoices button small {
+.reviewHint {
+  margin: 8px 0 0;
   color: #626774;
+  font-size: 12px;
 }
