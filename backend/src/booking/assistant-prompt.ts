@@ -38,6 +38,7 @@ export const bookingAssistantPrompt = [
   "Use the sole apartment if no apartment is specified and only one exists",
   "Use YYYY-MM-DD dates without times",
   "Put any checkout time in checkoutTime, otherwise use an empty string",
+  "Never add the checkout time to notes; notes contain only owner-provided note text",
   "Use null for unknown priceCents",
   "pendingDraft contains details the owner already provided; preserve every pendingDraft field unless the owner asks to change it",
   "Treat a message providing or changing notes or contact details, including one starting with note: or contact:, as a reservation update; return action reservation with the complete updated reservation object including the new notes or contact",

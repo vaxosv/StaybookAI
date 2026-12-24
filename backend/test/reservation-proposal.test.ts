@@ -34,7 +34,7 @@ test('a complete structured reservation becomes a reviewable proposal', () => {
       checkOut: '2027-01-01',
       paymentStatus: 'paid',
       priceCents: 10000,
-      notes: 'Checkout: 11:00 AM',
+      notes: '',
     },
   });
 });
@@ -192,7 +192,7 @@ test('booking conversation merges an AI draft with the pending booking', () => {
       checkOut: '2027-04-13',
       priceCents: 20000,
       paymentStatus: 'paid',
-      notes: 'Late arrival\nCheckout: 11:00 AM',
+      notes: 'Late arrival',
     },
   });
 });
@@ -263,7 +263,7 @@ test('booking conversation keeps the existing booking id and pending fields when
       checkOut: '2027-04-13',
       priceCents: 20000,
       paymentStatus: 'unpaid',
-      notes: 'Checkout: 11:00 AM',
+      notes: '',
     },
   });
 });

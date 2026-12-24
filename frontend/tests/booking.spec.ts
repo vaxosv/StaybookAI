@@ -693,6 +693,60 @@ test('editing an existing booking via chat keeps its id and confirms from review
   });
 });
 
+test('booking review keeps notes line breaks visible', async ({ page }) => {
+  await page.route('**/api/**', async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/api/session')
+      return route.fulfill({
+        json: {
+          name: 'Owner',
+          preview: true,
+          firebase: null,
+          chatgpt: false,
+          openRouterModel: 'test',
+          connection: { id: 'local', provider: 'local', model: 'local', manage: null },
+          subscription: null,
+        },
+      });
+    if (path === '/api/booking')
+      return route.fulfill({
+        json: {
+          properties: [{ id: 'p', name: 'Garden', address: '', notes: '' }],
+          bookings: [],
+          payments: [],
+          expenses: [],
+        },
+      });
+    if (path === '/api/booking/assistant')
+      return route.fulfill({
+        json: {
+          message: 'Please review the booking.',
+          action: 'reservation',
+          data: JSON.stringify({
+            data: {
+              propertyId: 'p',
+              guest: 'Alex',
+              contact: '',
+              checkIn: '2026-12-25',
+              checkOut: '2026-12-27',
+              priceCents: 20000,
+              paymentStatus: 'unpaid',
+              notes: 'she is nce girl\nLate arrival',
+            },
+          }),
+        },
+      });
+    return route.fulfill({ status: 404, json: { message: 'Not found' } });
+  });
+  await page.goto('/');
+  await page.getByRole('link', { name: 'AI Assistant' }).click();
+  await page.getByLabel('Your message').fill('Book Garden for Alex');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  const notes = page.locator('dd').filter({ hasText: 'Late arrival' });
+  await expect(notes).toBeVisible();
+  expect(await notes.evaluate((el) => getComputedStyle(el).whiteSpace)).toBe('pre-line');
+});
+
 test('super admin sees usage without a limit number', async ({ page }) => {
   await page.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname;

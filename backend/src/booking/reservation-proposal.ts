@@ -41,15 +41,6 @@ function clarify(message: string, choices?: BookingChoices) {
   };
 }
 
-function withCheckoutNote(fields: ReservationDraft) {
-  const time = fields.checkoutTime.trim();
-  if (!time || fields.notes.includes(time)) return fields;
-  return {
-    ...fields,
-    notes: [fields.notes, 'Checkout: ' + time].filter(Boolean).join('\n'),
-  };
-}
-
 function availableProperties(fields: ReservationDraft, context: Context) {
   const { checkIn, checkOut } = fields;
   if (!checkIn) return context.properties;
@@ -146,8 +137,7 @@ function progressFor(
   )
     return { ready: false, message: 'What is the total booking price in USD?' };
 
-  const fields = withCheckoutNote({ ...draft, propertyId: property.id });
-  const parsed = bookingInput.safeParse(fields);
+  const parsed = bookingInput.safeParse({ ...draft, propertyId: property.id });
   if (!parsed.success) {
     const field = parsed.error.issues[0]?.path[0];
     if (field === 'guest') return { ready: false, message: 'What name should I put on the booking?' };
@@ -183,8 +173,7 @@ export function reservationProgress(
   context: Context,
   autoSelectSingle = true,
 ) {
-  const fields = withCheckoutNote(draft);
-  return { fields, progress: progressFor(fields, context, autoSelectSingle) };
+  return { fields: draft, progress: progressFor(draft, context, autoSelectSingle) };
 }
 
 export function prepareReservation(draft: ReservationDraft | null, context: Context) {
@@ -200,7 +189,7 @@ export function reservationQuestionDraft(
   context: Context,
   autoSelectSingle: boolean,
 ) {
-  const fields = withCheckoutNote(draft);
+  const fields = draft;
   const propertyId =
     fields.propertyId && context.properties.some((property) => property.id === fields.propertyId)
       ? fields.propertyId
