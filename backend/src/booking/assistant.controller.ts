@@ -44,7 +44,12 @@ export class AssistantController {
   @Get('assistant/usage')
   async currentUsage(@Req() req: Request) {
     const session = this.sessions.require(req);
-    return { used: await this.usage.current(session.user.id), limit: ownerDailyLimit, resets: 'UTC' };
+    const unlimited = await this.usage.isSuperuser(session.user.id);
+    return {
+      used: await this.usage.current(session.user.id),
+      limit: unlimited ? null : ownerDailyLimit,
+      resets: 'UTC',
+    };
   }
   @Post('assistant')
   @HttpCode(200)

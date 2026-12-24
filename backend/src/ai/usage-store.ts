@@ -81,6 +81,14 @@ export class UsageStore {
     finally { client.release(); }
   }
 
+  async isSuperuser(ownerId: string) {
+    const result = await this.pool.query<{ admin: boolean }>(
+      'SELECT EXISTS(SELECT 1 FROM staybook_superusers WHERE user_id=$1) AS admin',
+      [ownerId],
+    );
+    return Boolean(result.rows[0]?.admin);
+  }
+
   async current(ownerId: string) {
     const result = await this.pool.query<{ used: string }>(`SELECT count(*) AS used FROM staybook_ai_requests WHERE owner_id=$1 AND NOT owner_quota_exempt AND created_at >= date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'`, [ownerId]);
     return Number(result.rows[0].used);

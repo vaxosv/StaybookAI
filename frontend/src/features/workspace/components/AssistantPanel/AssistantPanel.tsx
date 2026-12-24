@@ -41,8 +41,8 @@ export function AssistantPanel({ workspace, closeMobile, closeDesktop, isOpen }:
         <span className={styles.assistantIcon}><Sparkles size={19} /></span>
         <div className={styles.headingText}><h2>AI Assistant</h2><span>Staybook assistant</span></div>
         {usage && (
-          <small title="Daily messages used">
-            {usage.used} of {usage.limit} used
+          <small title={usage.limit === null ? 'Unlimited AI usage' : 'Daily messages used'}>
+            {usage.limit === null ? `${usage.used} used` : `${usage.used} of ${usage.limit} used`}
           </small>
         )}
         <button type="button" className={styles.desktopClose} onClick={closeDesktop} aria-label="Close assistant"><X size={18} /></button>

@@ -3,7 +3,7 @@ import type { useAccount } from '../../account/hooks/use-account';
 import { request } from '../services/client';
 import type { Records } from '../types/models';
 
-export type Usage = { used: number; limit: number; resets: string };
+export type Usage = { used: number; limit: number | null; resets: string };
 const empty: Records = { properties: [], bookings: [], expenses: [], payments: [] };
 
 /** Owns the workspace snapshot, its initial load and mutations that refresh it. */

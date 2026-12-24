@@ -692,3 +692,30 @@ test('editing an existing booking via chat keeps its id and confirms from review
     },
   });
 });
+
+test('super admin sees usage without a limit number', async ({ page }) => {
+  await page.route('**/api/**', async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/api/session')
+      return route.fulfill({
+        json: {
+          name: 'Owner',
+          preview: true,
+          firebase: null,
+          chatgpt: false,
+          openRouterModel: 'test',
+          connection: { id: 'local', provider: 'local', model: 'local', manage: null },
+          subscription: null,
+        },
+      });
+    if (path === '/api/booking')
+      return route.fulfill({ json: { properties: [], bookings: [], payments: [], expenses: [] } });
+    if (path === '/api/booking/assistant/usage')
+      return route.fulfill({ json: { used: 3, limit: null, resets: 'UTC' } });
+    return route.fulfill({ status: 404, json: { message: 'Not found' } });
+  });
+  await page.goto('/');
+  await page.getByRole('link', { name: 'AI Assistant' }).click();
+  await expect(page.getByText('3 used', { exact: true })).toBeVisible();
+  await expect(page.getByText('3 of', { exact: false })).toHaveCount(0);
+});

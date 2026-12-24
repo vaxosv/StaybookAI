@@ -48,12 +48,26 @@ test('usage migration parses as PostgreSQL', async () => {
 
 test('super admin bypasses all AI limits and stays out of project counts', async () => {
   const { store, queries } = fixture(99, 99, 99, false, true);
-  const result = await store.reserve('google:111473637982074175661', '9f3ea155-42e7-4c7b-bab4-54888b53b42d', 'groq:openai/gpt-oss-20b', limits);
+  const result = await store.reserve('google:super', '9f3ea155-42e7-4c7b-bab4-54888b53b42d', 'groq:openai/gpt-oss-20b', limits);
   assert.notEqual(result.requestId, result.generationId);
   assert.ok(queries.some(q => q.includes('EXISTS(SELECT 1 FROM staybook_superusers WHERE user_id=$1)')));
   const counts = queries.find(q => q.includes('AS owner_count'));
   assert.match(counts ?? '', /NOT EXISTS \(SELECT 1 FROM staybook_superusers/);
   assert.ok(queries.includes('COMMIT'));
+});
+
+test('superuser lookup queries the database table', async () => {
+  const queries: string[] = [];
+  const pool = {
+    query: async (sql: string) => {
+      queries.push(sql);
+      return { rows: [{ admin: true }] };
+    },
+  };
+  const store = new UsageStore(pool as unknown as Pool);
+  assert.equal(await store.isSuperuser('google:super'), true);
+  assert.equal(queries.length, 1);
+  assert.match(queries[0], /staybook_superusers/);
 });
 
 test('disabled free-only guard blocks reservations', async () => {
