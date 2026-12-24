@@ -37,7 +37,7 @@
 .guestIcon { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 12px; color: #bc4709; background: #fff0e8; }
 .guestInfo h3 { margin: 0 0 4px; font-size: 16px; overflow-wrap: anywhere; }
 .guestInfo p { display: flex; align-items: center; gap: 5px; margin: 0; font-size: 13px; overflow-wrap: anywhere; }
-.stayDetails { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; padding: 0 0 16px; }
+.stayDetails { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; padding: 0 0 16px; }
 .stayDetails > div { display: grid; gap: 6px; min-width: 0; }
 .stayDetails span { display: inline-flex; align-items: center; gap: 5px; color: #626774; font-size: 12px; }
 .stayDetails strong { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
@@ -57,7 +57,7 @@
   .listHeader { align-items: stretch; flex-direction: column; }
   .searchWrap { width: 100%; }
   .bookingCard { padding: 16px; }
-  .stayDetails { gap: 10px; }
+  .stayDetails { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .stayDetails strong { font-size: 13px; }
   .bookingActions { flex-wrap: nowrap; }
   .bookingActions button { flex: 1; padding-inline: 8px; white-space: nowrap; }
@@ -66,7 +66,7 @@
 @container (min-width: 850px) {
   .columnHeadings, .bookingCard {
     display: grid;
-    grid-template-columns: minmax(150px, 1.35fr) repeat(2, minmax(110px, 1fr)) minmax(85px, .7fr) 250px;
+    grid-template-columns: minmax(150px, 1.35fr) repeat(2, minmax(110px, 1fr)) minmax(85px, .7fr) minmax(85px, .7fr) 250px;
     align-items: center;
     gap: 16px;
   }
@@ -162,4 +162,55 @@
     align-items: flex-start;
     flex-direction: column;
   }
+}
+.paymentsSection {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid #e7e8ec;
+}
+.paymentsHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.paymentsHeading h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.paymentsHeading span {
+  color: #626774;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.noPayments {
+  margin: 10px 0 0;
+  color: #626774;
+  font-size: 14px;
+}
+.paymentList {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.paymentList li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid #eef0f3;
+}
+.paymentList li:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+.paymentList span {
+  color: #626774;
+  font-size: 14px;
+}
+.paymentList strong {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
 }

@@ -24,6 +24,10 @@ export function BookingList({ workspace }: { workspace: Workspace }) {
   const filteredBookings = records.bookings.filter((booking) =>
     (booking.guest + ' ' + name(booking.propertyId)).toLowerCase().includes(search.toLowerCase()),
   );
+  const paidTotal = (bookingId: string) =>
+    records.payments
+      .filter((payment) => payment.bookingId === bookingId)
+      .reduce((sum, payment) => sum + payment.amountCents, 0);
   return (
     <section className={styles.page}>
       <div className={styles.pageHeading}>
@@ -58,6 +62,7 @@ export function BookingList({ workspace }: { workspace: Workspace }) {
             <span>Check-in</span>
             <span>Check-out</span>
             <span>Price</span>
+            <span>Paid</span>
             <span>Actions</span>
           </div>
         )}
@@ -92,6 +97,10 @@ export function BookingList({ workspace }: { workspace: Workspace }) {
               <div>
                 <span>Price</span>
                 <strong>{dollars(b.priceCents)}</strong>
+              </div>
+              <div>
+                <span>Paid</span>
+                <strong>{dollars(paidTotal(b.id))}</strong>
               </div>
             </div>
             <div className={styles.bookingActions}>

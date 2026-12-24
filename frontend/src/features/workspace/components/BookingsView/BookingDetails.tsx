@@ -10,7 +10,15 @@ export function BookingDetails({
   workspace: Workspace;
   selectedBooking: Booking;
 }) {
-  const { bookingDetailsOrigin, setTab, setBookingForm, name, edit } = workspace;
+  const { bookingDetailsOrigin, setTab, setBookingForm, name, edit, records } = workspace;
+  const payments = records.payments.filter((payment) => payment.bookingId === selectedBooking.id);
+  const totalPaid = payments.reduce((sum, payment) => sum + payment.amountCents, 0);
+  const displayDate = (value: string) => {
+    const date = new Date(`${value}T12:00:00`);
+    return Number.isNaN(date.getTime())
+      ? value
+      : date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  };
   return (
     <section className="card">
       <button
@@ -72,6 +80,28 @@ export function BookingDetails({
           <dd>{selectedBooking.notes || 'No notes'}</dd>
         </div>
       </dl>
+      <section className={styles.paymentsSection} aria-labelledby="booking-payments-title">
+        <div className={styles.paymentsHeading}>
+          <h3 id="booking-payments-title">Payments</h3>
+          <span>
+            {payments.length === 0
+              ? 'None recorded'
+              : `${dollars(totalPaid)} received · ${payments.length} ${payments.length === 1 ? 'payment' : 'payments'}`}
+          </span>
+        </div>
+        {payments.length === 0 ? (
+          <p className={styles.noPayments}>No payments recorded for this guest yet.</p>
+        ) : (
+          <ul className={styles.paymentList}>
+            {payments.map((payment) => (
+              <li key={payment.id}>
+                <span>{displayDate(payment.date)}</span>
+                <strong>{dollars(payment.amountCents)}</strong>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </section>
   );
 }

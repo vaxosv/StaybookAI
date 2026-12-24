@@ -202,3 +202,58 @@ test('booking, payment and expense forms open only on request', async ({ page })
   await expect(page.getByRole('searchbox')).toBeVisible();
   await expect(guest).toBeHidden();
 });
+
+test('booking details lists payments recorded for that guest', async ({ page }) => {
+  await page.route('**/api/session', (route) => route.fulfill({ json: session('Owner') }));
+  await page.route('**/api/booking/assistant/usage', (route) => route.fulfill({ status: 503 }));
+  await page.route('**/api/booking', (route) =>
+    route.fulfill({
+      json: {
+        properties: [{ id: 'p', name: 'Garden', address: '', notes: '' }],
+        bookings: [
+          {
+            id: 'b1',
+            propertyId: 'p',
+            guest: 'Alex',
+            contact: '',
+            checkIn: '2027-06-10',
+            checkOut: '2027-06-14',
+            priceCents: 80000,
+            paymentStatus: 'partial',
+            notes: '',
+            canceled: 0,
+          },
+          {
+            id: 'b2',
+            propertyId: 'p',
+            guest: 'Sam',
+            contact: '',
+            checkIn: '2027-07-01',
+            checkOut: '2027-07-03',
+            priceCents: 99900,
+            paymentStatus: 'paid',
+            notes: '',
+            canceled: 0,
+          },
+        ],
+        payments: [
+          { id: 'pay1', bookingId: 'b1', date: '2027-06-01', amountCents: 30000 },
+          { id: 'pay2', bookingId: 'b1', date: '2027-05-20', amountCents: 15000 },
+          { id: 'pay3', bookingId: 'b2', date: '2027-06-02', amountCents: 99900 },
+        ],
+        expenses: [],
+      },
+    }),
+  );
+  await page.goto('/bookings');
+  const alexCard = page.locator('article').filter({ hasText: 'Alex' });
+  await expect(alexCard.getByText('$450.00')).toBeVisible();
+  await alexCard.getByRole('button', { name: 'View details' }).click();
+  const payments = page.getByRole('region', { name: 'Payments' });
+  await expect(payments.getByText('$450.00 received · 2 payments')).toBeVisible();
+  await expect(payments.getByText('Jun 1, 2027')).toBeVisible();
+  await expect(payments.getByText('$300.00')).toBeVisible();
+  await expect(payments.getByText('May 20, 2027')).toBeVisible();
+  await expect(payments.getByText('$150.00')).toBeVisible();
+  await expect(payments.getByText('$999.00')).toHaveCount(0);
+});
