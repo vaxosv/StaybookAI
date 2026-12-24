@@ -26,6 +26,7 @@ export function apartmentOptions(
   records: Parameters<typeof bookingConversation>[1],
   text: string,
   today: string,
+  pendingDraft: Draft | null = null,
 ) {
   const guest = text.match(/^([\p{L}’' -]{1,60})\s+(?:wants to|will stay|needs a)\b/iu)?.[1];
   const date = new Date(today + 'T00:00:00Z');
@@ -40,21 +41,25 @@ export function apartmentOptions(
   const validDate = (value?: string) => z.iso.date().safeParse(value).data;
   const checkIn =
     validDate(draft?.checkIn) ||
+    validDate(pendingDraft?.checkIn) ||
     validDate(text.match(/\b\d{4}-\d{2}-\d{2}\b/)?.[0]) ||
     (offset !== null && !/\b(?:leave|until|checkout|check out) tomorrow\b/i.test(text)
       ? date.toISOString().slice(0, 10)
       : '');
   const fields: Draft = {
-    existingBookingId: null,
+    existingBookingId: draft?.existingBookingId ?? pendingDraft?.existingBookingId ?? null,
     propertyId: null,
-    guest: draft?.guest || guest || '',
-    contact: draft?.contact ?? '',
+    guest: draft?.guest.trim() || pendingDraft?.guest || guest || '',
+    contact: draft?.contact.trim() ? draft.contact : (pendingDraft?.contact ?? ''),
     checkIn,
-    checkOut: validDate(draft?.checkOut) || '',
-    checkoutTime: draft?.checkoutTime ?? '',
-    priceCents: draft?.priceCents ?? null,
-    paymentStatus: draft?.paymentStatus ?? 'unpaid',
-    notes: draft?.notes ?? '',
+    checkOut: validDate(draft?.checkOut) || validDate(pendingDraft?.checkOut) || '',
+    checkoutTime: draft?.checkoutTime.trim() || pendingDraft?.checkoutTime || '',
+    priceCents: draft?.priceCents ?? pendingDraft?.priceCents ?? null,
+    paymentStatus:
+      pendingDraft && (!draft || draft.paymentStatus === 'unpaid') && !/\bunpaid\b/i.test(text)
+        ? pendingDraft.paymentStatus
+        : (draft?.paymentStatus ?? pendingDraft?.paymentStatus ?? 'unpaid'),
+    notes: draft?.notes.trim() ? draft.notes : (pendingDraft?.notes ?? ''),
   };
-  return bookingConversation(fields, records, text, today, true);
+  return bookingConversation(fields, records, text, today, true, pendingDraft);
 }

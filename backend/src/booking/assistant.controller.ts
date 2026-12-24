@@ -11,7 +11,7 @@ import { SchemaPipe } from '../http/schema.pipe';
 import { BOOKING_STORE } from './booking-token';
 import { apartmentOptions, optionContext } from './apartment-options';
 import { bookingAssistantPrompt } from './assistant-prompt';
-import { bookingConversation, friendlyMessage } from './booking-conversation';
+import { bookingConversation, friendlyMessage, isAbandonRequest } from './booking-conversation';
 import { reservationDraft } from './reservation-proposal';
 import { expenseInput, propertyInput } from './booking-input';
 import type { PostgresBookingStore } from './postgres-booking.store';
@@ -28,6 +28,7 @@ const answer = z.object({
     'expense',
     'expense-edit',
     'payment',
+    'abandon',
   ]),
   reservation: reservationDraft.nullable(),
   data: z.string(),
@@ -61,10 +62,16 @@ export class AssistantController {
             .array(z.object({ role: z.enum(['user', 'assistant']), text: z.string().max(4000) }))
             .max(12)
             .default([]),
+          draft: reservationDraft.nullable().optional(),
         }),
       ),
     )
-    input: { message: string; today?: string; history: { role: 'user' | 'assistant'; text: string }[] },
+    input: {
+      message: string;
+      today?: string;
+      history: { role: 'user' | 'assistant'; text: string }[];
+      draft?: z.infer<typeof reservationDraft> | null;
+    },
   ) {
     const session = this.sessions.require(req);
     if (!marker || marker !== session.sessionMarker) throw new BadRequestException('Your session changed. Reload before sending.');
@@ -81,11 +88,19 @@ export class AssistantController {
               history: input.history,
               today: input.today ?? new Date().toISOString().slice(0, 10),
               records,
+              pendingDraft: input.draft ?? null,
             },
             format: responseFormat('booking_assistant', answer),
             maxTokens: 1200,
           })
-          .pipe(map((value) => validateProposal(answer.parse(value), records, input.message, input.history, input.today ?? new Date().toISOString().slice(0, 10))))));
+          .pipe(map((value) => validateProposal(
+            answer.parse(value),
+            records,
+            input.message,
+            input.history,
+            input.today ?? new Date().toISOString().slice(0, 10),
+            input.draft ?? null,
+          )))));
       }),
     );
   }
@@ -97,15 +112,23 @@ function validateProposal(
   { reservation, ...result }: z.infer<typeof answer>,
   records: Awaited<ReturnType<PostgresBookingStore['list']>>,
   text: string, history: { role: 'user' | 'assistant'; text: string }[], today: string,
+  pendingDraft: z.infer<typeof reservationDraft> | null = null,
 ) {
+  if (pendingDraft && isAbandonRequest(text))
+    return { action: 'abandon' as const, message: 'Booking draft abandoned.', reservation: null, data: '' };
+  if (result.action === 'abandon') {
+    if (!pendingDraft)
+      return { action: 'none' as const, message: 'There is no booking draft to abandon.', data: '' };
+    return { action: 'abandon' as const, message: 'Booking draft abandoned.', reservation: null, data: '' };
+  }
   const context = optionContext(text, history);
   if (result.action === 'availability' ||
     (result.action === 'none' && (context || /which (?:apartment|property)|choose (?:an|a) (?:apartment|property)/i.test(result.message)))) {
-    return apartmentOptions(reservation, records, context ?? text, today);
+    return apartmentOptions(reservation, records, context ?? text, today, pendingDraft);
   }
   const bookingRequest = /^(?!who\b)[\p{L}’' -]{1,60}\s+will stay\b|\b(?:add|create|make) (?:a |an |new )?(?:booking|reservation)\b/iu.test(text);
   if (result.action === 'reservation' || (result.action === 'none' && (reservation || bookingRequest)))
-    return bookingConversation(reservation, records, text, today);
+    return bookingConversation(reservation, records, text, today, false, pendingDraft);
   result.message = friendlyMessage(result.message, records);
   if (result.action === 'none') return { ...result, data: '' };
   const schemas = {

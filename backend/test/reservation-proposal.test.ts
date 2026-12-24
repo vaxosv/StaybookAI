@@ -1,4 +1,8 @@
-import { bookingConversation, friendlyMessage } from '../src/booking/booking-conversation';
+import {
+  bookingConversation,
+  friendlyMessage,
+  isAbandonRequest,
+} from '../src/booking/booking-conversation';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { prepareReservation, reservationDraft } from '../src/booking/reservation-proposal';
@@ -70,6 +74,104 @@ test('an informal paid stay retains the guest, amount and departure even if AI o
     assert.equal(result.bookingDraft.propertyId, '');
     assert.doesNotMatch(result.message, /ID|price/i);
   }
+});
+
+test('follow-up edits merge into the pending draft and preserve untouched fields', () => {
+  const pending = { ...stay, propertyId: 'studio', guest: 'Alex', priceCents: 15000 };
+  const context2 = { properties: [studio, { id: 'loft', name: 'Loft' }], bookings: [] };
+  const update = { ...stay, propertyId: null, guest: '', priceCents: 20000 };
+  const result = bookingConversation(
+    update,
+    context2,
+    'change price to 200',
+    '2026-12-31',
+    false,
+    pending,
+  );
+  assert.equal(result.action, 'reservation');
+  assert.deepEqual(JSON.parse(result.data), {
+    data: {
+      propertyId: 'studio',
+      guest: 'Alex',
+      contact: '',
+      checkIn: '2026-12-31',
+      checkOut: '2027-01-01',
+      priceCents: 20000,
+      paymentStatus: 'paid',
+      notes: 'Checkout: 11:00 AM',
+    },
+  });
+});
+
+test('follow-up explicitly changing apartment still uses the ambiguity guard', () => {
+  const pending = { ...stay, propertyId: 'studio' };
+  const context2 = { properties: [studio, { id: 'studio2', name: 'Studio 2' }], bookings: [] };
+  const result = bookingConversation(
+    { ...stay, propertyId: 'studio2' },
+    context2,
+    'change to the studio',
+    '2026-12-31',
+    false,
+    pending,
+  );
+  assert.ok('bookingDraft' in result);
+  assert.equal(result.bookingDraft?.propertyId, '');
+});
+
+test('existing booking edits keep existingBookingId and checkoutTime in the draft', () => {
+  const pending = {
+    ...stay,
+    existingBookingId: 'prior',
+    propertyId: 'studio',
+    priceCents: null,
+    checkoutTime: '11:00 AM',
+  };
+  const result = bookingConversation(
+    { ...stay, existingBookingId: 'prior', propertyId: 'studio', guest: 'Alex', priceCents: null },
+    { ...context, bookings: [{ id: 'prior', canceled: 0 }] },
+    'guest is Alex',
+    '2026-12-31',
+    false,
+    pending,
+  );
+  assert.ok('bookingDraft' in result);
+  assert.equal(result.bookingDraft?.existingBookingId, 'prior');
+  assert.equal(result.bookingDraft?.guest, 'Alex');
+  assert.equal(result.bookingDraft?.checkoutTime, '11:00 AM');
+});
+
+test('existing booking follow-up keeps the booking id through confirmation data', () => {
+  const pending = { ...stay, existingBookingId: 'prior', propertyId: 'studio' };
+  const update = { ...stay, existingBookingId: null, propertyId: null, guest: '', priceCents: 20000 };
+  const result = bookingConversation(
+    update,
+    { ...context, bookings: [{ id: 'prior', canceled: 0 }] },
+    'change price to 200',
+    '2026-12-31',
+    false,
+    pending,
+  );
+  assert.equal(result.action, 'reservation');
+  assert.deepEqual(JSON.parse(result.data), {
+    id: 'prior',
+    data: {
+      propertyId: 'studio',
+      guest: 'Example Guest',
+      contact: '',
+      checkIn: '2026-12-31',
+      checkOut: '2027-01-01',
+      priceCents: 20000,
+      paymentStatus: 'paid',
+      notes: 'Checkout: 11:00 AM',
+    },
+  });
+});
+
+test('abandon phrases are recognized but saved-booking cancellation is not', () => {
+  for (const text of ['abandon booking', 'discard this draft', 'never mind', 'start over'])
+    assert.equal(isAbandonRequest(text), true, text);
+  for (const text of ['cancel Alex booking', 'Alex will stay tonight', 'change price to 200'])
+    assert.equal(isAbandonRequest(text), false, text);
 });
 
 test('a deposit is not a booking total and record identifiers stay out of replies', () => {

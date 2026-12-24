@@ -21,6 +21,10 @@ export function AssistantPanel({ workspace, closeMobile, closeDesktop, isOpen }:
     chatLoading,
     setChatError,
     proposal,
+    bookingDraft,
+    editingDraft,
+    setEditingDraft,
+    discardBooking,
     records,
     busy,
     confirm,
@@ -29,6 +33,10 @@ export function AssistantPanel({ workspace, closeMobile, closeDesktop, isOpen }:
     ask,
     question,
   } = workspace;
+  const showPicker =
+    Boolean(bookingDraft) &&
+    ((proposal?.action === 'none' && Boolean(proposal.bookingDraft)) ||
+      (proposal?.action === 'reservation' && editingDraft));
   return (
     <aside id="assistant" className={`card ${styles.assistantPanel}`} aria-label="AI assistant">
       <div className={styles.assistantHeading}>
@@ -113,8 +121,11 @@ export function AssistantPanel({ workspace, closeMobile, closeDesktop, isOpen }:
             </p>
           </div>
         )}
-        {proposal?.bookingDraft && <BookingPicker draft={proposal.bookingDraft} workspace={workspace} />}
-        {proposal && proposal.action !== 'none' && (
+        {showPicker && <BookingPicker key={history.length} workspace={workspace} />}
+        {proposal &&
+          proposal.action !== 'none' &&
+          proposal.action !== 'abandon' &&
+          !(proposal.action === 'reservation' && editingDraft) && (
           <div className={styles.proposalCard}>
             <strong>Review proposed {proposal.action.replace('-', ' ')}</strong>
 
@@ -127,9 +138,20 @@ export function AssistantPanel({ workspace, closeMobile, closeDesktop, isOpen }:
               <button className="primary" disabled={busy} onClick={confirm}>
                 Confirm change
               </button>
-              <button disabled={busy} onClick={() => setProposal(null)}>
-                Discard
-              </button>
+              {proposal.action === 'reservation' ? (
+                <>
+                  <button disabled={busy || !bookingDraft} onClick={() => setEditingDraft(true)}>
+                    Edit booking
+                  </button>
+                  <button disabled={busy} onClick={discardBooking}>
+                    Abandon booking
+                  </button>
+                </>
+              ) : (
+                <button disabled={busy} onClick={() => setProposal(null)}>
+                  Discard
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -139,22 +161,20 @@ export function AssistantPanel({ workspace, closeMobile, closeDesktop, isOpen }:
           {chatError}
         </p>
       )}
-      {!proposal?.bookingDraft && (
-        <form onSubmit={ask}>
-          <textarea
-            ref={composerRef}
-            id="question"
-            aria-label="Your message"
-            required
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Ask Staybook…"
-          />
-          <button aria-label="Send message" className="primary" disabled={busy || !question.trim()}>
-            <ArrowUp size={18} />
-          </button>
-        </form>
-      )}
+      <form onSubmit={ask}>
+        <textarea
+          ref={composerRef}
+          id="question"
+          aria-label="Your message"
+          required
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+          placeholder="Ask Staybook…"
+        />
+        <button aria-label="Send message" className="primary" disabled={busy || !question.trim()}>
+          <ArrowUp size={18} />
+        </button>
+      </form>
       <small className={styles.privacyNote}>
         Your records are shared with AI. <Link to="/help">Details</Link>
       </small>

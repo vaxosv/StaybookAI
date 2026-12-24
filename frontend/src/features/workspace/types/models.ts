@@ -25,7 +25,11 @@ export type Records = {
   expenses: Expense[];
   payments: Payment[];
 };
-export type ChatBooking = Omit<Booking, 'id' | 'canceled' | 'priceCents'> & { priceCents: number | null };
+export type ChatBooking = Omit<Booking, 'id' | 'canceled' | 'priceCents'> & {
+  existingBookingId?: string | null;
+  checkoutTime?: string;
+  priceCents: number | null;
+};
 export type Proposal = {
   bookingDraft?: ChatBooking;
   message: string;
@@ -37,6 +41,7 @@ export type Proposal = {
     | 'cancel'
     | 'expense'
     | 'expense-edit'
-    | 'payment';
+    | 'payment'
+    | 'abandon';
   data: string;
 };

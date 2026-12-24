@@ -28,3 +28,37 @@ test('availability and a later request for options carry the guest and date into
   assert.equal(result.action, 'none');
   assert.equal(optionContext('give me options', [{ role: 'user', text: 'Summarize expenses' }]), null);
 });
+
+test('availability keeps pending draft details and resets only the apartment', () => {
+  const records = {
+    properties: [
+      { id: 'a', name: 'Central' },
+      { id: 'b', name: 'Tbilisi' },
+    ],
+    bookings: [],
+  };
+  const pending = {
+    existingBookingId: null,
+    propertyId: 'a',
+    guest: 'Lulu',
+    contact: 'lulu@example.com',
+    checkIn: '2026-12-24',
+    checkOut: '2026-12-27',
+    checkoutTime: '11:00 AM',
+    priceCents: 15000,
+    paymentStatus: 'paid' as const,
+    notes: 'Late arrival',
+  };
+  const result = apartmentOptions(null, records, 'which apartments are available', '2026-12-22', pending);
+  assert.ok('bookingDraft' in result && result.bookingDraft);
+  assert.equal(result.bookingDraft.guest, 'Lulu');
+  assert.equal(result.bookingDraft.contact, 'lulu@example.com');
+  assert.equal(result.bookingDraft.checkIn, '2026-12-24');
+  assert.equal(result.bookingDraft.checkOut, '2026-12-27');
+  assert.equal(result.bookingDraft.checkoutTime, '11:00 AM');
+  assert.equal(result.bookingDraft.priceCents, 15000);
+  assert.equal(result.bookingDraft.paymentStatus, 'paid');
+  assert.match(result.bookingDraft.notes, /Late arrival/);
+  assert.equal(result.bookingDraft.propertyId, '');
+  assert.equal(result.action, 'none');
+});

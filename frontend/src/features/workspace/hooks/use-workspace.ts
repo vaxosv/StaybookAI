@@ -13,7 +13,7 @@ export function useWorkspace(account: ReturnType<typeof useAccount>) {
   const data = useWorkspaceData(account);
   const views = useWorkspaceViews(data.records);
   const booking = useBookingEditor({ run: data.run, setError: data.setError, setTab });
-  const assistant = useAssistant({ account, data, today: views.today, name: views.name });
+  const assistant = useAssistant({ account, data, today: views.today });
   const { records, loading, error, busy, usage, run } = data;
   return {
     account,

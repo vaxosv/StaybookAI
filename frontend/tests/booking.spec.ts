@@ -138,6 +138,413 @@ for (const choice of ['tap', 'first one', "Taylor’s apartment"]) {
   });
 }
 
+test('chat follow-up merges into the pending booking draft and refreshes confirmation', async ({ page }) => {
+  const properties = [{ id: 'p1', name: 'Garden', address: '', notes: '' }];
+  const draft = {
+    existingBookingId: null,
+    propertyId: 'p1',
+    guest: 'Alex',
+    contact: '',
+    checkIn: '2027-04-12',
+    checkOut: '2027-04-13',
+    checkoutTime: '11:00 AM',
+    priceCents: null,
+    paymentStatus: 'unpaid',
+    notes: 'Checkout: 11:00 AM',
+  };
+  const bodies: { message: string; draft?: unknown }[] = [];
+  let saves = 0;
+  await page.route('**/api/**', async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/api/session') return route.fulfill({ json: { name: 'Owner' } });
+    if (path === '/api/booking') return route.fulfill({ json: { properties, bookings: [], payments: [], expenses: [] } });
+    if (path === '/api/booking/assistant') {
+      const body = route.request().postDataJSON();
+      bodies.push(body);
+      if (body.message.includes('Alex Morgan')) {
+        return route.fulfill({
+          json: {
+            action: 'reservation',
+            message: 'Review this booking before saving it.',
+            data: JSON.stringify({
+              data: { propertyId: 'p1', guest: 'Alex Morgan', contact: '', checkIn: '2027-04-12', checkOut: '2027-04-13', priceCents: 80000, paymentStatus: 'unpaid', notes: 'Checkout: 11:00 AM' },
+            }),
+            bookingDraft: { ...draft, guest: 'Alex Morgan', priceCents: 80000 },
+          },
+        });
+      }
+      if (body.message.includes('800')) {
+        return route.fulfill({
+          json: {
+            action: 'reservation',
+            message: 'Review this booking before saving it.',
+            data: JSON.stringify({
+              data: { propertyId: 'p1', guest: 'Alex', contact: '', checkIn: '2027-04-12', checkOut: '2027-04-13', priceCents: 80000, paymentStatus: 'unpaid', notes: 'Checkout: 11:00 AM' },
+            }),
+            bookingDraft: { ...draft, priceCents: 80000 },
+          },
+        });
+      }
+      return route.fulfill({
+        json: { action: 'none', message: 'Complete the missing details below.', data: '', bookingDraft: draft },
+      });
+    }
+    if (path === '/api/booking/reservation') {
+      saves += 1;
+      return route.fulfill({ json: { id: 'b' } });
+    }
+    return route.fulfill({ status: 404, json: { message: 'Not found' } });
+  });
+  await page.goto('/dashboard');
+  await page.getByRole('link', { name: 'AI Assistant' }).click();
+  const composer = page.getByLabel('Your message');
+  await composer.fill('Alex will come at 11 today');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.getByLabel('Guest', { exact: true })).toHaveValue('Alex');
+  await expect(page.getByLabel('Total price (USD)')).toBeVisible();
+  await expect(composer).toBeVisible();
+  await page.getByLabel('Total price (USD)').fill('150');
+  await composer.fill('she will pay $800');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.getByText('$800.00', { exact: true })).toBeVisible();
+  await expect(page.getByText('Checkout: 11:00 AM')).toBeVisible();
+  await expect(page.getByLabel('Total price (USD)')).toHaveCount(0);
+  expect(bodies).toHaveLength(2);
+  expect(bodies[1].draft).toMatchObject({
+    propertyId: 'p1',
+    guest: 'Alex',
+    priceCents: 15000,
+    checkoutTime: '11:00 AM',
+    existingBookingId: null,
+  });
+  await composer.fill('make the guest Alex Morgan');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.getByText('Alex Morgan', { exact: true })).toBeVisible();
+  await expect(page.getByText('$800.00', { exact: true })).toBeVisible();
+  expect(bodies).toHaveLength(3);
+  expect(bodies[2].draft).toMatchObject({ priceCents: 80000, guest: 'Alex' });
+  expect(saves).toBe(0);
+});
+
+test('owner can edit draft fields inline and only confirm after review', async ({ page }) => {
+  const properties = [{ id: 'p1', name: 'Garden', address: '', notes: '' }];
+  const draft = {
+    existingBookingId: null,
+    propertyId: 'p1',
+    guest: 'Alex',
+    contact: '',
+    checkIn: '2027-04-12',
+    checkOut: '2027-04-13',
+    checkoutTime: '',
+    priceCents: null,
+    paymentStatus: 'unpaid',
+    notes: '',
+  };
+  const saves: unknown[] = [];
+  await page.route('**/api/**', async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/api/session') return route.fulfill({ json: { name: 'Owner' } });
+    if (path === '/api/booking') return route.fulfill({ json: { properties, bookings: [], payments: [], expenses: [] } });
+    if (path === '/api/booking/assistant')
+      return route.fulfill({
+        json: { action: 'none', message: 'Complete the missing details below.', data: '', bookingDraft: draft },
+      });
+    if (path === '/api/booking/reservation') {
+      saves.push(route.request().postDataJSON());
+      return route.fulfill({ json: { id: 'b' } });
+    }
+    return route.fulfill({ status: 404, json: { message: 'Not found' } });
+  });
+  await page.goto('/dashboard');
+  await page.getByRole('link', { name: 'AI Assistant' }).click();
+  await page.getByLabel('Your message').fill('Alex will stay April 12 to 13');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  const guest = page.getByLabel('Guest', { exact: true });
+  await expect(guest).toHaveValue('Alex');
+  await expect(page.getByLabel('Contact')).toBeVisible();
+  await expect(page.getByLabel('Payment status')).toHaveValue('unpaid');
+  await expect(page.getByLabel('Notes')).toBeVisible();
+  await guest.fill('Alex Morgan');
+  await page.getByLabel('Contact').fill('alex@example.com');
+  await page.getByLabel('Total price (USD)').fill('150');
+  await page.getByLabel('Payment status').selectOption('partial');
+  await page.getByLabel('Notes').fill('Late arrival');
+  await page.getByRole('button', { name: 'Review booking' }).click();
+  await expect(page.getByText('Alex Morgan', { exact: true })).toBeVisible();
+  await expect(page.getByText('$150.00', { exact: true })).toBeVisible();
+  await expect(page.getByText('alex@example.com', { exact: true })).toBeVisible();
+  await expect(page.getByText('Late arrival', { exact: true })).toBeVisible();
+  expect(saves).toHaveLength(0);
+  await page.getByRole('button', { name: 'Confirm change' }).click();
+  await expect.poll(() => saves.length).toBe(1);
+  expect(saves[0]).toEqual({
+    data: {
+      propertyId: 'p1',
+      guest: 'Alex Morgan',
+      contact: 'alex@example.com',
+      checkIn: '2027-04-12',
+      checkOut: '2027-04-13',
+      priceCents: 15000,
+      paymentStatus: 'partial',
+      notes: 'Late arrival',
+    },
+  });
+});
+
+test('complete reservation review reopens a prefilled editor and re-reviews edits', async ({ page }) => {
+  const properties = [{ id: 'p1', name: 'Garden', address: '', notes: '' }];
+  const draft = {
+    existingBookingId: null,
+    propertyId: 'p1',
+    guest: 'Alex',
+    contact: '',
+    checkIn: '2027-04-12',
+    checkOut: '2027-04-13',
+    checkoutTime: '11:00 AM',
+    priceCents: 80000,
+    paymentStatus: 'unpaid',
+    notes: 'Checkout: 11:00 AM',
+  };
+  const saves: unknown[] = [];
+  await page.route('**/api/**', async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/api/session') return route.fulfill({ json: { name: 'Owner' } });
+    if (path === '/api/booking') return route.fulfill({ json: { properties, bookings: [], payments: [], expenses: [] } });
+    if (path === '/api/booking/assistant')
+      return route.fulfill({
+        json: {
+          action: 'reservation',
+          message: 'Review this booking before saving it.',
+          data: JSON.stringify({
+            data: { propertyId: 'p1', guest: 'Alex', contact: '', checkIn: '2027-04-12', checkOut: '2027-04-13', priceCents: 80000, paymentStatus: 'unpaid', notes: 'Checkout: 11:00 AM' },
+          }),
+          bookingDraft: draft,
+        },
+      });
+    if (path === '/api/booking/reservation') {
+      saves.push(route.request().postDataJSON());
+      return route.fulfill({ json: { id: 'b' } });
+    }
+    return route.fulfill({ status: 404, json: { message: 'Not found' } });
+  });
+  await page.goto('/dashboard');
+  await page.getByRole('link', { name: 'AI Assistant' }).click();
+  await page.getByLabel('Your message').fill('Book Garden for Alex');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.getByText('$800.00', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Edit booking' }).click();
+  await expect(page.getByLabel('Guest', { exact: true })).toHaveValue('Alex');
+  await expect(page.getByLabel('Total price (USD)')).toHaveValue('800');
+  await page.getByLabel('Total price (USD)').fill('900');
+  await page.getByLabel('Check-out', { exact: true }).fill('2027-04-15');
+  await page.getByRole('button', { name: 'Review booking' }).click();
+  await expect(page.getByText('$900.00', { exact: true })).toBeVisible();
+  await expect(page.getByText('2027-04-15', { exact: true })).toBeVisible();
+  expect(saves).toHaveLength(0);
+  await page.getByRole('button', { name: 'Confirm change' }).click();
+  await expect.poll(() => saves.length).toBe(1);
+  expect(saves[0]).toEqual({
+    data: {
+      propertyId: 'p1',
+      guest: 'Alex',
+      contact: '',
+      checkIn: '2027-04-12',
+      checkOut: '2027-04-15',
+      priceCents: 90000,
+      paymentStatus: 'unpaid',
+      notes: 'Checkout: 11:00 AM',
+    },
+  });
+});
+
+test('Abandon booking clears the draft from the form without saving', async ({ page }) => {
+  const properties = [{ id: 'p1', name: 'Garden', address: '', notes: '' }];
+  const draft = {
+    existingBookingId: null,
+    propertyId: 'p1',
+    guest: 'Alex',
+    contact: '',
+    checkIn: '2027-04-12',
+    checkOut: '2027-04-13',
+    checkoutTime: '',
+    priceCents: null,
+    paymentStatus: 'unpaid',
+    notes: '',
+  };
+  const bodies: { message: string; draft?: unknown }[] = [];
+  let saves = 0;
+  await page.route('**/api/**', async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/api/session') return route.fulfill({ json: { name: 'Owner' } });
+    if (path === '/api/booking') return route.fulfill({ json: { properties, bookings: [], payments: [], expenses: [] } });
+    if (path === '/api/booking/assistant') {
+      const body = route.request().postDataJSON();
+      bodies.push(body);
+      if (body.message.includes('summary'))
+        return route.fulfill({ json: { action: 'none', message: 'Summary ready.', data: '' } });
+      return route.fulfill({
+        json: { action: 'none', message: 'Complete the missing details below.', data: '', bookingDraft: draft },
+      });
+    }
+    if (path === '/api/booking/reservation') {
+      saves += 1;
+      return route.fulfill({ json: { id: 'b' } });
+    }
+    return route.fulfill({ status: 404, json: { message: 'Not found' } });
+  });
+  await page.goto('/dashboard');
+  await page.getByRole('link', { name: 'AI Assistant' }).click();
+  await page.getByLabel('Your message').fill('Alex will stay April 12 to 13');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.getByLabel('Guest', { exact: true })).toHaveValue('Alex');
+  await page.getByRole('button', { name: 'Abandon booking' }).click();
+  await expect(page.getByLabel('Guest', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Abandon booking' })).toHaveCount(0);
+  await page.getByLabel('Your message').fill('show summary');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.getByText('Summary ready.')).toBeVisible();
+  const second = bodies[1] as unknown as Record<string, unknown>;
+  expect('draft' in second).toBe(false);
+  expect(saves).toBe(0);
+});
+
+test('chat abandon ends an in-process booking without saving', async ({ page }) => {
+  const properties = [{ id: 'p1', name: 'Garden', address: '', notes: '' }];
+  const draft = {
+    existingBookingId: null,
+    propertyId: 'p1',
+    guest: 'Alex',
+    contact: '',
+    checkIn: '2027-04-12',
+    checkOut: '2027-04-13',
+    checkoutTime: '',
+    priceCents: null,
+    paymentStatus: 'unpaid',
+    notes: '',
+  };
+  const bodies: { message: string; draft?: unknown }[] = [];
+  let saves = 0;
+  await page.route('**/api/**', async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/api/session') return route.fulfill({ json: { name: 'Owner' } });
+    if (path === '/api/booking') return route.fulfill({ json: { properties, bookings: [], payments: [], expenses: [] } });
+    if (path === '/api/booking/assistant') {
+      const body = route.request().postDataJSON();
+      bodies.push(body);
+      if (body.message === 'abandon booking')
+        return route.fulfill({
+          json: { action: 'abandon', message: 'Booking draft abandoned.', reservation: null, data: '' },
+        });
+      if (body.message === 'hello')
+        return route.fulfill({ json: { action: 'none', message: 'Sure.', data: '' } });
+      return route.fulfill({
+        json: { action: 'none', message: 'Complete the missing details below.', data: '', bookingDraft: draft },
+      });
+    }
+    if (path === '/api/booking/reservation') {
+      saves += 1;
+      return route.fulfill({ json: { id: 'b' } });
+    }
+    return route.fulfill({ status: 404, json: { message: 'Not found' } });
+  });
+  await page.goto('/dashboard');
+  await page.getByRole('link', { name: 'AI Assistant' }).click();
+  await page.getByLabel('Your message').fill('Alex will stay April 12 to 13');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.getByLabel('Guest', { exact: true })).toHaveValue('Alex');
+  await page.getByLabel('Your message').fill('abandon booking');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.getByText('Booking draft abandoned.')).toBeVisible();
+  await expect(page.getByLabel('Guest', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Confirm change' })).toHaveCount(0);
+  await page.getByLabel('Your message').fill('hello');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.getByText('Sure.')).toBeVisible();
+  const third = bodies[2] as unknown as Record<string, unknown>;
+  expect('draft' in third).toBe(false);
+  expect(saves).toBe(0);
+});
+
+test('editing an existing booking via chat keeps its id and edits through confirmation', async ({ page }) => {
+  const properties = [{ id: 'p1', name: 'Garden', address: '', notes: '' }];
+  const bookings = [
+    { id: 'prior', propertyId: 'p1', guest: 'Alex', contact: '', checkIn: '2027-04-12', checkOut: '2027-04-13', priceCents: 10000, paymentStatus: 'unpaid', notes: '', canceled: 0 },
+  ];
+  const draft = {
+    existingBookingId: 'prior',
+    propertyId: 'p1',
+    guest: 'Alex',
+    contact: '',
+    checkIn: '2027-04-12',
+    checkOut: '2027-04-13',
+    checkoutTime: '11:00 AM',
+    priceCents: null,
+    paymentStatus: 'unpaid',
+    notes: 'Checkout: 11:00 AM',
+  };
+  const bodies: { message: string; draft?: unknown }[] = [];
+  const saves: unknown[] = [];
+  await page.route('**/api/**', async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/api/session') return route.fulfill({ json: { name: 'Owner' } });
+    if (path === '/api/booking')
+      return route.fulfill({ json: { properties, bookings, payments: [], expenses: [] } });
+    if (path === '/api/booking/assistant') {
+      const body = route.request().postDataJSON();
+      bodies.push(body);
+      if (body.message.includes('120'))
+        return route.fulfill({
+          json: {
+            action: 'reservation',
+            message: 'Review these changes before saving them.',
+            data: JSON.stringify({
+              id: 'prior',
+              data: { propertyId: 'p1', guest: 'Alex', contact: '', checkIn: '2027-04-12', checkOut: '2027-04-13', priceCents: 12000, paymentStatus: 'unpaid', notes: 'Checkout: 11:00 AM' },
+            }),
+          },
+        });
+      return route.fulfill({
+        json: { action: 'none', message: 'Complete the missing details below.', data: '', bookingDraft: draft },
+      });
+    }
+    if (path === '/api/booking/reservation') {
+      saves.push(route.request().postDataJSON());
+      return route.fulfill({ json: { id: 'prior' } });
+    }
+    return route.fulfill({ status: 404, json: { message: 'Not found' } });
+  });
+  await page.goto('/dashboard');
+  await page.getByRole('link', { name: 'AI Assistant' }).click();
+  await page.getByLabel('Your message').fill('Change Alex booking');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.getByLabel('Guest', { exact: true })).toHaveValue('Alex');
+  await page.getByLabel('Your message').fill('she will pay $120');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.getByText('$120.00', { exact: true })).toBeVisible();
+  await expect(page.getByText('Checkout: 11:00 AM')).toBeVisible();
+  expect(bodies[1].draft).toMatchObject({ existingBookingId: 'prior', propertyId: 'p1', guest: 'Alex' });
+  await page.getByRole('button', { name: 'Edit booking' }).click();
+  await page.getByLabel('Contact').fill('alex@example.com');
+  await page.getByRole('button', { name: 'Review booking' }).click();
+  await expect(page.getByText('alex@example.com', { exact: true })).toBeVisible();
+  expect(saves).toHaveLength(0);
+  await page.getByRole('button', { name: 'Confirm change' }).click();
+  await expect.poll(() => saves.length).toBe(1);
+  expect(saves[0]).toEqual({
+    id: 'prior',
+    data: {
+      propertyId: 'p1',
+      guest: 'Alex',
+      contact: 'alex@example.com',
+      checkIn: '2027-04-12',
+      checkOut: '2027-04-13',
+      priceCents: 12000,
+      paymentStatus: 'unpaid',
+      notes: 'Checkout: 11:00 AM',
+    },
+  });
+});
+
 test('availability offers only free apartments and rechecks the full stay before review', async ({page}) => {
   const draft = {guest:'Lulu',checkIn:'2026-12-24',checkOut:'',propertyId:'',priceCents:null,contact:'',notes:'',paymentStatus:'unpaid'};
   const properties = ['Busy','Central','Tbilisi'].map(name=>({id:name,name,address:'',notes:''}));
