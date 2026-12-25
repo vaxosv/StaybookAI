@@ -11,7 +11,6 @@ import {
   CircleHelp,
   CircleUserRound,
   Menu,
-  Plug,
   Settings,
   X,
 } from 'lucide-react';
@@ -115,7 +114,6 @@ export function WorkspaceHeader({ account, assistantSeen }: {
               ))}
             </div>
             <div className={`${styles.menuLinks} ${styles.menuFooter}`}>
-              <NavLink to={paths.mcp} onClick={() => setMenuOpen(false)}><Plug size={19} /> MCP setup</NavLink>
               <NavLink to={paths.settings} onClick={() => setMenuOpen(false)}><Settings size={19} /> Settings</NavLink>
               <NavLink to={paths.help} onClick={() => setMenuOpen(false)}><CircleHelp size={19} /> Help</NavLink>
               <button onClick={() => { setMenuOpen(false); account.setDialog('profile'); }}><CircleUserRound size={19} /> Profile</button>

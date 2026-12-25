@@ -25,8 +25,3 @@ export const expenseInput = z.object({
   date,
   amountCents: z.number().int().nonnegative().max(10000000000),
 });
-export const paymentInput = z.object({
-  bookingId: z.string().min(1),
-  date,
-  amountCents: z.number().int().positive().max(10000000000),
-});

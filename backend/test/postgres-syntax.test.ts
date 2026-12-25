@@ -9,7 +9,7 @@ test('migration and static repository queries parse as PostgreSQL', async () => 
   const migration = readFileSync(resolve(__dirname, '../../migrations/20261220134612_create_staybook_tables.sql'), 'utf8');
   await parse(migration);
   let checked = 0;
-  for (const name of ['auth/postgres-store.ts', 'auth/postgres-session-store.ts', 'booking/postgres-booking.store.ts', 'ai/session-operations.ts', 'mcp/mcp-token.store.ts', 'mcp/idempotency.ts']) {
+  for (const name of ['auth/postgres-store.ts', 'auth/postgres-session-store.ts', 'booking/postgres-booking.store.ts', 'ai/session-operations.ts']) {
     const content = readFileSync(resolve(__dirname, '../src', name), 'utf8');
     const source = ts.createSourceFile(name, content, ts.ScriptTarget.Latest, true);
     const queries: string[] = [];
