@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Delete only `AI_INTEGRATION_PLAN.md`, `BILLING_IMPLEMENTATION_PLAN.md`, and `.github/workflows/static.yml`; replace `BUSINESS_PLAN.md` and remove only the GitHub Pages section from `frontend/README.md`.
-- Preserve `BOOKING_PROJECT_PLAN.md`, `SHARED_OPENROUTER_IMPLEMENTATION_PLAN.md`, all application code, migrations, and unrelated tracked or untracked user work.
+- Preserve `BOOKING_PROJECT_PLAN.md`, all application code, migrations, and unrelated tracked or untracked user work.
 - Do not implement any deferred security, data-lifecycle, monitoring, admin, subscription, or assistant-context work.
 - Do not deploy, unpublish a remote GitHub Pages site, create AWS resources, or push commits.
 - Stage and commit only the exact files owned by each task.

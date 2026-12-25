@@ -10,7 +10,7 @@ test('Google popup failure leaves a same-tab option available', async ({ page })
     export async function getRedirectResult() { return null; }
     export async function signOut() {}
   `}));
-  await page.route('**/api/session', route => route.fulfill({json:{name:null,preview:false,subscription:null,chatgpt:false,openRouterModel:'test',connection:null,firebase:{projectId:'test-project',apiKey:'test-key',authDomain:'test.firebaseapp.com'}}}));
+  await page.route('**/api/session', route => route.fulfill({json:{name:null,preview:false,subscription:null,chatgpt:false,connection:null,firebase:{projectId:'test-project',apiKey:'test-key',authDomain:'test.firebaseapp.com'}}}));
   await page.goto('/');
   await page.getByRole('button',{name:'Sign in with Google',exact:true}).click();
   await expect(page.getByRole('alert')).toContainText('Allow pop-ups');
@@ -35,7 +35,7 @@ test('restores Google sign-in when the server session is lost and respects sign 
     export async function getRedirectResult() { return null; }
     export async function signOut() { localStorage.removeItem('mock-google-user'); }
   ` }));
-  const response = () => ({ name: loggedIn ? 'Owner' : null, preview: false, subscription: null, chatgpt: false, openRouterModel: 'test', connection: loggedIn ? { id: 'local', provider: 'local', model: 'local', manage: null } : null, firebase });
+  const response = () => ({ name: loggedIn ? 'Owner' : null, preview: false, subscription: null, chatgpt: false, connection: loggedIn ? { id: 'local', provider: 'local', model: 'local', manage: null } : null, firebase });
   await page.route('**/api/**', async route => {
     const path = new URL(route.request().url()).pathname;
     if (path === '/api/session') return route.fulfill({ json: response() });

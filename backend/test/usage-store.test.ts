@@ -26,7 +26,7 @@ const limits = { ownerDaily: 2, subscriberDaily: 4, globalDaily: 10, globalMinut
 
 test('quota reservation commits request and provider attempt together', async () => {
   const { store, queries } = fixture(1, 2, 1);
-  const result = await store.reserve('owner', '9f3ea155-42e7-4c7b-bab4-54888b53b42d', 'openrouter/free', limits);
+  const result = await store.reserve('owner', '9f3ea155-42e7-4c7b-bab4-54888b53b42d', 'groq:openai/gpt-oss-20b', limits);
   assert.notEqual(result.requestId, result.generationId);
   assert.ok(queries.some(q => q.includes('pg_advisory_xact_lock')));
   assert.ok(queries.some(q => q.includes('INSERT INTO staybook_ai_generations')));
@@ -35,7 +35,7 @@ test('quota reservation commits request and provider attempt together', async ()
 
 test('quota and duplicate requests roll back without dispatching', async () => {
   for (const f of [fixture(2), fixture(0, 10), fixture(0, 0, 3), fixture(0, 0, 0, true)]) {
-    await assert.rejects(f.store.reserve('owner', '9f3ea155-42e7-4c7b-bab4-54888b53b42d', 'openrouter/free', limits));
+    await assert.rejects(f.store.reserve('owner', '9f3ea155-42e7-4c7b-bab4-54888b53b42d', 'groq:openai/gpt-oss-20b', limits));
     assert.ok(f.queries.includes('ROLLBACK'));
     assert.ok(!f.queries.some(q => q.includes('INSERT INTO staybook_ai_generations')));
   }
@@ -73,7 +73,7 @@ test('superuser lookup queries the database table', async () => {
 
 test('active subscriber can use the higher owner daily allowance and it counts toward shared caps', async () => {
   const { store, queries } = fixture(2, 0, 0, false, false, true);
-  const result = await store.reserve('subscriber', '9f3ea155-42e7-4c7b-bab4-54888b53b42d', 'openrouter/free', limits);
+  const result = await store.reserve('subscriber', '9f3ea155-42e7-4c7b-bab4-54888b53b42d', 'groq:openai/gpt-oss-20b', limits);
   assert.notEqual(result.requestId, result.generationId);
   const subscription = queries.find(q => q.includes('AS subscribed'));
   assert.match(subscription ?? '', /staybook_subscriptions/);
@@ -81,7 +81,7 @@ test('active subscriber can use the higher owner daily allowance and it counts t
   assert.match(subscription ?? '', /status='active'/);
   assert.match(subscription ?? '', /period_end > \$2/);
   for (const f of [fixture(4, 0, 0, false, false, true), fixture(0, 10, 0, false, false, true), fixture(0, 0, 3, false, false, true)]) {
-    await assert.rejects(f.store.reserve('subscriber', '9f3ea155-42e7-4c7b-bab4-54888b53b42d', 'openrouter/free', limits));
+    await assert.rejects(f.store.reserve('subscriber', '9f3ea155-42e7-4c7b-bab4-54888b53b42d', 'groq:openai/gpt-oss-20b', limits));
     assert.ok(f.queries.includes('ROLLBACK'));
   }
 });
@@ -108,7 +108,7 @@ test('disabled free-only guard blocks reservations', async () => {
     return { rows: [], rowCount: 0 };
   }, release() {} };
   const store = new UsageStore({ connect: async () => client } as unknown as Pool);
-  await assert.rejects(store.reserve('owner', '9f3ea155-42e7-4c7b-bab4-54888b53b42d', 'openrouter/free', limits));
+  await assert.rejects(store.reserve('owner', '9f3ea155-42e7-4c7b-bab4-54888b53b42d', 'groq:openai/gpt-oss-20b', limits));
   assert.ok(queries.includes('ROLLBACK'));
   assert.ok(!queries.some(q => q.includes('INSERT INTO staybook_ai_requests')));
 });

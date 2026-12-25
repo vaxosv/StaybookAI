@@ -41,27 +41,27 @@
 - Consumes: existing `UsageStore`, `ModelTask`, abort, usage-accounting, and Langfuse behavior.
 - Produces: `new SharedModelClient(usage, key, userSalt, limits)` with no provider argument; fixed Groq model `groq:openai/gpt-oss-20b` passed to `UsageStore.reserve`.
 
-- [ ] **Step 1: Rewrite client tests for the Groq-only contract**
+- [x] **Step 1: Rewrite client tests for the Groq-only contract**
 
 Remove the fixture's provider parameter and construct all clients with four constructor arguments. Replace the OpenRouter success test with assertions that every request uses the Groq URL/model, `max_completion_tokens`, `reasoning_effort: 'low'`, strict JSON schema, and no `provider`, OpenRouter `user`, or `max_tokens` fields. Expect `http_429_rate_limit`. Add `missing Groq key rejects before reservation or fetch`, using empty key and spies that must have zero calls. Keep the existing unknown-usage, nonzero-cost, malformed-output, network-failure, and sanitized-Groq-error cases.
 
-- [ ] **Step 2: Run the client tests and watch them fail**
+- [x] **Step 2: Run the client tests and watch them fail**
 
 Run: `cd backend && node --test -r ts-node/register test/shared-model-client.test.ts`
 
 Expected: FAIL because the production constructor still expects a provider argument and still defaults to OpenRouter.
 
-- [ ] **Step 3: Implement the Groq-only client**
+- [x] **Step 3: Implement the Groq-only client**
 
 Remove the provider constructor argument and all OpenRouter branches/options/metadata. Use the fixed Groq model, URL, and request fields from the design. Update `booking.module.ts` in the same task so its factory uses the new four-argument constructor with `GROQ_API_KEY`; otherwise the intermediate commit would not compile. Keep HMAC-based Langfuse attribution, existing key/salt checks, reservation order, abort/timeout behavior, usage persistence, and sanitized Groq categories. Remove only the retired metadata source handling; generic `429` classification becomes `rate_limit`.
 
-- [ ] **Step 4: Run the client tests and confirm they pass**
+- [x] **Step 4: Run the client tests and confirm they pass**
 
 Run: `cd backend && node --test -r ts-node/register test/shared-model-client.test.ts`
 
 Expected: all client tests PASS, including zero reservation/fetch calls for an empty key.
 
-- [ ] **Step 5: Commit the client change**
+- [x] **Step 5: Commit the client change**
 
 ```bash
 git add backend/src/ai/shared-model-client.ts backend/src/booking/booking.module.ts backend/test/shared-model-client.test.ts docs/superpowers/specs/2026-12-25-groq-only-ai-design.md docs/superpowers/plans/2026-12-25-groq-only-ai.md
@@ -84,7 +84,7 @@ git commit -m "refactor: make Groq the only AI provider"
 - Consumes: the four-argument `SharedModelClient` constructor from Task 1.
 - Produces: wiring that supplies only `GROQ_API_KEY`, with no `AI_PROVIDER`, `OPENROUTER_API_KEY`, `UsageReconciler`, or `reconcile:usage` path.
 
-- [ ] **Step 1: Confirm the retired wiring checks fail**
+- [x] **Step 1: Confirm the retired wiring checks fail**
 
 Run:
 
@@ -94,11 +94,11 @@ Run:
 
 Expected: FAIL because provider selection and reconciliation are still configured.
 
-- [ ] **Step 2: Remove the wiring, scripts, and local secret variables**
+- [x] **Step 2: Remove the wiring, scripts, and local secret variables**
 
 Remove reconciliation imports/registration while retaining the Groq-only constructor wiring from Task 1. Delete the listed implementation, script, and test files and the package command. Remove retired variables from `.env.example`. If `backend/.env` exists, rewrite it with Node.js to filter lines beginning `OPENROUTER_API_KEY=` or `AI_PROVIDER=` without logging file contents.
 
-- [ ] **Step 3: Verify retired wiring is absent and the backend compiles**
+- [x] **Step 3: Verify retired wiring is absent and the backend compiles**
 
 Run:
 
@@ -110,7 +110,7 @@ npm --prefix backend run build
 
 Expected: both grep checks return no matches and the build PASSes. The grep must not print secret values; the first command scans only key/source text.
 
-- [ ] **Step 4: Commit provider and reconciliation removal**
+- [x] **Step 4: Commit provider and reconciliation removal**
 
 ```bash
 git add backend/src/booking/booking.module.ts backend/package.json backend/.env.example backend/src/ai/reconcile-generation.ts backend/src/ai/usage-reconciler.ts backend/scripts/reconcile-ai-usage.cjs backend/test/usage-reconciler.test.ts
@@ -127,7 +127,7 @@ git commit -m "refactor: remove OpenRouter provider integration"
 - Consumes: existing usage schema and `testPool()` from `backend/test/postgres-fixture.ts`.
 - Produces: a migration that deletes non-Groq generations and only those deleted parents with no remaining generations.
 
-- [ ] **Step 1: Write the failing migration behavior test**
+- [x] **Step 1: Write the failing migration behavior test**
 
 Create a test that loads `20261221195752_create_ai_usage.sql` into `testPool()`, inserts one owner and four requests with:
 - one generation requested as `z-ai/glm-5.3:free`;
@@ -137,23 +137,23 @@ Create a test that loads `20261221195752_create_ai_usage.sql` into `testPool()`,
 
 Use distinct valid UUIDs for every request, idempotency key, and generation. Execute `20261225150000_remove_non_groq_ai_usage.sql`. Assert that exactly two requests remain (the Groq-only and mixed parents), exactly two generations remain (both Groq), and no remaining model has a non-Groq prefix. Add `await parse(migrationSql)` from `libpg-query`.
 
-- [ ] **Step 2: Run the migration test and watch it fail**
+- [x] **Step 2: Run the migration test and watch it fail**
 
 Run: `cd backend && node --test -r ts-node/register test/non-groq-usage-migration.test.ts`
 
 Expected: FAIL because the migration file does not exist.
 
-- [ ] **Step 3: Implement the migration behavior from the design**
+- [x] **Step 3: Implement the migration behavior from the design**
 
 Use two ordered deletes: delete generations with `requested_model NOT LIKE 'groq:%'`, then delete parent requests with no remaining generation (`id NOT IN (SELECT request_id FROM ...)`). This preserves the reviewed behavior while remaining executable in the `pg-mem` test fixture. Add no schema or gate changes.
 
-- [ ] **Step 4: Run the migration test and confirm it passes**
+- [x] **Step 4: Run the migration test and confirm it passes**
 
 Run: `cd backend && node --test -r ts-node/register test/non-groq-usage-migration.test.ts`
 
 Expected: PASS, including the mixed-parent case and SQL parser check.
 
-- [ ] **Step 5: Commit the migration and its regression test**
+- [x] **Step 5: Commit the migration and its regression test**
 
 ```bash
 git add migrations/20261225150000_remove_non_groq_ai_usage.sql backend/test/non-groq-usage-migration.test.ts docs/superpowers/specs/2026-12-25-groq-only-ai-design.md docs/superpowers/plans/2026-12-25-groq-only-ai.md
@@ -178,7 +178,7 @@ git commit -m "feat: remove non-Groq AI accounting"
 - Consumes: completed Groq-only code and migration from Tasks 1–3.
 - Produces: current docs and fixtures that expose only Groq, with live deletion/deployment steps still explicitly pending approval.
 
-- [ ] **Step 1: Confirm active retired-reference checks fail**
+- [x] **Step 1: Confirm active retired-reference checks fail**
 
 Run:
 
@@ -188,11 +188,11 @@ Run:
 
 Expected: FAIL because documentation, fixtures, and/or the historical implementation record still contain retired references.
 
-- [ ] **Step 2: Clean documentation and fixtures**
+- [x] **Step 2: Clean documentation and fixtures**
 
 Rewrite shared-AI README guidance for fixed Groq-only behavior, server-only key, model charges/free-plan caveat, quotas, unknown usage/cost, nonzero-cost safety gate, and lack of automated reconciliation. Delete the historical provider plan and remove preservation references from the three earlier cleanup documents. Remove `openRouterModel` fixture fields and replace remaining OpenRouter fixture provider values with Groq. Replace every non-Groq model fixture in `backend/test/usage-store.test.ts` with `groq:openai/gpt-oss-20b`. Add a Groq-only section to the operations TODO: check local implementation items only; leave preview/production backup, migration, deployed-secret removal, key revocation, and live acceptance unchecked.
 
-- [ ] **Step 3: Run retired-reference and regression checks**
+- [x] **Step 3: Run retired-reference and regression checks**
 
 Run:
 
@@ -209,7 +209,7 @@ git diff --check HEAD~3
 
 Expected: no retired references in scoped active files or earlier cleanup docs; all builds/lint/tests and the diff check PASS.
 
-- [ ] **Step 4: Mark completed plan steps and commit**
+- [x] **Step 4: Mark completed plan steps and commit**
 
 Mark every step in this plan complete, stage only the files listed for this task, and commit:
 

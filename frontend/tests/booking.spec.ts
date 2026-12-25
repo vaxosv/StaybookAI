@@ -11,7 +11,6 @@ test('owner can add an apartment and see it on a phone', async ({ page }) => {
           preview: true,
           firebase: null,
           chatgpt: false,
-          openRouterModel: 'test',
           connection: { id: 'local', provider: 'local', model: 'local', manage: null },
           subscription: null,
         },
@@ -55,7 +54,7 @@ test('overview highlights relevant bookings and opens the selected record', asyn
   const day = (offset: number) => { const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; };
   await page.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname;
-    if (path === '/api/session') return route.fulfill({ json: { name: 'Owner', preview: true, firebase: null, chatgpt: false, openRouterModel: 'test', connection: { id: 'local', provider: 'local', model: 'local', manage: null }, subscription: null } });
+    if (path === '/api/session') return route.fulfill({ json: { name: 'Owner', preview: true, firebase: null, chatgpt: false, connection: { id: 'local', provider: 'local', model: 'local', manage: null }, subscription: null } });
     if (path === '/api/booking') return route.fulfill({ json: { properties: [{ id: 'p', name: 'Garden', address: '', notes: '' }], bookings: [
       { id: 'a', propertyId: 'p', guest: 'Alex', contact: '', checkIn: day(0), checkOut: day(2), priceCents: 10000, paymentStatus: 'unpaid', notes: '', canceled: 0 },
       { id: 'b', propertyId: 'p', guest: 'Sam', contact: 'sam@example.com', checkIn: day(-2), checkOut: day(0), priceCents: 10000, paymentStatus: 'paid', notes: '', canceled: 0 },
@@ -78,7 +77,7 @@ test('assistant displays booking proposal in readable form and confirms only on 
   let saved = false;
   await page.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname;
-    if (path === '/api/session') return route.fulfill({ json: { name: 'Owner', preview: true, firebase: null, chatgpt: false, openRouterModel: 'test', connection: { id: 'ai', provider: 'openrouter', model: 'test', manage: null }, subscription: null } });
+    if (path === '/api/session') return route.fulfill({ json: { name: 'Owner', preview: true, firebase: null, chatgpt: false, connection: { id: 'ai', provider: 'groq', model: 'test', manage: null }, subscription: null } });
     if (path === '/api/booking') return route.fulfill({ json: { properties: [{ id: 'p', name: 'Garden', address: '', notes: '' }], bookings: [], payments: [], expenses: [] } });
     if (path === '/api/booking/assistant') return route.fulfill({ json: { message: 'Please review the booking.', action: 'reservation', data: JSON.stringify({ data: { propertyId: 'p', guest: 'Alex', contact: '', checkIn: '2027-06-10', checkOut: '2027-06-14', priceCents: 80000, paymentStatus: 'unpaid', notes: '' } }) } });
     if (path === '/api/booking/reservation') { saved = true; return route.fulfill({ json: { id: 'b' } }); }
@@ -703,7 +702,6 @@ test('booking review keeps notes line breaks visible', async ({ page }) => {
           preview: true,
           firebase: null,
           chatgpt: false,
-          openRouterModel: 'test',
           connection: { id: 'local', provider: 'local', model: 'local', manage: null },
           subscription: null,
         },
@@ -757,7 +755,6 @@ test('super admin sees usage without a limit number', async ({ page }) => {
           preview: true,
           firebase: null,
           chatgpt: false,
-          openRouterModel: 'test',
           connection: { id: 'local', provider: 'local', model: 'local', manage: null },
           subscription: null,
         },

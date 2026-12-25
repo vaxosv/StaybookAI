@@ -5,7 +5,6 @@ const session = (name: string | null) => ({
   preview: true,
   firebase: null,
   chatgpt: false,
-  openRouterModel: 'test',
   connection: { id: 'local', provider: 'local', model: 'local', manage: null },
   subscription: null,
 });

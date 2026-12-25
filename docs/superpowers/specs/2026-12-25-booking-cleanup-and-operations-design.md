@@ -8,7 +8,7 @@ Make the repository describe one product—the Staybook apartment booking manage
 
 - The product is a private, mobile-first booking manager for independent property owners, not a financial-analysis tool for bookkeepers.
 - Replace the three finance-focused documents with one booking-focused business plan.
-- Keep `BOOKING_PROJECT_PLAN.md` as the product requirements document and `SHARED_OPENROUTER_IMPLEMENTATION_PLAN.md` as the historical shared-AI implementation record.
+- Keep `BOOKING_PROJECT_PLAN.md` as the product requirements document.
 - Use AWS Amplify Gen 3 as the only documented application hosting path. Remove the GitHub Pages workflow and its setup instructions.
 - Do not build an admin panel now. Do not change the existing superuser quota exemption or any applied migration.
 - Keep the current no-payment subscription behavior unchanged for now.

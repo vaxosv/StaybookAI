@@ -29,7 +29,6 @@ Use `- [x]` only after the item's verification is complete. Keep future AWS reso
   - [x] Free-AI and operating constraints.
   - [x] Explicit non-goals: no channel manager, guest booking site, online payments, admin panel, or accounting-grade reports for now.
 - [x] Preserve `BOOKING_PROJECT_PLAN.md` as the product requirements document.
-- [x] Preserve `SHARED_OPENROUTER_IMPLEMENTATION_PLAN.md` as the historical shared-AI implementation record.
 - [x] Check that active documentation contains no links to the deleted finance plans.
 - [x] Update the booking plan's current implementation section and remove obsolete SQLite, owner-funded AI, and undecided-hosting guidance.
 - [x] Mark the three finance-assistant examples as legacy and remove their dead prompt links.
@@ -133,6 +132,23 @@ Use `- [x]` only after the item's verification is complete. Keep future AWS reso
 - [ ] Run a small pilot and measure booking entry time, corrections, AI proposal acceptance, repeat usage, and numerical/data-isolation errors.
 - [ ] Validate demand for one-way iCal import before building external-calendar synchronization.
 - [ ] Reconsider real billing only after customer value, provider reliability, and operating costs are measured.
+
+## 11. Groq-only AI migration
+
+**Status:** Local implementation complete — live migration and operations require separate approval.
+
+- [x] Make Groq `openai/gpt-oss-20b` the only AI provider and require server-only `GROQ_API_KEY`.
+- [x] Remove provider-selection configuration and retired reconciliation code, commands, tests, and documentation.
+- [x] Add `migrations/20261225150000_remove_non_groq_ai_usage.sql` with regression coverage for Groq-only and mixed historical requests.
+- [x] Update active documentation and test fixtures for Groq-only behavior.
+- [x] Verify backend tests, clean backend build, frontend build, frontend lint, and diff checks locally.
+- [ ] Inventory preview database rows by requested model and verify a restorable backup before applying the migration.
+- [ ] Obtain explicit approval to deploy preview and run the migration in maintenance mode with drained old instances.
+- [ ] Verify Groq-only preview behavior with synthetic data and confirm missing Groq configuration leaves manual booking management available.
+- [ ] Obtain fresh production approval and repeat backup verification, maintenance, migration, and health checks.
+- [ ] Remove retired provider environment variables and secrets through approved Amplify operations.
+- [ ] Revoke the retired provider key at the provider through a deliberate operator action.
+- [ ] Complete live Groq acceptance and decide whether to keep or clean up preview resources.
 
 ## Explicitly not planned now
 
