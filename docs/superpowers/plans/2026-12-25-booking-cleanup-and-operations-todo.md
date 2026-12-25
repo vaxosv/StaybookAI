@@ -1,6 +1,6 @@
 # Staybook Cleanup and Operations TODO
 
-**Status:** Planning — cleanup has not been implemented yet
+**Status:** Immediate cleanup complete — deferred items remain pending
 **Design:** [Booking Cleanup and Future Operations Design](../specs/2026-12-25-booking-cleanup-and-operations-design.md)
 **Updated:** 2026-12-25
 
@@ -14,7 +14,7 @@ Use `- [x]` only after the item's verification is complete. Keep future AWS reso
 - [x] Keep the current no-payment subscription behavior unchanged for now.
 - [x] Leave existing superusers and applied migrations unchanged.
 - [x] Document the cleanup and future operations design.
-- [ ] Approve the documented cleanup scope.
+- [x] Approve the documented cleanup scope.
 - [ ] Confirm separately whether an already-published GitHub Pages site should be unpublished; file cleanup alone will not unpublish it.
 
 ## 2. Immediate documentation cleanup
@@ -42,12 +42,12 @@ Use `- [x]` only after the item's verification is complete. Keep future AWS reso
 
 ## 4. Verify the immediate cleanup
 
-- [ ] Run `git diff --check`.
-- [ ] Run `npm --prefix backend run build`.
-- [ ] Run `npm --prefix frontend run build`.
-- [ ] Run `npm --prefix backend test`.
-- [ ] Run `npm --prefix frontend run lint`.
-- [ ] Review the final diff and confirm unrelated tracked and untracked files were not changed.
+- [x] Run `git diff --check`.
+- [x] Run `npm --prefix backend run build`.
+- [x] Run `npm --prefix frontend run build`.
+- [x] Run `npm --prefix backend test`.
+- [x] Run `npm --prefix frontend run lint`.
+- [x] Review the final diff and confirm unrelated tracked and untracked files were not changed.
 
 ## 5. Future: minimize assistant context
 

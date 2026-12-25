@@ -42,7 +42,7 @@
 - Consumes: the approved product direction and non-goals in the design document.
 - Produces: one booking-focused `BUSINESS_PLAN.md` with no active links to the deleted finance documents.
 
-- [ ] **Step 1: Confirm the old state fails the target check**
+- [x] **Step 1: Confirm the old state fails the target check**
 
 Run:
 
@@ -52,11 +52,11 @@ test ! -e AI_INTEGRATION_PLAN.md && test ! -e BILLING_IMPLEMENTATION_PLAN.md
 
 Expected: FAIL because both superseded documents still exist.
 
-- [ ] **Step 2: Replace the documents**
+- [x] **Step 2: Replace the documents**
 
 Delete the two finance implementation plans. Rewrite `BUSINESS_PLAN.md` as a December 2026 booking-product plan with these exact sections: product focus, customer hypothesis, current workflow, customer-discovery pilot, measurements, operating constraints, monetization gate, later product experiment, and explicit non-goals. Present the independent-owner segment and any iCal interest as hypotheses to validate, not established demand. Link to `BOOKING_PROJECT_PLAN.md`, `README.md`, and `backend/ARCHITECTURE.md`; do not carry over bookkeeper pricing, finance prompts, SQLite, or payment-provider research.
 
-- [ ] **Step 3: Verify removal, content, and references**
+- [x] **Step 3: Verify removal, content, and references**
 
 Run:
 
@@ -68,7 +68,7 @@ test ! -e AI_INTEGRATION_PLAN.md && test ! -e BILLING_IMPLEMENTATION_PLAN.md
 
 Expected: all commands PASS. Historical checklist mentions are allowed; only active Markdown links fail. Read `BUSINESS_PLAN.md` and confirm every required section is present and claims about demand are labeled as hypotheses.
 
-- [ ] **Step 4: Update the tracker and commit the documentation change**
+- [x] **Step 4: Update the tracker and commit the documentation change**
 
 Mark the documentation cleanup items complete in the TODO, leaving its verification section unchecked until Task 3. Stage only the files listed in this task and commit:
 
@@ -88,7 +88,7 @@ git commit -m "docs: align plans with booking product"
 - Consumes: the existing Amplify-only hosting decision.
 - Produces: no repository workflow or setup instructions that publish the frontend to GitHub Pages.
 
-- [ ] **Step 1: Confirm the old state fails the target check**
+- [x] **Step 1: Confirm the old state fails the target check**
 
 Run:
 
@@ -98,22 +98,22 @@ test ! -e .github/workflows/static.yml
 
 Expected: FAIL because the Pages workflow still exists.
 
-- [ ] **Step 2: Remove the workflow and setup instructions**
+- [x] **Step 2: Remove the workflow and setup instructions**
 
 Delete `.github/workflows/static.yml` and remove only the `## GitHub Pages` section from `frontend/README.md`. Do not change the Vite configuration, application API paths, or Amplify configuration.
 
-- [ ] **Step 3: Verify the repository no longer offers Pages deployment**
+- [x] **Step 3: Verify the repository no longer offers Pages deployment**
 
 Run:
 
 ```bash
 test ! -e .github/workflows/static.yml
-! grep -RInE 'GitHub Pages|static\.yml|deploy-pages|upload-pages-artifact' --include='*.md' --include='*.yml' --include='*.yaml' --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=dist --exclude='2026-12-25-booking-cleanup-and-operations-design.md' --exclude='2026-12-25-booking-cleanup-and-operations-todo.md' --exclude='2026-12-25-booking-documentation-cleanup.md' .
+! grep -RInE 'GitHub Pages|static\.yml|deploy-pages|upload-pages-artifact' --include='*.md' --include='*.yml' --include='*.yaml' --exclude-dir=.git --exclude-dir=.superpowers --exclude-dir=node_modules --exclude-dir=dist --exclude='2026-12-25-booking-cleanup-and-operations-design.md' --exclude='2026-12-25-booking-cleanup-and-operations-todo.md' --exclude='2026-12-25-booking-documentation-cleanup.md' .
 ```
 
 Expected: both commands PASS. The exclusion of the current design/tracker/plan prevents historical task wording from being mistaken for active setup guidance.
 
-- [ ] **Step 4: Update the tracker and commit the hosting cleanup**
+- [x] **Step 4: Update the tracker and commit the hosting cleanup**
 
 Mark the local GitHub Pages removal items complete, but leave remote unpublication unchecked. Stage only the three files listed in this task and commit:
 
@@ -132,7 +132,7 @@ git commit -m "ci: remove GitHub Pages deployment"
 - Consumes: completed documentation and hosting cleanup from Tasks 1 and 2.
 - Produces: verified cleanup with an accurate checklist and no unrelated modifications.
 
-- [ ] **Step 1: Run static and application verification**
+- [x] **Step 1: Run static and application verification**
 
 Run:
 
@@ -146,11 +146,11 @@ npm --prefix frontend run lint
 
 Expected: diff check exits cleanly; both builds and lint pass; all backend tests pass.
 
-- [ ] **Step 2: Review scope and tracker**
+- [x] **Step 2: Review scope and tracker**
 
 Run `git status --short` and `git diff HEAD~2..HEAD --stat`. Confirm only the approved files changed, unrelated untracked files remain untouched, and no remote Pages unpublication is claimed. Mark the scope approval and cleanup verification items complete in the TODO; leave every deferred and remote item in its original state.
 
-- [ ] **Step 3: Commit the completed tracking state**
+- [x] **Step 3: Commit the completed tracking state**
 
 Stage only the TODO and this implementation plan, with this plan's completed steps checked:
 
