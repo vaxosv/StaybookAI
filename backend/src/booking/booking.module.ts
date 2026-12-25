@@ -7,13 +7,12 @@ import { PostgresBookingStore } from './postgres-booking.store';
 import { POSTGRES } from '../database/database-token';
 import { Pool } from 'pg';
 import { SessionOperations } from '../ai/session-operations';
-import { UsageReconciler } from '../ai/usage-reconciler';
 import { globalDailyLimit, globalMinuteLimit, ownerDailyLimit, subscriberDailyLimit, UsageStore } from '../ai/usage-store';
 import { SharedModelClient } from '../ai/shared-model-client';
 import { BOOKING_STORE } from './booking-token';
 @Module({
   imports: [AuthModule],
   controllers: [BookingController, AssistantController],
-  providers: [{ provide: BOOKING_STORE, useFactory: (pool: Pool) => new PostgresBookingStore(pool), inject: [POSTGRES] }, { provide: SessionOperations, useFactory: (pool: Pool) => new SessionOperations(pool), inject: [POSTGRES] }, { provide: UsageStore, useFactory: (pool: Pool) => new UsageStore(pool), inject: [POSTGRES] }, { provide: SharedModelClient, useFactory: (usage: UsageStore) => new SharedModelClient(usage, process.env.GROQ_API_KEY || '', process.env.SESSION_SECRET || '', { ownerDaily: ownerDailyLimit, subscriberDaily: subscriberDailyLimit, globalDaily: globalDailyLimit, globalMinute: globalMinuteLimit }), inject: [UsageStore] }, UsageReconciler, AnalysisAccessService],
+  providers: [{ provide: BOOKING_STORE, useFactory: (pool: Pool) => new PostgresBookingStore(pool), inject: [POSTGRES] }, { provide: SessionOperations, useFactory: (pool: Pool) => new SessionOperations(pool), inject: [POSTGRES] }, { provide: UsageStore, useFactory: (pool: Pool) => new UsageStore(pool), inject: [POSTGRES] }, { provide: SharedModelClient, useFactory: (usage: UsageStore) => new SharedModelClient(usage, process.env.GROQ_API_KEY || '', process.env.SESSION_SECRET || '', { ownerDaily: ownerDailyLimit, subscriberDaily: subscriberDailyLimit, globalDaily: globalDailyLimit, globalMinute: globalMinuteLimit }), inject: [UsageStore] }, AnalysisAccessService],
 })
 export class BookingModule {}

@@ -9,7 +9,6 @@
     "build": "tsc -p tsconfig.json",
     "start": "node --env-file-if-exists=.env dist/main.js",
     "start:dev": "node --watch --env-file-if-exists=.env -r ts-node/register src/main.ts",
-    "reconcile:usage": "npm run build && node scripts/reconcile-ai-usage.cjs",
     "test": "node --test -r ts-node/register test/*.test.ts"
   },
   "dependencies": {
