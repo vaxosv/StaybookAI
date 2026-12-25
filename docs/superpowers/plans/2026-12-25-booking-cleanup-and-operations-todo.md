@@ -34,10 +34,10 @@ Use `- [x]` only after the item's verification is complete. Keep future AWS reso
 
 ## 3. Remove GitHub Pages deployment
 
-- [ ] Delete `.github/workflows/static.yml`.
-- [ ] Remove the GitHub Pages section from `frontend/README.md`.
-- [ ] Check that active documentation and workflows contain no GitHub Pages deployment references.
-- [ ] Keep Amplify Gen 3 as the documented application hosting path.
+- [x] Delete `.github/workflows/static.yml`.
+- [x] Remove the GitHub Pages section from `frontend/README.md`.
+- [x] Check that active documentation and workflows contain no GitHub Pages deployment references.
+- [x] Keep Amplify Gen 3 as the documented application hosting path.
 - [ ] If separately approved, unpublish the existing remote Pages site and verify the old URL is no longer served.
 
 ## 4. Verify the immediate cleanup
