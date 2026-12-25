@@ -91,17 +91,6 @@ export function McpSetupPage({ workspace }: { workspace: Workspace }) {
       </div>
 
       <div className="card">
-        <h2>How to connect</h2>
-        <ol className={styles.steps}>
-          <li><strong>Get your connection code.</strong> Use the button below and copy the code or config. It is shown only once.</li>
-          <li><strong>Open your chat app&apos;s MCP or connector settings.</strong> Add the server in the app&apos;s own settings — pasting the config into a chat message does not connect anything.</li>
-          <li><strong>Add a remote MCP server.</strong> Use the URL <code>{serverUrl}</code> and the header <code>Authorization: Bearer &lt;your connection code&gt;</code>, or paste the generated JSON if the app accepts it.</li>
-          <li><strong>Save, enable it, and start a new chat.</strong> Ask &ldquo;List my Staybook apartments&rdquo; to check the tools appear. The agent should ask you to confirm before changing any data.</li>
-        </ol>
-        <p className={styles.note}>Your chat app must support a custom <code>Authorization</code> header. Hosting on AWS Amplify does not connect this server to chats automatically.</p>
-      </div>
-
-      <div className="card">
         <h2>What connecting does</h2>
         <p>
           A connected agent can read your apartments, bookings, payments, expenses, and reports, and can make changes such as

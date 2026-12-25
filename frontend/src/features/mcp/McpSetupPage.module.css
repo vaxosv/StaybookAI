@@ -2,9 +2,6 @@
 .heading { margin-bottom: 24px; }
 .heading h2 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.8px; }
 .heading p { margin: 0; font-size: 14px; }
-.steps { margin: 12px 0; padding-left: 22px; display: grid; gap: 10px; font-size: 14px; line-height: 1.5; color: #3a3e4a; }
-.steps code, .note code { overflow-wrap: anywhere; }
-.note { margin: 0; padding: 12px 14px; border-radius: 10px; background: #f6f7f9; font-size: 13px; }
 .statusRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
 .status { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: #626774; }
 .connected { color: #1a7f4b; }

@@ -91,10 +91,4 @@ test('the setup note tells the agent to confirm changes first', async ({ page })
   const note = page.getByLabel('Setup prompt');
   await expect(note).toBeVisible();
   await expect(note).toHaveValue(/ask me to confirm first/);
-
-  await expect(page.getByRole('heading', { name: 'How to connect' })).toBeVisible();
-  await expect(page.getByText(/MCP or connector settings/)).toBeVisible();
-  await expect(page.getByText(/does not connect anything/)).toBeVisible();
-  await expect(page.getByText(/does not connect this server to chats automatically/)).toBeVisible();
-  await expect(page.getByText(/\/api\/mcp/).first()).toBeVisible();
 });
