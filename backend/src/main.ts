@@ -5,7 +5,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { concatMap, defer, tap } from 'rxjs';
 import { AppModule } from './app.module';
 import { configure } from './http/configure';
-import { port } from './config';
+import { local, port } from './config';
 import session from 'express-session';
 import { PostgresSessionStore } from './auth/postgres-session-store';
 import { Pool } from 'pg';
@@ -31,7 +31,7 @@ defer(() => NestFactory.create<NestExpressApplication>(AppModule, { bodyParser: 
         resave: false,
         saveUninitialized: false,
         proxy: true,
-        cookie: { httpOnly: true, secure: true, sameSite: 'lax', maxAge: 60 * 60 * 1000 },
+        cookie: { httpOnly: true, secure: !local, sameSite: 'lax', maxAge: 60 * 60 * 1000 },
       }));
       configure(app);
       app.enableShutdownHooks();

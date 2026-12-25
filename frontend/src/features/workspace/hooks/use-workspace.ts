@@ -14,7 +14,7 @@ export function useWorkspace(account: ReturnType<typeof useAccount>) {
   const views = useWorkspaceViews(data.records);
   const booking = useBookingEditor({ run: data.run, setError: data.setError, setTab });
   const assistant = useAssistant({ account, data, today: views.today });
-  const { records, loading, error, busy, usage, run } = data;
+  const { records, loading, error, busy, usage, run, refreshUsage } = data;
   return {
     account,
     setTab,
@@ -24,6 +24,7 @@ export function useWorkspace(account: ReturnType<typeof useAccount>) {
     busy,
     usage,
     run,
+    refreshUsage,
     ...views,
     ...booking,
     ...assistant,

@@ -4,6 +4,7 @@ import { Pool } from 'pg';
 
 export interface UsageLimits {
   ownerDaily: number;
+  subscriberDaily: number;
   globalDaily: number;
   globalMinute: number;
 }
@@ -20,6 +21,10 @@ export interface GenerationUsage {
 
 /** Usage reservations serialize across API instances using a transaction-scoped lock. */
 export const ownerDailyLimit = Number(process.env.AI_OWNER_DAILY_LIMIT || 10);
+export const subscriberDailyLimit = Number(process.env.AI_SUBSCRIBER_DAILY_LIMIT || 1000);
+export const globalDailyLimit = Number(process.env.AI_GLOBAL_DAILY_LIMIT || 10000);
+export const globalMinuteLimit = Number(process.env.AI_GLOBAL_MINUTE_LIMIT || 10);
+const activeSubscriptionSql = "SELECT EXISTS(SELECT 1 FROM staybook_subscriptions WHERE user_id=$1 AND plan <> 'free' AND status='active' AND period_end IS NOT NULL AND period_end > $2) AS subscribed";
 
 export class UsageStore {
   constructor(private readonly pool: Pool) {}
@@ -40,13 +45,15 @@ export class UsageStore {
         [ownerId],
       );
       const unlimited = Boolean(superuser.rows[0]?.admin);
+      const subscription = await client.query<{ subscribed: boolean }>(activeSubscriptionSql, [ownerId, Date.now()]);
+      const ownerDaily = subscription.rows[0]?.subscribed ? limits.subscriberDaily : limits.ownerDaily;
       const counts = await client.query<{ owner_count: string; global_count: string; minute_count: string }>(`
         SELECT count(*) FILTER (WHERE r.owner_id=$1 AND NOT r.owner_quota_exempt AND r.created_at >= date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') AS owner_count,
           count(*) FILTER (WHERE r.created_at >= date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC' AND NOT EXISTS (SELECT 1 FROM staybook_superusers su WHERE su.user_id = r.owner_id)) AS global_count,
           count(*) FILTER (WHERE r.created_at > now() - interval '1 minute' AND NOT EXISTS (SELECT 1 FROM staybook_superusers su WHERE su.user_id = r.owner_id)) AS minute_count
         FROM staybook_ai_requests r`, [ownerId]);
       const count = counts.rows[0];
-      if (!unlimited && (Number(count.owner_count) >= limits.ownerDaily || Number(count.global_count) >= limits.globalDaily || Number(count.minute_count) >= limits.globalMinute))
+      if (!unlimited && (Number(count.owner_count) >= ownerDaily || Number(count.global_count) >= limits.globalDaily || Number(count.minute_count) >= limits.globalMinute))
         throw new ServiceUnavailableException('The AI usage limit has been reached. Please try again later.');
       const requestId = randomUUID();
       const generationId = randomUUID();
@@ -87,6 +94,11 @@ export class UsageStore {
       [ownerId],
     );
     return Boolean(result.rows[0]?.admin);
+  }
+
+  async isSubscribed(ownerId: string) {
+    const result = await this.pool.query<{ subscribed: boolean }>(activeSubscriptionSql, [ownerId, Date.now()]);
+    return Boolean(result.rows[0]?.subscribed);
   }
 
   async current(ownerId: string) {

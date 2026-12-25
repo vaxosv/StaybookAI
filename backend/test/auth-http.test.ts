@@ -22,7 +22,13 @@ test('local sign-in sets a session cookie and logout invalidates it over HTTP', 
 
   const { AuthController } = await import('../src/auth/auth.controller');
   const { SessionService } = await import('../src/auth/session.service');
-  const store = { login: async () => {}, subscription: async () => null } as unknown as PostgresStore;
+  let subscription: { plan: string; status: 'active' | 'past_due' | 'canceled' | 'expired'; periodEnd: number | null } | null = null;
+  const store = {
+    login: async () => {},
+    subscription: async () => subscription,
+    activateSubscription: async () => (subscription = { plan: 'subscriber', status: 'active', periodEnd: 1_800_000_000_000 }),
+    deactivateSubscription: async () => (subscription = { plan: 'free', status: 'active', periodEnd: null }),
+  } as unknown as PostgresStore;
   class AuthTestModule {}
   Module({ controllers: [AuthController], providers: [{ provide: SessionService, useValue: new SessionService(store) }] })(AuthTestModule);
   const app = await NestFactory.create<NestExpressApplication>(AuthTestModule, { logger: false });
@@ -40,8 +46,24 @@ test('local sign-in sets a session cookie and logout invalidates it over HTTP', 
   assert.equal((await login.json() as { name: string }).name, 'Local guest');
   const current = await fetch(`${base}/session`, { headers: { Cookie: cookie } });
   assert.equal((await current.json() as { name: string }).name, 'Local guest');
+  const anonymous = await fetch(`${base}/subscription/subscribe`, { method: 'POST' });
+  assert.equal(anonymous.status, 401);
+  const subscribe = await fetch(`${base}/subscription/subscribe`, { method: 'POST', headers: { Cookie: cookie } });
+  assert.equal(subscribe.status, 201);
+  assert.deepEqual(await subscribe.json(), { plan: 'subscriber', status: 'active', periodEnd: 1_800_000_000_000 });
+  const updated = await fetch(`${base}/session`, { headers: { Cookie: cookie } });
+  assert.deepEqual((await updated.json() as { subscription: unknown }).subscription, { plan: 'subscriber', status: 'active', periodEnd: 1_800_000_000_000 });
+  const anonymousUnsubscribe = await fetch(`${base}/subscription/unsubscribe`, { method: 'POST' });
+  assert.equal(anonymousUnsubscribe.status, 401);
+  const unsubscribe = await fetch(`${base}/subscription/unsubscribe`, { method: 'POST', headers: { Cookie: cookie } });
+  assert.equal(unsubscribe.status, 201);
+  assert.deepEqual(await unsubscribe.json(), { plan: 'free', status: 'active', periodEnd: null });
+  const downgraded = await fetch(`${base}/session`, { headers: { Cookie: cookie } });
+  assert.deepEqual((await downgraded.json() as { subscription: unknown }).subscription, { plan: 'free', status: 'active', periodEnd: null });
   const logout = await fetch(`${base}/auth/logout`, { method: 'POST', headers: { Cookie: cookie } });
   assert.equal(logout.status, 201);
   const after = await fetch(`${base}/session`, { headers: { Cookie: cookie } });
   assert.equal((await after.json() as { name: string | null }).name, null);
+  const afterLogout = await fetch(`${base}/subscription/subscribe`, { method: 'POST', headers: { Cookie: cookie } });
+  assert.equal(afterLogout.status, 401);
 });

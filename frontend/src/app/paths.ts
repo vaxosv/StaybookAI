@@ -5,6 +5,7 @@ export const paths = {
   apartments: '/apartments',
   expenses: '/expenses',
   help: '/help',
+  subscription: '/subscription',
   settings: '/settings',
   reports: '/reports',
 } as const;

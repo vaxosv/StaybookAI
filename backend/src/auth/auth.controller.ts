@@ -37,6 +37,16 @@ export class AuthController {
     );
   }
 
+  @Post('subscription/subscribe')
+  subscribe(@Req() request: Request) {
+    return this.sessions.subscribe(request);
+  }
+
+  @Post('subscription/unsubscribe')
+  unsubscribe(@Req() request: Request) {
+    return this.sessions.unsubscribe(request);
+  }
+
   @Post('auth/logout')
   logout(@Req() request: Request) {
     return defer(() => {

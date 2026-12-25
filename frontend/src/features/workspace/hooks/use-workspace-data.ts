@@ -57,5 +57,13 @@ export function useWorkspaceData(account: ReturnType<typeof useAccount>) {
       setBusy(false);
     }
   }
-  return { records, loading, error, setError, busy, setBusy, usage, setUsage, currentSession, run };
+  async function refreshUsage() {
+    try {
+      setUsage(await request<Usage>('/assistant/usage'));
+    } catch {
+      /* Keep the last known usage if the request fails. */
+    }
+  }
+
+  return { records, loading, error, setError, busy, setBusy, usage, setUsage, currentSession, run, refreshUsage };
 }

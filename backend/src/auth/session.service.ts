@@ -55,6 +55,16 @@ export class SessionService {
     await new Promise<void>((resolve, reject) => request.session.destroy(error => error ? reject(error) : resolve()));
   }
 
+  async subscribe(request: Request) {
+    const session = this.require(request);
+    return this.store.activateSubscription(session.user.id);
+  }
+
+  async unsubscribe(request: Request) {
+    const session = this.require(request);
+    return this.store.deactivateSubscription(session.user.id);
+  }
+
   async describe(session?: StaybookSession) {
     return {
       firebase, preview,

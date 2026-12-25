@@ -19,7 +19,7 @@ test('model generation records usage without exporting private request or respon
     sent: async () => {},
     finish: async () => {},
   } as unknown as UsageStore;
-  const client = new SharedModelClient(store, 'provider-secret', 'salt', { ownerDaily: 5, globalDaily: 40, globalMinute: 10 });
+  const client = new SharedModelClient(store, 'provider-secret', 'salt', { ownerDaily: 5, subscriberDaily: 5, globalDaily: 40, globalMinute: 10 });
   t.mock.method(globalThis, 'fetch', async () => Response.json({ model: 'actual-model', usage: { prompt_tokens: 10, completion_tokens: 5, cost: 0 }, choices: [{ finish_reason: 'stop', message: { content: '{"answer":"private-output"}' } }] }));
   await client.request('private-owner', 'key', { prompt: 'private-prompt', input: { booking: 'private-booking' }, format: responseFormat('answer', z.object({ answer: z.string() })), maxTokens: 20 }, new AbortController().signal);
   await processor.forceFlush();
