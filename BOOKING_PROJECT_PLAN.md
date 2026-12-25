@@ -30,10 +30,12 @@ Design for phones first, with touch-friendly controls and layouts that also work
 - Write clear, understandable code with consistent naming and small, focused modules. Favor straightforward solutions over unnecessary abstractions.
 - Keep property, booking, expense, authentication, and AI responsibilities separate. Keep business rules and authorization on the server, independent of the interface and AI provider.
 - Validate AI-proposed actions through the same application rules as manual actions. Keep provider-specific code behind a clear boundary.
-- Reuse existing code where it fits; remove obsolete finance-specific code and files after checking dependencies. Avoid carrying forward unused complexity.
+- Reuse existing code where it fits; remove obsolete code and files after checking dependencies. Avoid carrying forward unused complexity.
 - Test important behavior, especially data isolation, availability conflicts, confirmation, and calculations. Keep architecture and setup documentation current.
 
 ## Delivery phases
+
+The original delivery sequence is retained for context. Phases 1–5 describe the implemented booking workflow; phase 6 remains the launch-readiness guide. Current implementation details are in [README.md](README.md) and [the backend architecture](backend/ARCHITECTURE.md), and remaining work is tracked in the [cleanup and operations TODO](docs/superpowers/plans/2026-12-25-booking-cleanup-and-operations-todo.md).
 
 1. **Agree the details:** Decide the booking and payment rules, reporting basis, AI provider and hosting approach. Sketch the phone and desktop flows.
 2. **Data and accounts:** Adapt the existing NestJS backend and Google sign-in. Add persistent owner-scoped properties, bookings, and expenses, with validation and overlap protection.
@@ -42,15 +44,16 @@ Design for phones first, with touch-friendly controls and layouts that also work
 5. **Expenses and summaries:** Add expense entry and period-based income and profit views; have AI explain figures calculated by the application.
 6. **Testing and launch:** Test ownership isolation, booking conflicts, confirmation, calculations, and mobile layouts. Set up deployment, persistent storage, backups, and a production AI provider; test the complete flow before release.
 
-## Reusing the current project
+## Current implementation
 
-The existing React frontend, NestJS backend, Google sign-in, and AI integration offer a starting point. The finance-specific screens, prompts, and analysis logic need to be replaced or adapted. The current local SQLite database and in-memory sessions may be useful during development; production storage and session management depend on the hosting choice. Reuse and adapt the existing owner-connected AI provider flow, so each owner pays their provider for usage. Remove obsolete finance-specific files and functionality after checking their dependencies, while preserving useful code.
+Staybook uses React, NestJS, Firebase Google sign-in, PostgreSQL for business data and sessions, and a shared server-managed AI provider connection. Owners do not connect or pay their own AI provider in the hosted app. Current behavior and operating details are in [README.md](README.md) and [the backend architecture](backend/ARCHITECTURE.md).
 
 ## Decisions to settle
 
+The following product and operational decisions remain open. Amplify Gen 3 hosting, the shared-AI approach, and current usage limits are already documented in [README.md](README.md).
+
 - **Dates and availability:** Decide how to handle time zones and holds.
 - **Payments:** Decide how multiple payments and refunds should affect reporting. Online payment processing is not currently in scope.
-- **Reports:** Decide how booking value is allocated when a stay spans reporting periods, and whether profit is based on payments received or booking value.
-- **AI usage:** Decide whether any additional usage limits are needed for owner-connected providers.
-- **Deployment:** Choose where the app and persistent database will run, and define backup and recovery.
+- **Reports:** Decide whether future reports should allocate multi-night stays differently or add another reporting basis. The current check-in-date and cash-flow bases are documented in [README.md](README.md).
+- **Backup and recovery:** Verify and document the managed PostgreSQL recovery procedures tracked in the [cleanup and operations TODO](docs/superpowers/plans/2026-12-25-booking-cleanup-and-operations-todo.md).
 - **Data retention:** Decide what happens to an owner's data when an account or property is removed.

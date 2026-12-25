@@ -31,6 +31,9 @@ Use `- [x]` only after the item's verification is complete. Keep future AWS reso
 - [x] Preserve `BOOKING_PROJECT_PLAN.md` as the product requirements document.
 - [x] Preserve `SHARED_OPENROUTER_IMPLEMENTATION_PLAN.md` as the historical shared-AI implementation record.
 - [x] Check that active documentation contains no links to the deleted finance plans.
+- [x] Update the booking plan's current implementation section and remove obsolete SQLite, owner-funded AI, and undecided-hosting guidance.
+- [x] Mark the three finance-assistant examples as legacy and remove their dead prompt links.
+- [x] Check relative links across all tracked Markdown documents.
 
 ## 3. Remove GitHub Pages deployment
 

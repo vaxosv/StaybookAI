@@ -1,6 +1,8 @@
 # Reference test · Personal spending
 
-Submit only the question and figures. The [routing step](../backend/prompts/product.md#routing) should choose `spending-review`. The answer should use the [product instructions](../backend/prompts/product.md) and [spending instructions](../backend/prompts/spending-review.md). Each test starts a new submission.
+> **Legacy finance-assistant example — not an active Staybook test.** This document describes the removed finance prototype and is retained only as historical material. The booking assistant does not use these routes or the former `backend/prompts/` files.
+
+The former workflow submitted only the question and figures. Its routing step chose `spending-review`, and the answer used `product.md` and `spending-review.md` instructions. Each historical test started a new submission.
 
 ## Example request
 

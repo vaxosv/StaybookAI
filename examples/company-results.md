@@ -1,6 +1,8 @@
 # Reference test · Explaining a change in profit
 
-Submit only the question and figures. The [routing step](../backend/prompts/product.md#routing) should choose `company-results`. The answer should use the shared [product context](../backend/prompts/product.md) and [analyst instructions](../backend/prompts/company-results.md). The input below is a condensed summary of the public filing for testing. The expected answer shows the user-facing text and verified breakdown.
+> **Legacy finance-assistant example — not an active Staybook test.** This document describes the removed finance prototype and is retained only as historical material. The booking assistant does not use these routes or the former `backend/prompts/` files.
+
+The former workflow submitted only the question and figures. Its routing step chose `company-results`, and the answer used shared `product.md` context and `company-results.md` analyst instructions. The input below is a condensed summary of the public filing used for historical testing. The expected answer shows the former user-facing text and verified breakdown.
 
 ## Paste into the question box
 

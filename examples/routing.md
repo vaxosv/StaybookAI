@@ -1,6 +1,8 @@
 # Automatic prompt selection
 
-Check the [routing instructions](../backend/prompts/product.md#routing) independently from the final financial answer. The browser sends the question and optional figures. It never selects a prompt.
+> **Legacy finance-assistant example — not an active Staybook test.** This document describes the removed finance prototype and is retained only as historical material. The booking assistant does not use these routes or the former `backend/prompts/` files.
+
+Check the former `product.md` routing instructions independently from the final financial answer. The browser sent the question and optional figures. It never selected a prompt.
 
 | Submission | Expected decision | Model calls |
 | --- | --- | ---: |
