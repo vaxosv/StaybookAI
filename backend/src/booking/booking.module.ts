@@ -15,6 +15,5 @@ import { BOOKING_STORE } from './booking-token';
   imports: [AuthModule],
   controllers: [BookingController, AssistantController],
   providers: [{ provide: BOOKING_STORE, useFactory: (pool: Pool) => new PostgresBookingStore(pool), inject: [POSTGRES] }, { provide: SessionOperations, useFactory: (pool: Pool) => new SessionOperations(pool), inject: [POSTGRES] }, { provide: UsageStore, useFactory: (pool: Pool) => new UsageStore(pool), inject: [POSTGRES] }, { provide: SharedModelClient, useFactory: (usage: UsageStore) => { const provider = process.env.AI_PROVIDER || 'openrouter'; return new SharedModelClient(usage, (provider === 'groq' ? process.env.GROQ_API_KEY : process.env.OPENROUTER_API_KEY) || '', process.env.SESSION_SECRET || '', { ownerDaily: ownerDailyLimit, globalDaily: Number(process.env.AI_GLOBAL_DAILY_LIMIT || 40), globalMinute: Number(process.env.AI_GLOBAL_MINUTE_LIMIT || 10) }, provider); }, inject: [UsageStore] }, UsageReconciler, AnalysisAccessService],
-  exports: [BOOKING_STORE],
 })
 export class BookingModule {}
