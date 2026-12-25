@@ -14,7 +14,7 @@ function fixture(provider = 'openrouter') {
     sent: async () => {},
     finish: async (_request: string, _generation: string, status: string, usage?: GenerationUsage) => { finishes.push({ status, usage }); },
   } as unknown as UsageStore;
-  return { finishes, client: new SharedModelClient(store, 'secret', 'salt', { ownerDaily: 5, globalDaily: 40, globalMinute: 10 }, provider) };
+  return { finishes, client: new SharedModelClient(store, 'secret', 'salt', { ownerDaily: 5, subscriberDaily: 5, globalDaily: 40, globalMinute: 10 }, provider) };
 }
 test('shared client accounts provider usage and sends free-only model', async t => {
   const { finishes, client } = fixture();
@@ -42,7 +42,7 @@ test('Groq requests use its API and retain usage without inventing cost', async 
     sent: async () => {},
     finish: async (_request: string, _generation: string, status: string, usage?: GenerationUsage) => { finishes.push({ status, usage }); },
   } as unknown as UsageStore;
-  const client = new SharedModelClient(store, 'secret', 'salt', { ownerDaily: 5, globalDaily: 40, globalMinute: 10 }, 'groq');
+  const client = new SharedModelClient(store, 'secret', 'salt', { ownerDaily: 5, subscriberDaily: 5, globalDaily: 40, globalMinute: 10 }, 'groq');
   t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
     const body = JSON.parse(String(init.body));
     assert.equal(url, 'https://api.groq.com/openai/v1/chat/completions');

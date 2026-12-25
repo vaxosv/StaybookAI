@@ -10,6 +10,7 @@ import {
   Sparkles,
   CircleHelp,
   CircleUserRound,
+  Crown,
   Menu,
   Settings,
   X,
@@ -114,6 +115,7 @@ export function WorkspaceHeader({ account, assistantSeen }: {
               ))}
             </div>
             <div className={`${styles.menuLinks} ${styles.menuFooter}`}>
+              <NavLink to={paths.subscription} onClick={() => setMenuOpen(false)}><Crown size={19} /> Subscription</NavLink>
               <NavLink to={paths.settings} onClick={() => setMenuOpen(false)}><Settings size={19} /> Settings</NavLink>
               <NavLink to={paths.help} onClick={() => setMenuOpen(false)}><CircleHelp size={19} /> Help</NavLink>
               <button onClick={() => { setMenuOpen(false); account.setDialog('profile'); }}><CircleUserRound size={19} /> Profile</button>

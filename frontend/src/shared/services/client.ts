@@ -1,4 +1,4 @@
-import type { Session } from '../types/models';
+import type { Session, Subscription } from '../types/models';
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   let response: Response;
@@ -38,4 +38,6 @@ export const api = {
   startPreview: () => post<Session>('/api/auth/local', {}),
   signIn: (idToken: string) => post<Session>('/api/auth/google', { idToken }),
   signOut: () => post<Session>('/api/auth/logout', {}),
+  subscribe: () => post<Subscription>('/api/subscription/subscribe', {}),
+  unsubscribe: () => post<Subscription>('/api/subscription/unsubscribe', {}),
 };

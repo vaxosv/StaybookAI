@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SessionService } from '../src/auth/session.service';
+import { isSubscriptionActive } from '../src/auth/subscription';
 import type { PostgresStore } from '../src/auth/postgres-store';
 import type { Request } from 'express';
 
@@ -40,6 +41,69 @@ test('PostgreSQL account store preserves a canceled subscription on later login'
     await store.login('google:existing', 'Updated');
     assert.deepEqual(await store.subscription('google:existing'), { plan: 'business', status: 'canceled', periodEnd: 1893456000000 });
     assert.equal(await store.subscription('missing'), null);
+  } finally { await pool.end(); }
+});
+
+test('subscription helper accepts only an active, non-free, unexpired period', () => {
+  const now = 1000;
+  assert.equal(isSubscriptionActive({ plan: 'subscriber', status: 'active', periodEnd: 1001 }, now), true);
+  for (const status of ['past_due', 'canceled', 'expired'] as const) {
+    assert.equal(isSubscriptionActive({ plan: 'subscriber', status, periodEnd: 1001 }, now), false);
+  }
+  assert.equal(isSubscriptionActive({ plan: 'free', status: 'active', periodEnd: 1001 }, now), false);
+  assert.equal(isSubscriptionActive({ plan: 'subscriber', status: 'active', periodEnd: null }, now), false);
+  assert.equal(isSubscriptionActive({ plan: 'subscriber', status: 'active', periodEnd: 1000 }, now), false);
+  assert.equal(isSubscriptionActive(null, now), false);
+});
+
+test('subscribing activates a 30-day period and does not extend an active one', async () => {
+  const { PostgresStore } = await import('../src/auth/postgres-store');
+  const { testPool } = await import('./postgres-fixture');
+  const pool = testPool();
+  const day = 24 * 60 * 60 * 1000;
+  try {
+    const store = new PostgresStore(pool);
+    await store.login('google:buyer', 'Buyer');
+    const now = 1_800_000_000_000;
+    const first = await store.activateSubscription('google:buyer', now);
+    assert.deepEqual(first, { plan: 'subscriber', status: 'active', periodEnd: now + 30 * day });
+    const second = await store.activateSubscription('google:buyer', now + 60_000);
+    assert.deepEqual(second, first);
+    assert.deepEqual(await store.subscription('google:buyer'), first);
+    await store.updateSubscription('google:buyer', { plan: 'subscriber', status: 'expired', periodEnd: now });
+    const third = await store.activateSubscription('google:buyer', now + 2 * day);
+    assert.deepEqual(third, { plan: 'subscriber', status: 'active', periodEnd: now + 32 * day });
+  } finally { await pool.end(); }
+});
+
+test('subscribing inserts a subscription row for users without one', async () => {
+  const { PostgresStore } = await import('../src/auth/postgres-store');
+  const { testPool } = await import('./postgres-fixture');
+  const pool = testPool();
+  try {
+    const store = new PostgresStore(pool);
+    await store.login('local', 'Local guest');
+    const now = 1_800_000_000_000;
+    const created = await store.activateSubscription('local', now);
+    assert.deepEqual(created, { plan: 'subscriber', status: 'active', periodEnd: now + 30 * 24 * 60 * 60 * 1000 });
+    assert.deepEqual(await store.subscription('local'), created);
+  } finally { await pool.end(); }
+});
+
+test('unsubscribing returns the user to the free plan immediately and is idempotent', async () => {
+  const { PostgresStore } = await import('../src/auth/postgres-store');
+  const { testPool } = await import('./postgres-fixture');
+  const pool = testPool();
+  try {
+    const store = new PostgresStore(pool);
+    await store.login('google:buyer', 'Buyer');
+    const now = 1_800_000_000_000;
+    await store.activateSubscription('google:buyer', now);
+    const free = await store.deactivateSubscription('google:buyer', now + 1000);
+    assert.deepEqual(free, { plan: 'free', status: 'active', periodEnd: null });
+    assert.deepEqual(await store.subscription('google:buyer'), free);
+    assert.deepEqual(await store.deactivateSubscription('google:buyer', now + 2000), free);
+    assert.deepEqual(await store.deactivateSubscription('google:missing', now), free);
   } finally { await pool.end(); }
 });
 

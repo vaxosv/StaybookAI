@@ -8,12 +8,12 @@ import { POSTGRES } from '../database/database-token';
 import { Pool } from 'pg';
 import { SessionOperations } from '../ai/session-operations';
 import { UsageReconciler } from '../ai/usage-reconciler';
-import { ownerDailyLimit, UsageStore } from '../ai/usage-store';
+import { globalDailyLimit, globalMinuteLimit, ownerDailyLimit, subscriberDailyLimit, UsageStore } from '../ai/usage-store';
 import { SharedModelClient } from '../ai/shared-model-client';
 import { BOOKING_STORE } from './booking-token';
 @Module({
   imports: [AuthModule],
   controllers: [BookingController, AssistantController],
-  providers: [{ provide: BOOKING_STORE, useFactory: (pool: Pool) => new PostgresBookingStore(pool), inject: [POSTGRES] }, { provide: SessionOperations, useFactory: (pool: Pool) => new SessionOperations(pool), inject: [POSTGRES] }, { provide: UsageStore, useFactory: (pool: Pool) => new UsageStore(pool), inject: [POSTGRES] }, { provide: SharedModelClient, useFactory: (usage: UsageStore) => { const provider = process.env.AI_PROVIDER || 'openrouter'; return new SharedModelClient(usage, (provider === 'groq' ? process.env.GROQ_API_KEY : process.env.OPENROUTER_API_KEY) || '', process.env.SESSION_SECRET || '', { ownerDaily: ownerDailyLimit, globalDaily: Number(process.env.AI_GLOBAL_DAILY_LIMIT || 40), globalMinute: Number(process.env.AI_GLOBAL_MINUTE_LIMIT || 10) }, provider); }, inject: [UsageStore] }, UsageReconciler, AnalysisAccessService],
+  providers: [{ provide: BOOKING_STORE, useFactory: (pool: Pool) => new PostgresBookingStore(pool), inject: [POSTGRES] }, { provide: SessionOperations, useFactory: (pool: Pool) => new SessionOperations(pool), inject: [POSTGRES] }, { provide: UsageStore, useFactory: (pool: Pool) => new UsageStore(pool), inject: [POSTGRES] }, { provide: SharedModelClient, useFactory: (usage: UsageStore) => { const provider = process.env.AI_PROVIDER || 'openrouter'; return new SharedModelClient(usage, (provider === 'groq' ? process.env.GROQ_API_KEY : process.env.OPENROUTER_API_KEY) || '', process.env.SESSION_SECRET || '', { ownerDaily: ownerDailyLimit, subscriberDaily: subscriberDailyLimit, globalDaily: globalDailyLimit, globalMinute: globalMinuteLimit }, provider); }, inject: [UsageStore] }, UsageReconciler, AnalysisAccessService],
 })
 export class BookingModule {}

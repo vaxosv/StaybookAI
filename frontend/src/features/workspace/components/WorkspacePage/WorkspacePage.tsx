@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { HelpPage } from './HelpPage';
 import { SettingsPage } from './SettingsPage';
+import { SubscriptionPage } from '../SubscriptionPage/SubscriptionPage';
 import { paths } from '../../../../app/paths';
 import { WorkspaceSkeleton } from './WorkspaceSkeleton';
 import { useWorkspace, type Workspace } from '../../hooks/use-workspace';
@@ -16,6 +17,7 @@ import styles from './WorkspacePage.module.css';
 
 const views = {
   help: HelpPage,
+  subscription: SubscriptionPage,
   settings: SettingsPage,
   calendar: CalendarView,
   apartments: ApartmentsView,
