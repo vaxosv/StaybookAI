@@ -52,6 +52,8 @@ test ! -e AI_INTEGRATION_PLAN.md && test ! -e BILLING_IMPLEMENTATION_PLAN.md
 
 Expected: FAIL because both superseded documents still exist.
 
+Execution note: Waived because the target documentation edits were already present before execution, so the expected failing state was unavailable. This checkbox records the waiver, not an observed failure; subsequent content, reference, and scope checks supplied the verification.
+
 - [x] **Step 2: Replace the documents**
 
 Delete the two finance implementation plans. Rewrite `BUSINESS_PLAN.md` as a December 2026 booking-product plan with these exact sections: product focus, customer hypothesis, current workflow, customer-discovery pilot, measurements, operating constraints, monetization gate, later product experiment, and explicit non-goals. Present the independent-owner segment and any iCal interest as hypotheses to validate, not established demand. Link to `BOOKING_PROJECT_PLAN.md`, `README.md`, and `backend/ARCHITECTURE.md`; do not carry over bookkeeper pricing, finance prompts, SQLite, or payment-provider research.

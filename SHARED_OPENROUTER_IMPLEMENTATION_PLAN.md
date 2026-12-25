@@ -1,5 +1,7 @@
 # Shared OpenRouter and per-user usage plan
 
+> **Historical implementation plan.** The shared OpenRouter rollout described here has since been implemented and adapted. This document is retained for design history, not current setup instructions. See [README.md](README.md) and [the backend architecture](backend/ARCHITECTURE.md) for current providers, models, quotas, accounting, and operating behavior.
+
 ## Goal and decisions
 
 Staybook will use one business-owned OpenRouter connection for all signed-in owners. Users will no longer connect their own OpenRouter accounts. Version one will use free models only. The business intends to charge monthly for access, but payment collection and provider integration will be designed and implemented later. Per-user usage limits will be configurable, with amounts chosen later.

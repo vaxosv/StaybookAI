@@ -15,7 +15,7 @@ Use `- [x]` only after the item's verification is complete. Keep future AWS reso
 - [x] Leave existing superusers and applied migrations unchanged.
 - [x] Document the cleanup and future operations design.
 - [x] Approve the documented cleanup scope.
-- [ ] Confirm separately whether an already-published GitHub Pages site should be unpublished; file cleanup alone will not unpublish it.
+- [x] User confirmed remote GitHub Pages unpublication; file cleanup alone did not unpublish it.
 
 ## 2. Immediate documentation cleanup
 
@@ -41,7 +41,7 @@ Use `- [x]` only after the item's verification is complete. Keep future AWS reso
 - [x] Remove the GitHub Pages section from `frontend/README.md`.
 - [x] Check that active documentation and workflows contain no GitHub Pages deployment references.
 - [x] Keep Amplify Gen 3 as the documented application hosting path.
-- [ ] If separately approved, unpublish the existing remote Pages site and verify the old URL is no longer served.
+- [x] User confirmed the existing remote Pages site was unpublished; no independent URL check was performed by the agent.
 
 ## 4. Verify the immediate cleanup
 
