@@ -32,21 +32,20 @@ function groqRejection(data: unknown) {
   return 'invalid_request';
 }
 
-/** One business-owned free-only provider connection; never expose its key. */
+/** One business-owned Groq connection; never expose its key or select a fallback. */
 export class SharedModelClient {
-  constructor(private readonly usage: UsageStore, private readonly key: string, private readonly userSalt: string, private readonly limits: UsageLimits, private readonly provider: string = 'openrouter') {}
+  constructor(private readonly usage: UsageStore, private readonly key: string, private readonly userSalt: string, private readonly limits: UsageLimits) {}
 
   async request(owner: string, idempotencyKey: string, task: ModelTask, signal: AbortSignal): Promise<unknown> {
     if (!Object.values(this.limits).every(value => Number.isSafeInteger(value) && value > 0)) throw new ServiceUnavailableException('AI usage limits are not configured.');
     if (!this.key || !this.userSalt) throw new ServiceUnavailableException('AI assistant is unavailable.');
-    if (this.provider !== 'openrouter' && this.provider !== 'groq') throw new ServiceUnavailableException('AI provider is not configured.');
     if (signal.aborted) throw new ServiceUnavailableException('The request was canceled.');
-    const model = this.provider === 'groq' ? 'openai/gpt-oss-20b' : 'z-ai/glm-5.3:free';
-    const record = await this.usage.reserve(owner, idempotencyKey, this.provider === 'groq' ? 'groq:' + model : model, this.limits);
+    const model = 'openai/gpt-oss-20b';
+    const record = await this.usage.reserve(owner, idempotencyKey, 'groq:' + model, this.limits);
     const traceUser = createHmac('sha256', this.userSalt).update('staybook-langfuse-user:').update(owner).digest('hex');
     const generation = propagateAttributes({ userId: traceUser }, () => startObservation(
       'generate-assistant-response',
-      { model, input: { task: task.format.name }, modelParameters: { max_tokens: task.maxTokens }, metadata: { feature: task.format.name, provider: this.provider } },
+      { model, input: { task: task.format.name }, modelParameters: { max_tokens: task.maxTokens }, metadata: { feature: task.format.name, provider: 'groq' } },
       { asType: 'generation' },
     ));
     let sent = false;
@@ -60,14 +59,15 @@ export class SharedModelClient {
       }
       await this.usage.sent(record.requestId, record.generationId);
       sent = true;
-      const response = await fetch(this.provider === 'groq' ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions', {
+      const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST', redirect: 'error',
         signal: AbortSignal.any([signal, AbortSignal.timeout(55_000)]),
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + this.key },
         body: JSON.stringify({
           model,
           messages: [{ role: 'system', content: task.prompt }, { role: 'user', content: JSON.stringify(task.input) }],
-          ...(this.provider === 'openrouter' ? { user: createHmac('sha256', this.userSalt).update('staybook-openrouter-user:').update(owner).digest('hex'), provider: { require_parameters: true, allow_fallbacks: true, data_collection: 'deny', zdr: true, max_price: { prompt: 0, completion: 0 } }, max_tokens: task.maxTokens } : { max_completion_tokens: task.maxTokens, reasoning_effort: 'low' }),
+          max_completion_tokens: task.maxTokens,
+          reasoning_effort: 'low',
           response_format: { type: 'json_schema', json_schema: task.format },
         }),
       });
@@ -80,12 +80,11 @@ export class SharedModelClient {
         totalTokens: u?.total_tokens, cost: u?.cost === undefined ? undefined : String(u.cost),
       } : undefined;
       if (!response.ok) {
-        const message = z.object({ error: z.object({ message: z.string().optional(), metadata: z.object({ limit_source: z.enum(['openrouter_free_tier_per_minute', 'upstream_provider_shared_pool', 'openrouter_free_tier_per_day']).optional() }).optional() }).optional() }).safeParse(data);
+        const message = z.object({ error: z.object({ message: z.string().optional() }).optional() }).safeParse(data);
         const reason = message.success ? (message.data.error?.message ?? '').toLowerCase() : '';
-        const category = reason.includes('privacy') || reason.includes('data policy') ? 'privacy' : reason.includes('no endpoints') ? 'no_compatible_endpoint' : reason.includes('rate limit') ? 'rate_limit' : 'provider';
-        const groqReason = this.provider === 'groq' && response.status === 400 ? groqRejection(data) : undefined;
-        const source = message.success ? message.data.error?.metadata?.limit_source : undefined;
-        reported = { ...reported, errorCategory: 'http_' + response.status + '_' + (groqReason || source || category) };
+        const category = response.status === 429 || reason.includes('rate limit') ? 'rate_limit' : reason.includes('privacy') || reason.includes('data policy') ? 'privacy' : reason.includes('no endpoints') ? 'no_compatible_endpoint' : 'provider';
+        const groqReason = response.status === 400 ? groqRejection(data) : undefined;
+        reported = { ...reported, errorCategory: 'http_' + response.status + '_' + (groqReason || category) };
       }
       const valid = completionSchema.safeParse(data);
       let value: unknown;
