@@ -59,7 +59,7 @@ function Preview() {
             </div>
             <div className={styles.demoSheet}>
               <div className={styles.demoTitle}>
-                <strong>{['June 8 – 14', 'Cash flow · June 8 – 14', 'Guest message'][i]}</strong>
+                <strong>{['June 8 – 14', 'Cash flow, June 8 – 14', 'Guest message'][i]}</strong>
                 <span>Example</span>
               </div>
               {example.rows ? (

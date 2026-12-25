@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import { MessageSquareText } from 'lucide-react';
 import { HelpPage } from './HelpPage';
 import { SettingsPage } from './SettingsPage';
 import { SubscriptionPage } from '../SubscriptionPage/SubscriptionPage';
@@ -109,7 +109,7 @@ export function WorkspacePage({
               <AssistantPanel workspace={workspace} closeMobile={() => workspace.setTab('calendar')} closeDesktop={() => setDesktopAssistantOpen(false)} isOpen={tab === 'assistant' || desktopAssistantOpen} />
             </div>
           </div>
-          {tab !== 'assistant' && !desktopAssistantOpen && <button className={`primary ${styles.desktopAssistantButton} ${!assistantSeen.active ? styles.assistantAttention : ''}`} aria-label="Open AI Assistant" aria-expanded={false} aria-controls="assistant" onClick={toggleDesktopAssistant}><Sparkles size={20} /> AI Assistant</button>}
+          {tab !== 'assistant' && !desktopAssistantOpen && <button className={`${styles.desktopAssistantButton} ${!assistantSeen.active ? styles.assistantAttention : ''}`} aria-label="Open AI Assistant" aria-expanded={false} aria-controls="assistant" onClick={toggleDesktopAssistant}><MessageSquareText size={20} /> AI Assistant</button>}
         </main>
       )}
     </>

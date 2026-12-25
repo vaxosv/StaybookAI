@@ -270,7 +270,6 @@
     overflow: hidden;
     padding: 36px 0 32px;
     gap: 0;
-    background: radial-gradient(120% 70% at 100% 100%, #fff1e6 0%, transparent 60%);
   }
   .landingIntro > div {
     position: relative;

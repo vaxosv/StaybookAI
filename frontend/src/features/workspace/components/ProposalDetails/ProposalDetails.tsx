@@ -22,7 +22,7 @@ function getProposalFields(
       fields.push([
         'Existing record',
         booking
-          ? `${booking.guest} · ${booking.checkIn} – ${booking.checkOut}`
+          ? `${booking.guest}, ${booking.checkIn} – ${booking.checkOut}`
           : (property?.name ?? 'Existing record'),
       ]);
     }
@@ -47,11 +47,11 @@ function getProposalFields(
       let display = value == null || value === '' ? 'Not provided' : String(value);
       if (key === 'propertyId' && typeof value === 'string') {
         const apartment = properties.find(item => item.id === value);
-        display = apartment ? [apartment.name, apartment.address].filter(Boolean).join(' · ') : 'Unavailable apartment';
+        display = apartment ? [apartment.name, apartment.address].filter(Boolean).join(', ') : 'Unavailable apartment';
       }
       if (key === 'bookingId' && typeof value === 'string') {
         const booking = bookings.find((item) => item.id === value);
-        if (booking) display = `${booking.guest} · ${booking.checkIn} – ${booking.checkOut}`;
+        if (booking) display = `${booking.guest}, ${booking.checkIn} – ${booking.checkOut}`;
       }
       if ((key === 'priceCents' || key === 'amountCents') && typeof value === 'number')
         display = dollars(value);

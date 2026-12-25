@@ -82,12 +82,6 @@ header h1 {
   margin: 3px 0 0;
   letter-spacing: -1px;
 }
-.eyebrow {
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  color: #a85a34;
-  font-weight: 700;
-}
 .actions,
 .row {
   display: flex;

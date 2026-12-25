@@ -10,13 +10,9 @@
   margin-bottom: 24px;
 }
 .pageHeading h2 {
-  margin: 0 0 5px;
+  margin: 0;
   font-size: 26px;
   letter-spacing: -0.8px;
-}
-.pageHeading p, .listHeading p {
-  margin: 0;
-  font-size: 14px;
 }
 .pageHeading button {
   flex: none;
@@ -25,60 +21,46 @@
 .summary {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 20px;
+  gap: 0 24px;
+  margin: 0 0 20px;
 }
-.summaryCard {
+.summary > div {
   display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  min-width: 0;
-  padding: 20px;
-  background: #fff;
-  border: 1px solid #e7e8ec;
-  border-radius: 14px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid #e7e8ec;
+  color: #626774;
+  font-size: 14px;
 }
-.summaryIcon, .itemIcon, .emptyIcon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  color: #bc4709;
-  background: #fff0e8;
+.summary dd {
+  margin: 0;
+  font-weight: 650;
+  color: #181a22;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
-.summaryCard div { display: grid; min-width: 0; gap: 7px; }
-.summaryCard div > span { color: #626774; font-size: 13px; }
-.summaryCard strong { font-size: 24px; letter-spacing: -0.8px; overflow-wrap: anywhere; }
 .expenseCard { padding: 22px 24px; }
-.listHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.listHeading h3 { margin: 0 0 5px; font-size: 17px; }
-.listHeading > span { color: #626774; font-size: 12px; white-space: nowrap; }
-.emptyState { display: grid; justify-items: center; text-align: center; padding: 42px 12px 24px; }
-.emptyIcon { width: 52px; height: 52px; border-radius: 16px; margin-bottom: 16px; }
+.emptyState { display: grid; justify-items: center; text-align: center; padding: 24px 12px; }
 .emptyState strong { font-size: 15px; }
 .emptyState p { margin: 7px 0 18px; }
 .emptyState button { display: inline-flex; align-items: center; gap: 7px; }
-.expenseList { margin-top: 20px; }
 .expenseItem { display: flex; align-items: center; gap: 14px; padding: 16px 0; border-top: 1px solid #e7e8ec; }
-.itemIcon { width: 38px; height: 38px; }
+.expenseItem:first-child { border-top: 0; padding-top: 0; }
+.expenseItem:last-child { padding-bottom: 0; }
 .itemDetails { min-width: 0; flex: 1; overflow-wrap: anywhere; }
-.itemDetails p { margin: 5px 0 0; font-size: 13px; }
-.amount { white-space: nowrap; }
+.itemDetails p { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 5px 0 0; font-size: 13px; }
+.amount { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .backButton { border: 0; padding: 8px 0; margin-bottom: 12px; color: #ad4006; font-weight: 600; }
 .formActions { grid-column: 1 / -1; flex-wrap: wrap; }
 .formActions button { white-space: nowrap; }
 @media (max-width: 600px) {
   .pageHeading { align-items: flex-start; }
   .pageHeading h2 { font-size: 23px; }
-  .pageHeading p { font-size: 13px; }
-  .summary { gap: 10px; }
-  .summaryCard { flex-direction: column; gap: 10px; padding: 14px; }
-  .summaryCard strong { font-size: 20px; }
-  .summaryCard div > span { line-height: 1.35; }
+  .summary { grid-template-columns: 1fr; gap: 0 16px; }
   .expenseCard { padding: 18px; }
-  .listHeading { align-items: flex-start; }
   .expenseItem { flex-wrap: wrap; }
   .expenseItem button { margin-left: auto; }
 }

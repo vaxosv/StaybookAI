@@ -52,7 +52,7 @@ async function mockRoutes(
   });
 }
 
-test('subscription menu item sits before settings and opens the plan page with benefits', async ({ page }) => {
+test('subscription menu item sits before settings and opens the plan page', async ({ page }) => {
   const state = {
     subscription: { plan: 'free', status: 'active', periodEnd: null } as MockSubscription,
     calls: [] as string[],
@@ -67,8 +67,9 @@ test('subscription menu item sits before settings and opens the plan page with b
   await menu.getByRole('link', { name: 'Subscription' }).click();
   await expect(page).toHaveURL(/\/subscription$/);
   await expect(page.getByRole('heading', { name: 'Subscription', exact: true, level: 2 })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'What you get' })).toBeVisible();
-  await expect(page.getByText('1,000 AI assistant requests per day', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Free' })).toBeVisible();
+  await expect(page.getByText('10', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Subscribe', exact: true })).toBeVisible();
 });
 
 test('subscribing and unsubscribing require confirmation and update the plan after backend success', async ({ page }) => {

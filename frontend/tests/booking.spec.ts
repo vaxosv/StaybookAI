@@ -92,7 +92,7 @@ test('assistant displays booking proposal in readable form and confirms only on 
   await expect(page.getByLabel('Guest', { exact: true })).toHaveCount(0);
   await expect(page.getByLabel('Total price (USD)')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Edit booking' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Abandon booking' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Discard booking' })).toBeVisible();
   expect(saved).toBe(false);
   await page.getByRole('button', { name: 'Confirm change' }).click();
   await expect.poll(() => saved).toBe(true);
@@ -212,7 +212,7 @@ test('assistant asks for the missing apartment with selectable options and revie
   await expect(page.getByText('$120.00', { exact: true })).toBeVisible();
   await expect(page.getByText('2027-04-12', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Confirm change' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Abandon booking' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Discard booking' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Edit booking' })).toHaveCount(0);
   await expect(page.getByLabel('Total price (USD)')).toHaveCount(0);
   expect(drafts).toHaveLength(2);
@@ -436,7 +436,7 @@ test('availability choices come from the assistant and update without saving', a
   expect(saves).toBe(0);
 });
 
-test('Abandon booking clears a pending question without saving', async ({ page }) => {
+test('Discard booking clears a pending question without saving', async ({ page }) => {
   const properties = [{ id: 'p1', name: 'Garden', address: '', notes: '' }];
   const draft = {
     existingBookingId: null,
@@ -486,10 +486,10 @@ test('Abandon booking clears a pending question without saving', async ({ page }
   await composer.fill('Alex will stay April 12 to 13');
   await page.getByRole('button', { name: 'Send message' }).click();
   await expect(page.getByRole('group', { name: 'Choose an apartment' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Abandon booking' })).toBeVisible();
-  await page.getByRole('button', { name: 'Abandon booking' }).click();
+  await expect(page.getByRole('button', { name: 'Discard booking' })).toBeVisible();
+  await page.getByRole('button', { name: 'Discard booking' }).click();
   await expect(page.getByRole('group', { name: 'Choose an apartment' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Abandon booking' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Discard booking' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Confirm change' })).toHaveCount(0);
   await composer.fill('show summary');
   await page.getByRole('button', { name: 'Send message' }).click();
@@ -499,7 +499,7 @@ test('Abandon booking clears a pending question without saving', async ({ page }
   expect(saves).toBe(0);
 });
 
-test('Abandon booking on a review card clears the draft without saving', async ({ page }) => {
+test('Discard booking on a review card clears the draft without saving', async ({ page }) => {
   const properties = [{ id: 'p1', name: 'Garden', address: '', notes: '' }];
   let saves = 0;
   await page.route('**/api/**', async (route) => {
@@ -527,9 +527,9 @@ test('Abandon booking on a review card clears the draft without saving', async (
   await page.getByLabel('Your message').fill('Book Garden for Alex');
   await page.getByRole('button', { name: 'Send message' }).click();
   await expect(page.getByRole('button', { name: 'Confirm change' })).toBeVisible();
-  await page.getByRole('button', { name: 'Abandon booking' }).click();
+  await page.getByRole('button', { name: 'Discard booking' }).click();
   await expect(page.getByRole('button', { name: 'Confirm change' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Abandon booking' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Discard booking' })).toHaveCount(0);
   expect(saves).toBe(0);
 });
 
@@ -577,12 +577,12 @@ test('chat abandon ends an in-process booking without saving', async ({ page }) 
   await page.getByLabel('Your message').fill('Alex will stay April 12 to 13');
   await page.getByRole('button', { name: 'Send message' }).click();
   await expect(page.getByText('What is the total booking price in USD?')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Abandon booking' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Discard booking' })).toBeVisible();
   await expect(page.getByLabel('Guest', { exact: true })).toHaveCount(0);
   await page.getByLabel('Your message').fill('abandon booking');
   await page.getByRole('button', { name: 'Send message' }).click();
   await expect(page.getByText('Booking draft abandoned.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Abandon booking' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Discard booking' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Confirm change' })).toHaveCount(0);
   await page.getByLabel('Your message').fill('hello');
   await page.getByRole('button', { name: 'Send message' }).click();

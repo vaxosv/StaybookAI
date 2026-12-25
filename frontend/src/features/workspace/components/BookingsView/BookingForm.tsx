@@ -105,7 +105,7 @@ export function BookingForm({ workspace }: { workspace: Workspace }) {
         </label>
         <div className={`actions ${styles.formActions}`}>
           <button className="primary" disabled={busy}>
-            {editing ? 'Save changes' : 'Add booking'}
+            {editing ? 'Save booking' : 'Add booking'}
           </button>
           <button type="button" disabled={busy} onClick={closeBookingForm}>
             Cancel

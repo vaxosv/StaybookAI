@@ -68,7 +68,7 @@ export function ApartmentsView({ workspace }: { workspace: Workspace }) {
               />
             </label>
             <label>
-              Address <span>(optional)</span>
+              Address
               <input
                 maxLength={500}
                 placeholder="Street and city"
@@ -77,7 +77,7 @@ export function ApartmentsView({ workspace }: { workspace: Workspace }) {
               />
             </label>
             <label className={styles.propertyNotes}>
-              Notes <span>(optional)</span>
+              Notes
               <textarea
                 maxLength={500}
                 placeholder="Helpful details about this apartment"

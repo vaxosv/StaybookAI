@@ -31,7 +31,7 @@ export function PaymentForm({ workspace }: { workspace: Workspace }) {
             <option value="">Select booking</option>
             {active.map((b) => (
               <option key={b.id} value={b.id}>
-                {b.guest} · {name(b.propertyId)} · {b.checkIn}
+                {b.guest}, {name(b.propertyId)}, {b.checkIn}
               </option>
             ))}
           </select>

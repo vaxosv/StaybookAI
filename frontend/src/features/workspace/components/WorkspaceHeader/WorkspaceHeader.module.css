@@ -249,20 +249,7 @@
   }
   .workspaceBar nav a.assistantAttention .navIcon {
     overflow: hidden;
-    background: linear-gradient(135deg, #f47a2b, #e4580a 55%, #c94b05);
-    animation: mobile-assistant-glow 3.5s ease-in-out infinite;
-  }
-  .assistantAttention .navIcon::before {
-    content: '';
-    position: absolute;
-    top: -10%;
-    bottom: -10%;
-    left: -70%;
-    width: 45%;
-    background: linear-gradient(90deg, transparent, #ffffff80, transparent);
-    transform: skewX(-20deg);
-    pointer-events: none;
-    animation: mobile-assistant-shine 3.5s ease-in-out infinite;
+    background: #c94b05;
   }
   .workspaceBar nav.assistantIsOpen a[aria-current] {
     color: #626774;
@@ -287,14 +274,6 @@
     background: #fff0e8;
   }
 }
-@keyframes mobile-assistant-shine {
-  0%, 35% { left: -70%; }
-  75%, 100% { left: 130%; }
-}
-@keyframes mobile-assistant-glow {
-  0%, 100% { box-shadow: 0 4px 12px #e4580a35; }
-  55% { box-shadow: 0 4px 22px #e4580a88; }
-}
 @media (max-width: 420px) {
   .workspaceBar nav {
     padding-inline: 2px;
@@ -310,7 +289,4 @@
     padding: 8px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .workspaceBar nav a.assistantAttention .navIcon,
-  .assistantAttention .navIcon::before { animation: none; }
-}
+

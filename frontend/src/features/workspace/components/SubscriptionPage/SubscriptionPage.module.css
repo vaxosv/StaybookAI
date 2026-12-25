@@ -9,14 +9,9 @@
 }
 
 .heading h2 {
-  margin: 0 0 6px;
+  margin: 0;
   font-size: 26px;
   letter-spacing: -0.8px;
-}
-
-.heading p {
-  margin: 0;
-  font-size: 14px;
 }
 
 .card {
@@ -27,7 +22,6 @@
 
 .cardActive {
   border-color: #e9c7b4;
-  box-shadow: 0 8px 24px #e4580a12;
 }
 
 .row {
@@ -61,7 +55,7 @@
   font-size: 40px;
   line-height: 1;
   letter-spacing: -1.4px;
-  color: #e4580a;
+  font-variant-numeric: tabular-nums;
 }
 
 .limit span {
@@ -121,46 +115,6 @@
   font-size: 12px;
   line-height: 1.5;
   color: #858993;
-}
-
-.divider {
-  border: 0;
-  border-top: 1px solid #ededf0;
-  margin: 20px 0 16px;
-}
-
-.benefits h3 {
-  margin: 0 0 10px;
-  font-size: 15px;
-}
-
-.benefits ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 9px;
-}
-
-.benefits li {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  font-size: 13px;
-  line-height: 1.5;
-  color: #626774;
-}
-
-.check {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  margin-top: 1px;
-  border-radius: 50%;
-  background: #fff0e8;
-  color: #bc4709;
 }
 
 .dialog {

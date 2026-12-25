@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, ReceiptText, Wallet } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import type { Workspace } from '../../hooks/use-workspace';
 import { request, dollars } from '../../services/client';
 import styles from './ExpensesView.module.css';
@@ -98,10 +98,7 @@ export function ExpensesView({ workspace }: { workspace: Workspace }) {
   return (
     <div className={styles.page}>
       <div className={styles.pageHeading}>
-        <div>
-          <h2>Expenses</h2>
-          <p>Keep track of your rental costs.</p>
-        </div>
+        <h2>Expenses</h2>
         <button
           className="primary new-stay"
           onClick={addExpense}
@@ -110,23 +107,12 @@ export function ExpensesView({ workspace }: { workspace: Workspace }) {
           Add expense
         </button>
       </div>
-      <div className={styles.summary} aria-label="All-time financial summary">
-        <div className={styles.summaryCard}>
-          <span className={styles.summaryIcon}><ReceiptText size={19} /></span>
-          <div><span>Total expenses</span><strong>{dollars(totalExpenses)}</strong><small>All time</small></div>
-        </div>
-        <div className={styles.summaryCard}>
-          <span className={styles.summaryIcon}><Wallet size={19} /></span>
-          <div><span>Cash received less expenses</span><strong>{dollars(cashReceived - totalExpenses)}</strong><small>All time</small></div>
-        </div>
-      </div>
+      <dl className={styles.summary} aria-label="All-time financial summary">
+        <div><dt>Total expenses</dt><dd>{dollars(totalExpenses)}</dd></div>
+        <div><dt>Cash received less expenses</dt><dd>{dollars(cashReceived - totalExpenses)}</dd></div>
+      </dl>
       <section className={`card ${styles.expenseCard}`}>
-        <div className={styles.listHeading}>
-          <div><h3>Expense history</h3><p>Your recorded expenses, all in one place.</p></div>
-          <span>{records.expenses.length} {records.expenses.length === 1 ? 'expense' : 'expenses'}</span>
-        </div>
         {records.expenses.length === 0 && <div className={styles.emptyState}>
-          <span className={styles.emptyIcon}><ReceiptText size={24} /></span>
           <strong>No expenses yet</strong>
           <p>When you add an expense, it will appear here.</p>
           <button onClick={addExpense}><Plus size={16} /> Add your first expense</button>
@@ -134,11 +120,11 @@ export function ExpensesView({ workspace }: { workspace: Workspace }) {
         <div className={styles.expenseList}>
         {records.expenses.map((x) => (
           <div className={styles.expenseItem} key={x.id}>
-            <span className={styles.itemIcon}><ReceiptText size={18} /></span>
             <div className={styles.itemDetails}>
               <strong>{x.description}</strong>
               <p>
-                {x.date} · {x.propertyId ? name(x.propertyId) : 'General'}
+                <span>{x.date}</span>
+                <span>{x.propertyId ? name(x.propertyId) : 'General'}</span>
               </p>
             </div>
             <strong className={styles.amount}>{dollars(x.amountCents)}</strong>

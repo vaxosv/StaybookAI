@@ -32,7 +32,6 @@ export function BookingDetails({
       </button>
       <div className={styles.detailHeading}>
         <div>
-          <span className={styles.detailEyebrow}>Booking details</span>
           <h2>{selectedBooking.guest}</h2>
           <p>{name(selectedBooking.propertyId)}</p>
         </div>
@@ -86,7 +85,7 @@ export function BookingDetails({
           <span>
             {payments.length === 0
               ? 'None recorded'
-              : `${dollars(totalPaid)} received · ${payments.length} ${payments.length === 1 ? 'payment' : 'payments'}`}
+              : `${dollars(totalPaid)} received in ${payments.length} ${payments.length === 1 ? 'payment' : 'payments'}`}
           </span>
         </div>
         {payments.length === 0 ? (

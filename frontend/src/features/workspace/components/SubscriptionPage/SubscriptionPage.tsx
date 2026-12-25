@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check } from 'lucide-react';
 import { api } from '../../../../shared/services/client';
 import type { Subscription } from '../../../../shared/types/models';
 import type { Workspace } from '../../hooks/use-workspace';
@@ -23,13 +22,6 @@ function formatDate(value: number) {
   });
 }
 
-const benefits = [
-  '1,000 AI assistant requests per day',
-  'Active for 30 days from the moment you subscribe',
-  'Cancel anytime to return to the free plan',
-  'Apartments, bookings, expenses and reports stay the same',
-];
-
 export function SubscriptionPage({ workspace }: { workspace: Workspace }) {
   const account = workspace.account;
   const subscription = account.session?.subscription;
@@ -38,7 +30,7 @@ export function SubscriptionPage({ workspace }: { workspace: Workspace }) {
   const limit = usage?.limit ?? null;
   const unlimited = Boolean(usage && limit === null);
   const endDate = subscription?.periodEnd ? formatDate(subscription.periodEnd) : null;
-  const allowance = unlimited ? 'Unlimited' : active ? '1,000' : '10';
+  const allowance = active ? '1,000' : '10';
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [confirm, setConfirm] = useState<'subscribe' | 'unsubscribe' | null>(null);
@@ -76,7 +68,6 @@ export function SubscriptionPage({ workspace }: { workspace: Workspace }) {
     <section className={styles.page}>
       <div className={styles.heading}>
         <h2>Subscription</h2>
-        <p>Get 1,000 AI assistant requests a day for 30 days.</p>
       </div>
 
       <div className={`card ${styles.card} ${active ? styles.cardActive : ''}`}>
@@ -85,19 +76,15 @@ export function SubscriptionPage({ workspace }: { workspace: Workspace }) {
             <span className={styles.label}>Current plan</span>
             <h3>{active ? 'Subscriber' : unlimited ? 'Unlimited' : 'Free'}</h3>
           </div>
-          <div className={styles.limit}>
-            <strong>{allowance}</strong>
-            <span>requests per day</span>
-          </div>
+          {!unlimited && (
+            <div className={styles.limit}>
+              <strong>{allowance}</strong>
+              <span>requests per day</span>
+            </div>
+          )}
         </div>
 
-        <p className={styles.status}>
-          {active
-            ? `Active until ${endDate}. Your plan reverts to 10 requests a day after that.`
-            : unlimited
-              ? 'Your account has unlimited AI assistant usage.'
-              : 'You have 10 AI assistant requests per day.'}
-        </p>
+        {active && endDate && <p className={styles.status}>Active until {endDate}</p>}
 
         {usage && limit !== null && (
           <p className={styles.usageLine}>
@@ -131,27 +118,7 @@ export function SubscriptionPage({ workspace }: { workspace: Workspace }) {
           ) : null}
         </div>
 
-        <p className={styles.note}>
-          {active
-            ? 'Cancel anytime to return to the free plan immediately.'
-            : 'No payment required. One click activates 30 days.'}
-        </p>
-
-        <hr className={styles.divider} />
-
-        <div className={styles.benefits}>
-          <h3>What you get</h3>
-          <ul>
-            {benefits.map((benefit) => (
-              <li key={benefit}>
-                <span className={styles.check} aria-hidden="true">
-                  <Check size={15} />
-                </span>
-                {benefit}
-              </li>
-            ))}
-          </ul>
-        </div>
+        {!active && !unlimited && <p className={styles.note}>No payment required.</p>}
       </div>
 
       {confirm && (
@@ -196,10 +163,7 @@ export function SubscriptionPage({ workspace }: { workspace: Workspace }) {
               </>
             ) : (
               <>
-                <p>
-                  You’ll get 1,000 AI assistant requests per day for 30 days. No payment required
-                  right now.
-                </p>
+                <p>You’ll get 1,000 AI assistant requests per day for 30 days.</p>
                 <div className={styles.dialogActions}>
                   <button type="button" disabled={busy} onClick={() => setConfirm(null)}>
                     Cancel

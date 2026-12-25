@@ -27,7 +27,7 @@
 .assistantLayout .workspaceSide {
   display: block;
 }
-.desktopAssistantButton:global(.primary) {
+.desktopAssistantButton {
   position: fixed;
   z-index: 5;
   right: 64px;
@@ -36,40 +36,18 @@
   align-items: center;
   gap: 8px;
   min-height: 50px;
-  border: 0;
+  border: 1px solid #e7e8ec;
   border-radius: 28px;
-  overflow: hidden;
-  background: #e4580a;
-  color: white;
+  background: #fff;
+  color: #181a22;
   font-weight: 600;
-  border: 1px solid #e4580a;
-  box-shadow: 0 8px 24px #181a222b;
-  isolation: isolate;
 }
-.desktopAssistantButton.assistantAttention:global(.primary) {
-  background: linear-gradient(135deg, #f47a2b, #e4580a 55%, #c94b05);
-  border-color: #ffffff75;
-  box-shadow: 0 8px 24px #e4580a45, inset 0 1px 0 #ffffff80;
-}
-.assistantAttention::before {
-  content: '';
-  position: absolute;
-  inset: -30% auto -30% -70%;
-  width: 45%;
-  background: linear-gradient(90deg, transparent, #ffffff70, transparent);
-  transform: skewX(-20deg);
-  pointer-events: none;
-  animation: assistant-shine 3.5s ease-in-out infinite;
-}
-@keyframes assistant-shine {
-  0%, 35% { left: -70%; }
-  75%, 100% { left: 130%; }
+.desktopAssistantButton.assistantAttention {
+  border-color: #e4580a;
+  color: #bc4709;
 }
 .desktopAssistantButton:hover {
-  box-shadow: 0 10px 28px #181a223d;
-}
-@media (prefers-reduced-motion: reduce) {
-  .assistantAttention::before { animation: none; }
+  background: #fff6f0;
 }
 .workspaceSide :global(.card) {
   padding: 19px;
@@ -112,7 +90,7 @@
 }
 .loadingPanel {
   min-height: 42vh;
-  background: linear-gradient(white 52px, #e7e8ec 53px, white 54px) 0 0 / 100% 68px;
+  background: #e7e8ec;
   border: 1px solid #e7e8ec;
   border-radius: 14px;
 }
@@ -143,20 +121,19 @@
 }
 .settingsPage { max-width: 740px; margin: auto; }
 .settingsHeading { margin-bottom: 24px; }
-.settingsHeading h2 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.8px; }
-.settingsHeading p { margin: 0; font-size: 14px; }
+.settingsHeading h2 { margin: 0; font-size: 26px; letter-spacing: -0.8px; }
 .settingsCard { padding: 8px 20px; }
 .settingsCard .settingsOption { display: flex; align-items: center; width: 100%; gap: 16px; padding: 20px 4px; border: 0; border-radius: 0; text-align: left; }
 .settingsCard .settingsOption + .settingsOption { border-top: 1px solid #e7e8ec; }
 .settingsCard .settingsOptionText { display: grid; flex: 1; min-width: 0; gap: 6px; }
-.settingsCard .settingsOption > svg:first-child { flex: none; color: #ad4006; }
+.settingsCard .settingsOption > svg:last-child { flex: none; color: #858993; }
 @media (max-width: 1050px) {
   .layout {
     gap: 14px;
   }
 }
 @media (max-width: 860px) {
-  .desktopAssistantButton:global(.primary) {
+  .desktopAssistantButton {
     display: none;
   }
   .layout {

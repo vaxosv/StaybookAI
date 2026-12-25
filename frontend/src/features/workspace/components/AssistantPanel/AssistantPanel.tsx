@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ArrowLeft, ArrowUp, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, ArrowUp, X } from 'lucide-react';
 import { Link } from 'react-router';
 import type { Workspace } from '../../hooks/use-workspace';
 import { ProposalDetails } from '../ProposalDetails/ProposalDetails';
@@ -38,8 +38,7 @@ export function AssistantPanel({ workspace, closeMobile, closeDesktop, isOpen }:
     <aside id="assistant" className={`card ${styles.assistantPanel}`} aria-label="AI assistant">
       <div className={styles.assistantHeading}>
         <button type="button" className={styles.backButton} onClick={closeMobile} aria-label="Back to workspace"><ArrowLeft size={20} /></button>
-        <span className={styles.assistantIcon}><Sparkles size={19} /></span>
-        <div className={styles.headingText}><h2>AI Assistant</h2><span>Staybook assistant</span></div>
+        <h2>AI Assistant</h2>
         {usage && (
           <small title={usage.limit === null ? 'Unlimited AI usage' : 'Daily messages used'}>
             {usage.limit === null ? `${usage.used} used` : `${usage.used} of ${usage.limit} used`}
@@ -69,7 +68,7 @@ export function AssistantPanel({ workspace, closeMobile, closeDesktop, isOpen }:
                 key={example}
                 onClick={() => setQuestion(example)}
               >
-                {example} <span aria-hidden="true">↗</span>
+                {example}
               </button>
             ))}
           </div>
@@ -108,14 +107,7 @@ export function AssistantPanel({ workspace, closeMobile, closeDesktop, isOpen }:
         {chatLoading && (
           <div className={styles.chatMessage} role="status">
             <span>Assistant</span>
-            <p>
-              <span className={styles.loadingDots} aria-hidden="true">
-                <i></i>
-                <i></i>
-                <i></i>
-              </span>{' '}
-              Thinking…
-            </p>
+            <p>Thinking…</p>
           </div>
         )}
         {pendingQuestion && (
@@ -144,7 +136,7 @@ export function AssistantPanel({ workspace, closeMobile, closeDesktop, isOpen }:
               disabled={busy || chatLoading}
               onClick={discardBooking}
             >
-              Abandon booking
+              Discard booking
             </button>
           </div>
         )}
@@ -159,20 +151,17 @@ export function AssistantPanel({ workspace, closeMobile, closeDesktop, isOpen }:
               properties={records.properties}
               bookings={records.bookings}
             />
-            {proposal.action === 'reservation' && (
-              <p className={styles.reviewHint}>Want a change? Tell me in chat.</p>
-            )}
             <div className="actions">
               <button className="primary" disabled={busy} onClick={confirm}>
                 Confirm change
               </button>
               {proposal.action === 'reservation' ? (
                 <button disabled={busy} onClick={discardBooking}>
-                  Abandon booking
+                  Discard booking
                 </button>
               ) : (
                 <button disabled={busy} onClick={() => setProposal(null)}>
-                  Discard
+                  Discard change
                 </button>
               )}
             </div>

@@ -52,6 +52,40 @@ test.describe('calendar date', () => {
   });
 });
 
+test('calendar filters, booking search and report dates stay in the URL', async ({ page }) => {
+  await page.route('**/api/**', (route) =>
+    route.fulfill({
+      json:
+        new URL(route.request().url()).pathname === '/api/session'
+          ? session('Owner')
+          : records('Garden'),
+    }),
+  );
+  await page.goto('/dashboard');
+  await page.getByRole('button', { name: /Arrivals/ }).click();
+  await expect(page).toHaveURL(/filter=0/);
+  await page.getByRole('button', { name: 'Next month' }).click();
+  await expect(page).toHaveURL(/month=\d{4}-\d{2}/);
+  const month = new URL(page.url()).searchParams.get('month');
+  expect(month).toBeTruthy();
+  await expect(page.getByLabel('Month', { exact: true })).toHaveValue(month!);
+  await page.reload();
+  await expect(page.getByLabel('Month', { exact: true })).toHaveValue(month!);
+  await expect(page.getByRole('button', { name: /Arrivals/ })).toHaveAttribute('aria-pressed', 'true');
+
+  await page.goto('/bookings');
+  await page.getByRole('searchbox').fill('Alex');
+  await expect(page).toHaveURL(/q=Alex/);
+  await page.reload();
+  await expect(page.getByRole('searchbox')).toHaveValue('Alex');
+
+  await page.goto('/reports');
+  await page.getByLabel('From', { exact: true }).fill('2026-02-01');
+  await expect(page).toHaveURL(/from=2026-02-01/);
+  await page.reload();
+  await expect(page.getByLabel('From', { exact: true })).toHaveValue('2026-02-01');
+});
+
 test('ignores an earlier account’s records after switching accounts', async ({ page }) => {
   let releaseFirstRequest!: () => void;
   const firstRequest = new Promise<void>((resolve) => {
@@ -249,7 +283,7 @@ test('booking details lists payments recorded for that guest', async ({ page }) 
   await expect(alexCard.getByText('$450.00')).toBeVisible();
   await alexCard.getByRole('button', { name: 'View details' }).click();
   const payments = page.getByRole('region', { name: 'Payments' });
-  await expect(payments.getByText('$450.00 received · 2 payments')).toBeVisible();
+  await expect(payments.getByText('$450.00 received in 2 payments')).toBeVisible();
   await expect(payments.getByText('Jun 1, 2027')).toBeVisible();
   await expect(payments.getByText('$300.00')).toBeVisible();
   await expect(payments.getByText('May 20, 2027')).toBeVisible();

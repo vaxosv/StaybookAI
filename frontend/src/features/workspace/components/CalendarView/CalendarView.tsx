@@ -1,11 +1,9 @@
-import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import type { Workspace } from '../../hooks/use-workspace';
 import styles from './CalendarView.module.css';
 
 export function CalendarView({ workspace }: { workspace: Workspace }) {
-  const { today, overview, setTab, showBooking, name, month, setMonth, monthStart, days, active } = workspace;
-  const [filter, setFilter] = useState<number | null>(null);
+  const { today, overview, setTab, showBooking, name, month, setMonth, monthStart, days, active, filter, setFilter } = workspace;
   const groups = [
     ['Arrival', overview.arrivals],
     ['Departure', overview.departures],
@@ -65,12 +63,19 @@ export function CalendarView({ workspace }: { workspace: Workspace }) {
               <h3>{filter === null ? 'Bookings to review' : `${groups[filter][0]} bookings`}</h3>
               {rows.map((b) => (
                 <button key={b.id} className={styles.stayLine} onClick={() => showBooking(b)}>
-                  <span className={styles.stayIdentity}><strong>{b.guest}</strong><span>{name(b.propertyId)} · {b.checkIn} – {b.checkOut}</span></span>
-                  <span className={styles.stayReason}>
+                  <span className={styles.stayIdentity}>
+                    <strong>{b.guest}</strong>
+                    <span className={styles.stayMeta}>
+                      <span>{name(b.propertyId)}</span>
+                      <span>{b.checkIn} – {b.checkOut}</span>
+                    </span>
+                  </span>
+                  <span className={styles.stayReasons}>
                     {groups
                       .filter(([, stays]) => stays.includes(b))
-                      .map(([label]) => label)
-                      .join(' · ')}
+                      .map(([label]) => (
+                        <span key={label} className={styles.stayReason}>{label}</span>
+                      ))}
                   </span>
                 </button>
               ))}
@@ -120,8 +125,8 @@ export function CalendarView({ workspace }: { workspace: Workspace }) {
                       <button
                         key={b.id}
                         onClick={() => showBooking(b)}
-                        title={name(b.propertyId) + ' · ' + b.guest}
-                        aria-label={b.guest + ' · ' + name(b.propertyId) + ' · ' + day}
+                        title={`${name(b.propertyId)}, ${b.guest}`}
+                        aria-label={`${b.guest}, ${name(b.propertyId)}, ${day}`}
                       >
                         {name(b.propertyId)}
                       </button>

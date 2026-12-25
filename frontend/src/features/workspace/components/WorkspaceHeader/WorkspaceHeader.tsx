@@ -7,7 +7,7 @@ import {
   LayoutDashboard,
   ReceiptText,
   ChartColumn,
-  Sparkles,
+  MessageSquareText,
   CircleHelp,
   CircleUserRound,
   Crown,
@@ -22,7 +22,7 @@ import styles from './WorkspaceHeader.module.css';
 const tabs = {
   calendar: CalendarDays,
   bookings: BookOpen,
-  assistant: Sparkles,
+  assistant: MessageSquareText,
   expenses: ReceiptText,
   reports: ChartColumn,
 };

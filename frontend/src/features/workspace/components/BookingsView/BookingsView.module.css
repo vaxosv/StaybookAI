@@ -34,9 +34,8 @@
 .bookingCard + .bookingCard { border-top: 1px solid #e7e8ec; }
 .bookingTop { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .guestInfo { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.guestIcon { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 12px; color: #bc4709; background: #fff0e8; }
 .guestInfo h3 { margin: 0 0 4px; font-size: 16px; overflow-wrap: anywhere; }
-.guestInfo p { display: flex; align-items: center; gap: 5px; margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+.guestInfo p { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 0; font-size: 13px; overflow-wrap: anywhere; }
 .stayDetails { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; padding: 0 0 16px; }
 .stayDetails > div { display: grid; gap: 6px; min-width: 0; }
 .stayDetails span { display: inline-flex; align-items: center; gap: 5px; color: #626774; font-size: 12px; }
@@ -47,7 +46,6 @@
 .bookingActions .secondaryAction { color: #181a22; background: #f6f7f9; border-color: #f6f7f9; }
 .bookingActions .cancelAction { color: #a34323; background: #fff5f1; border-color: #fff5f1; }
 .emptyState { display: grid; justify-items: center; text-align: center; padding: 48px 20px; background: #fff; }
-.emptyState .guestIcon { margin-bottom: 14px; }
 .emptyState p { margin: 8px 0 18px; font-size: 14px; }
 .emptyState button { display: inline-flex; align-items: center; gap: 7px; }
 @media (max-width: 600px) {
@@ -99,16 +97,6 @@
   box-shadow: 0 20px 60px #181a2233;
 }
 .confirmDialog::backdrop { background: #181a2273; }
-.confirmIcon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-bottom: 18px;
-  border-radius: 13px;
-  color: #ad4006;
-  background: #fff0e8;
-}
 .confirmDialog h2 { margin: 0 0 10px; font-size: 21px; }
 .confirmDialog p { margin: 0; color: #626774; line-height: 1.55; overflow-wrap: anywhere; }
 .confirmDialog p strong { color: #181a22; }
@@ -128,16 +116,15 @@
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  margin-top: 20px;
 }
 .detailHeading h2 {
-  margin: 4px 0;
+  margin: 0 0 4px;
   font-size: 24px;
 }
 .detailHeading p {
   margin: 0;
 }
-.detailEyebrow, .detailGrid dt {
+.detailGrid dt {
   color: #626774;
   font-size: 12px;
   font-weight: 600;

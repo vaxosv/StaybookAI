@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { X } from 'lucide-react';
 import type { Session } from '../../../../shared/types/models';
 import type { DialogPage } from '../../hooks/use-account';
 import styles from './AccountDialog.module.css';
@@ -38,7 +39,7 @@ export function AccountDialog({
     >
       <div className={styles.panel}>
         <button className={`${styles.quiet} ${styles.exit}`} aria-label="Close" onClick={close}>
-          ×
+          <X size={18} />
         </button>
         {page === 'profile' && (
           <>
@@ -51,9 +52,8 @@ export function AccountDialog({
             )}
             <p>
               {session?.preview
-                ? 'You’re running the app locally without Google sign-in.'
-                : 'Signed in with Google.'}{' '}
-              Sign out to clear your session.
+                ? 'Running locally without Google sign-in.'
+                : 'Signed in with Google.'}
             </p>
             <button className={styles.option} disabled={pending} onClick={logout}>
               Sign out

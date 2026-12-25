@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, CircleAlert, Plus, Search } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import type { Workspace } from '../../hooks/use-workspace';
 import type { Booking } from '../../types/models';
 import { request, dollars } from '../../services/client';
@@ -73,14 +73,16 @@ export function BookingList({ workspace }: { workspace: Workspace }) {
                 <div>
                   <h3>{b.guest}</h3>
                   <p>
-                    {name(b.propertyId)} ·{' '}
-                    {b.canceled
-                      ? 'Canceled'
-                      : b.paymentStatus === 'partial'
-                        ? 'Partially paid'
-                        : b.paymentStatus === 'paid'
-                          ? 'Paid'
-                          : 'Unpaid'}
+                    <span>{name(b.propertyId)}</span>
+                    <span>
+                      {b.canceled
+                        ? 'Canceled'
+                        : b.paymentStatus === 'partial'
+                          ? 'Partially paid'
+                          : b.paymentStatus === 'paid'
+                            ? 'Paid'
+                            : 'Unpaid'}
+                    </span>
                   </p>
                 </div>
               </div>
@@ -125,9 +127,6 @@ export function BookingList({ workspace }: { workspace: Workspace }) {
         ))}
         {!records.bookings.length && (
           <div className={styles.emptyState}>
-            <span className={styles.guestIcon}>
-              <BookOpen size={21} />
-            </span>
             <strong>No bookings yet</strong>
             <p>Your guest stays will appear here.</p>
             <button onClick={addBooking}>
@@ -137,9 +136,6 @@ export function BookingList({ workspace }: { workspace: Workspace }) {
         )}
         {records.bookings.length > 0 && filteredBookings.length === 0 && (
           <div className={styles.emptyState}>
-            <span className={styles.guestIcon}>
-              <Search size={21} />
-            </span>
             <strong>No bookings found</strong>
             <p>Try another guest or apartment name.</p>
           </div>
@@ -154,9 +150,6 @@ export function BookingList({ workspace }: { workspace: Workspace }) {
       >
         {bookingToCancel && (
           <>
-            <span className={styles.confirmIcon}>
-              <CircleAlert size={22} />
-            </span>
             <h2 id="cancel-booking-title">Cancel this booking?</h2>
             <p id="cancel-booking-description">
               Cancel the stay for <strong>{bookingToCancel.guest}</strong> at{' '}
