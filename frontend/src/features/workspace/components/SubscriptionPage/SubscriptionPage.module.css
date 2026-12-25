@@ -1,11 +1,11 @@
 .page {
-  max-width: 900px;
+  max-width: 620px;
   margin: auto;
-  padding-bottom: 72px;
+  padding-bottom: 96px;
 }
 
 .heading {
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .heading h2 {
@@ -19,98 +19,70 @@
   font-size: 14px;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  align-items: stretch;
-}
-
-.planCard {
-  display: grid;
-  gap: 14px;
-  align-content: start;
+.card {
   margin-bottom: 0;
   padding: 24px;
   text-align: left;
 }
 
-.planTop {
+.cardActive {
+  border-color: #e9c7b4;
+  box-shadow: 0 8px 24px #e4580a12;
+}
+
+.row {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 16px;
   flex-wrap: wrap;
 }
 
-.planTop h3 {
+.label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: #626774;
+}
+
+.row h3 {
   margin: 0;
   font-size: 20px;
   line-height: 1.25;
   letter-spacing: -0.4px;
 }
 
-.badgeActive {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border-radius: 999px;
-  padding: 6px 12px;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-  color: #2c6e2f;
-  background: #e8f5e9;
+.limit {
+  text-align: right;
 }
 
-.metric {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-top: 2px;
-}
-
-.metric strong {
-  font-size: 44px;
+.limit strong {
+  display: block;
+  font-size: 40px;
   line-height: 1;
-  letter-spacing: -1.6px;
+  letter-spacing: -1.4px;
   color: #e4580a;
 }
 
-.metric span {
-  font-size: 13px;
-  color: #626774;
-}
-
-.usage {
-  display: grid;
-  gap: 6px;
+.limit span {
   font-size: 12px;
   color: #626774;
 }
 
-.track {
-  height: 7px;
-  border-radius: 999px;
-  background: #f2ebe6;
-  overflow: hidden;
-}
-
-.track i {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: #e4580a;
-}
-
 .status {
-  margin: 0;
+  margin: 14px 0 0;
   font-size: 14px;
   line-height: 1.55;
 }
 
+.usageLine {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #626774;
+}
+
 .error {
-  margin: 0;
+  margin: 12px 0 0;
   padding: 10px 12px;
   border-radius: 8px;
   background: #fff0e8;
@@ -122,11 +94,13 @@
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
+  margin-top: 18px;
 }
 
 .primaryButton,
 .secondaryButton {
-  min-height: 42px;
+  flex: 1 1 0;
+  min-height: 44px;
   padding: 10px 18px;
   border-radius: 10px;
   font-weight: 600;
@@ -143,124 +117,49 @@
 }
 
 .note {
-  margin: 0;
+  margin: 10px 0 0;
   font-size: 12px;
   line-height: 1.5;
   color: #858993;
 }
 
-.benefitsCard {
-  display: grid;
-  gap: 14px;
-  align-content: start;
-  margin-bottom: 0;
-  padding: 24px;
-  text-align: left;
+.divider {
+  border: 0;
+  border-top: 1px solid #ededf0;
+  margin: 20px 0 16px;
 }
 
-.benefitsCard h3,
-.tableCard h3 {
-  margin: 0;
-  font-size: 20px;
-  line-height: 1.25;
-  letter-spacing: -0.4px;
+.benefits h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
 }
 
-.tableCard h3 {
-  margin-bottom: 14px;
-}
-
-.benefits {
+.benefits ul {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 14px;
+  gap: 9px;
 }
 
 .benefits li {
   display: flex;
-  gap: 11px;
+  gap: 10px;
   align-items: flex-start;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #626774;
 }
 
 .check {
   flex: none;
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   margin-top: 1px;
   border-radius: 50%;
   background: #fff0e8;
-  color: #bc4709;
-}
-
-.benefits strong {
-  display: block;
-  margin-bottom: 2px;
-  font-size: 14px;
-}
-
-.benefits div > span {
-  display: block;
-  font-size: 13px;
-  line-height: 1.5;
-  color: #626774;
-}
-
-.tableCard {
-  margin-top: 16px;
-  margin-bottom: 0;
-  padding: 24px;
-}
-
-.tableWrap {
-  overflow-x: auto;
-  margin: 0 -4px;
-  padding: 0 4px;
-}
-
-.compareTable {
-  width: 100%;
-  min-width: 420px;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-.compareTable th,
-.compareTable td {
-  padding: 10px 12px;
-  text-align: left;
-  border-top: 1px solid #ededf0;
-}
-
-.compareTable thead th {
-  border-top: 0;
-  padding-top: 0;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #858993;
-}
-
-.compareTable tbody th {
-  font-weight: 600;
-  color: #181a22;
-}
-
-.compareTable td {
-  color: #626774;
-}
-
-.compareTable .subscriberCol {
-  background: #fff8f3;
-  color: #181a22;
-  font-weight: 600;
-}
-
-.compareTable thead .subscriberCol {
   color: #bc4709;
 }
 
@@ -315,21 +214,15 @@
 }
 
 @media (max-width: 860px) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
-
   .heading h2 {
     font-size: 24px;
   }
 
-  .planCard,
-  .benefitsCard,
-  .tableCard {
+  .card {
     padding: 18px;
   }
 
-  .metric strong {
-    font-size: 38px;
+  .limit strong {
+    font-size: 34px;
   }
 }
