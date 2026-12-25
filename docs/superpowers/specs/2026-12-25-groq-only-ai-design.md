@@ -90,26 +90,21 @@ Update the earlier cleanup design, implementation plan, and TODO so they no long
 
 ## Destructive migration
 
-Create `migrations/20261225150000_remove_non_groq_ai_usage.sql` with this exact logical operation:
+Create `migrations/20261225150000_remove_non_groq_ai_usage.sql` with this logical operation (implemented as two ordered statements because the test database emulator cannot execute data-modifying CTEs):
 
 ```sql
-WITH removed_requests AS (
-  DELETE FROM public.staybook_ai_generations
-  WHERE requested_model NOT LIKE 'groq:%'
-  RETURNING request_id
-)
-DELETE FROM public.staybook_ai_requests r
-USING removed_requests removed
-WHERE r.id = removed.request_id
-  AND NOT EXISTS (
-    SELECT 1 FROM public.staybook_ai_generations g
-    WHERE g.request_id = r.id
-  );
+DELETE FROM public.staybook_ai_generations
+WHERE requested_model NOT LIKE 'groq:%';
+
+DELETE FROM public.staybook_ai_requests
+WHERE id NOT IN (
+  SELECT request_id FROM public.staybook_ai_generations
+);
 ```
 
 The non-Groq predicate is intentional: OpenRouter was the only other supported provider, and current Groq rows use the `groq:` prefix. It also removes older non-Groq identifiers rather than leaving retired provider history behind.
 
-Deleting generations first satisfies the foreign key. The `NOT EXISTS` guard prevents deletion of a parent request that still has any generation, including a Groq generation in a mixed historical request. No tables, columns, indexes, constraints, or grants change. `staybook_ai_control.enabled` remains unchanged; migration does not automatically re-enable AI.
+Deleting generations first satisfies the foreign key. `Staybook` requests are always created with a generation transactionally, so removing parents with no remaining generation deletes only requests emptied by this migration and preserves every request that still has any generation, including a Groq generation in a mixed historical request. No tables, columns, indexes, constraints, or grants change. `staybook_ai_control.enabled` remains unchanged; migration does not automatically re-enable AI.
 
 This migration is irreversible through ordinary application rollback. Restoring deleted rows requires the verified backup or point-in-time recovery. Backups are not edited by this work.
 

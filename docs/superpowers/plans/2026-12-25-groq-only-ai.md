@@ -143,9 +143,9 @@ Run: `cd backend && node --test -r ts-node/register test/non-groq-usage-migratio
 
 Expected: FAIL because the migration file does not exist.
 
-- [ ] **Step 3: Implement the exact migration from the design**
+- [ ] **Step 3: Implement the migration behavior from the design**
 
-Use the reviewed data-modifying CTE: delete generations with `requested_model NOT LIKE 'groq:%'` and return their `request_id`, then delete matching parent requests only when `NOT EXISTS` any remaining generation. Add no schema or gate changes.
+Use two ordered deletes: delete generations with `requested_model NOT LIKE 'groq:%'`, then delete parent requests with no remaining generation (`id NOT IN (SELECT request_id FROM ...)`). This preserves the reviewed behavior while remaining executable in the `pg-mem` test fixture. Add no schema or gate changes.
 
 - [ ] **Step 4: Run the migration test and confirm it passes**
 
@@ -156,7 +156,7 @@ Expected: PASS, including the mixed-parent case and SQL parser check.
 - [ ] **Step 5: Commit the migration and its regression test**
 
 ```bash
-git add migrations/20261225150000_remove_non_groq_ai_usage.sql backend/test/non-groq-usage-migration.test.ts
+git add migrations/20261225150000_remove_non_groq_ai_usage.sql backend/test/non-groq-usage-migration.test.ts docs/superpowers/specs/2026-12-25-groq-only-ai-design.md docs/superpowers/plans/2026-12-25-groq-only-ai.md
 git commit -m "feat: remove non-Groq AI accounting"
 ```
 
