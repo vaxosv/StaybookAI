@@ -136,7 +136,7 @@
 .emailStatus { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; min-height: 24px; }
 .verified { color: #626774; font-size: 13px; }
 .unverified { color: #a34323; font-size: 13px; font-weight: 600; }
-.resendButton { min-height: 32px; padding: 4px 0; border: 0; background: transparent; color: #ad4006; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.resendButton { min-height: 44px; padding: 4px 0; border: 0; background: transparent; color: #ad4006; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .settingsPage .resendButton:hover,
 .settingsPage .resendButton:active { background: transparent; }
 .emailNotice { margin: 0; color: #343944; font-size: 13px; }

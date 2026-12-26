@@ -68,8 +68,11 @@ test('owner without email saves one in Settings, resends, and sees privacy inlin
   await expect(page.getByText('Check your inbox to verify this address.')).toBeVisible();
   await expect(page.getByText('Not verified', { exact: true })).toBeVisible();
   await expect(save).toBeDisabled();
+  const resend = page.getByRole('button', { name: 'Resend link', exact: true });
+  const box = await resend.boundingBox();
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
 
-  await page.getByRole('button', { name: 'Resend link', exact: true }).click();
+  await resend.click();
   await expect.poll(() => posts.length).toBe(2);
   expect(posts[1].path).toBe('/api/account/email/resend');
   await expect(page.getByText('Verification email sent.')).toBeVisible();
@@ -110,6 +113,26 @@ test('unavailable email delivery disables the form with a clear note', async ({ 
   await expect(page.getByLabel('Email address', { exact: true })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Save email', exact: true })).toBeDisabled();
   await expect(page.getByText('Email verification is unavailable right now.')).toBeVisible();
+});
+
+test('signed-in Settings picks up a verification completed on another device', async ({ page }) => {
+  let verified = false;
+  await page.route('**/api/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/api/session') {
+      return route.fulfill({ json: session({ email: 'owner@example.com', emailVerified: verified }) });
+    }
+    if (path === '/api/booking') return route.fulfill({ json: records });
+    if (path === '/api/booking/assistant/usage') {
+      return route.fulfill({ json: { used: 0, limit: 10, resets: 'UTC' } });
+    }
+    return route.fulfill({ status: 404, json: { message: 'Not found' } });
+  });
+  await page.goto('/settings');
+  await expect(page.getByText('Not verified', { exact: true })).toBeVisible();
+  verified = true;
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(page.getByText('Verified', { exact: true })).toBeVisible();
 });
 
 test('verification link works signed out and submits the token once', async ({ page }) => {

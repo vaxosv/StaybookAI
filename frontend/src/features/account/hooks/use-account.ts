@@ -84,14 +84,16 @@ export function useAccount() {
     initialize();
   }, [initialize]);
   useEffect(() => {
-    if (!session?.name || !session.firebase) return;
+    if (!session?.name) return;
     let checking = false;
     const restore = async () => {
       if (checking || busy.current || document.visibilityState !== 'visible') return;
       checking = true;
       try {
         const current = await api.session();
-        if (!current.name && current.firebase) {
+        if (current.name) {
+          setSession(current);
+        } else if (current.firebase) {
           const auth = firebaseAuth(current.firebase);
           await auth.authStateReady();
           if (auth.currentUser) {

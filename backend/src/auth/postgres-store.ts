@@ -139,14 +139,25 @@ export class PostgresStore {
   async verifyEmail(token: string, now = Date.now()): Promise<{ email: string; emailVerified: true } | null> {
     const hash = hashVerificationToken(token);
     return this.transaction(async (client) => {
+      // Acquire locks in the same user -> verification order as save/resend to avoid deadlocks.
+      const lookup = await client.query<{ user_id: string }>(
+        'SELECT user_id FROM staybook_email_verifications WHERE token_hash=$1',
+        [hash],
+      );
+      const userId = lookup.rows[0]?.user_id;
+      if (!userId) return null;
+      const user = await client.query<{ email: string | null }>(
+        'SELECT email FROM staybook_users WHERE id=$1 FOR UPDATE',
+        [userId],
+      );
+      if (!user.rowCount) return null;
       const verification = await client.query<{ user_id: string; email: string; expires_at: string | number; consumed_at: string | number | null }>(
         'SELECT user_id, email, expires_at, consumed_at FROM staybook_email_verifications WHERE token_hash=$1 FOR UPDATE',
         [hash],
       );
       const row = verification.rows[0];
-      if (!row || row.consumed_at !== null || Number(row.expires_at) <= now) return null;
-      const user = await client.query<{ email: string | null }>('SELECT email FROM staybook_users WHERE id=$1', [row.user_id]);
-      if (!user.rowCount || user.rows[0].email !== row.email) return null;
+      if (!row || row.user_id !== userId || row.consumed_at !== null || Number(row.expires_at) <= now) return null;
+      if (user.rows[0].email !== row.email) return null;
       await client.query('UPDATE staybook_email_verifications SET consumed_at=$1 WHERE token_hash=$2', [now, hash]);
       await client.query('UPDATE staybook_users SET email_verified_at=$1 WHERE id=$2', [now, row.user_id]);
       return { email: row.email, emailVerified: true as const };

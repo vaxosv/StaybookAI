@@ -148,3 +148,28 @@ test('a failed provider send rolls back email, token and limits', async (t) => {
   await assert.rejects(store.resendEmailVerification('google:owner', failing, start + 60_000), /Resend failed/);
   assert.deepEqual(await store.verifyEmail(sent[0].token, start + 60_001), { email: 'new@example.com', emailVerified: true });
 });
+
+test('verification locks the user row before the verification row like save and resend', async (t) => {
+  const pool = testPool();
+  t.after(() => pool.end());
+  const store = new PostgresStore(pool);
+  await store.login('local', 'Local guest');
+  const { sent, send } = captureTokens();
+  await store.updateEmail('local', 'owner@example.com', send, start);
+  const statements: string[] = [];
+  const originalConnect = pool.connect.bind(pool);
+  (pool as unknown as { connect: () => Promise<import('pg').PoolClient> }).connect = async () => {
+    const client = await originalConnect();
+    const originalQuery = client.query.bind(client);
+    (client as unknown as { query: (...args: unknown[]) => unknown }).query = (...args: unknown[]) => {
+      statements.push(String(args[0]));
+      return originalQuery(...(args as Parameters<typeof originalQuery>));
+    };
+    return client;
+  };
+  assert.deepEqual(await store.verifyEmail(sent[0].token, start + 1000), { email: 'owner@example.com', emailVerified: true });
+  const userLock = statements.findIndex((sql) => /FROM staybook_users WHERE id=\$1 FOR UPDATE/.test(sql));
+  const verificationLock = statements.findIndex((sql) => /FROM staybook_email_verifications WHERE token_hash=\$1 FOR UPDATE/.test(sql));
+  assert.ok(userLock >= 0, `expected a user row lock: ${JSON.stringify(statements)}`);
+  assert.ok(verificationLock > userLock, `expected the user lock before the verification lock: ${JSON.stringify(statements)}`);
+});
