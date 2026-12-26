@@ -4,6 +4,13 @@ import type { Workspace } from '../../hooks/use-workspace';
 import { request, dollars } from '../../services/client';
 import styles from './ExpensesView.module.css';
 
+function displayDate(value: string) {
+  const date = new Date(`${value}T12:00:00`);
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
 export function ExpensesView({ workspace }: { workspace: Workspace }) {
   const { records, run, busy, name } = workspace;
   const [expense, setExpense] = useState<{
@@ -107,7 +114,7 @@ export function ExpensesView({ workspace }: { workspace: Workspace }) {
           Add expense
         </button>
       </div>
-      <dl className={styles.summary} aria-label="All-time financial summary">
+      <dl className={`card ${styles.summary}`} aria-label="All-time financial summary">
         <div><dt>Total expenses</dt><dd>{dollars(totalExpenses)}</dd></div>
         <div><dt>Cash received less expenses</dt><dd>{dollars(cashReceived - totalExpenses)}</dd></div>
       </dl>
@@ -123,7 +130,7 @@ export function ExpensesView({ workspace }: { workspace: Workspace }) {
             <div className={styles.itemDetails}>
               <strong>{x.description}</strong>
               <p>
-                <span>{x.date}</span>
+                <time dateTime={x.date}>{displayDate(x.date)}</time>
                 <span>{x.propertyId ? name(x.propertyId) : 'General'}</span>
               </p>
             </div>

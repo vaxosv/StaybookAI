@@ -35,17 +35,20 @@ export function ReportsView({ workspace }: { workspace: Workspace }) {
       {reportFrom > reportTo ? (
         <p className="alert" role="alert">The end date must be after the start date.</p>
       ) : (
-        <section aria-label="Report summary" className={styles.metrics}>
-          {metrics.map(({ label, amount }) => (
-            <div className={styles.metric} key={label}>
-              <span>{label}</span>
-              <strong>{dollars(amount)}</strong>
-            </div>
-          ))}
+        <section className={styles.metricsBlock} aria-label="Report summary">
+          <h3>Selected period</h3>
+          <div className={`card ${styles.metrics}`}>
+            {metrics.map(({ label, amount }) => (
+              <div className={styles.metric} key={label}>
+                <span>{label}</span>
+                <strong>{dollars(amount)}</strong>
+              </div>
+            ))}
+          </div>
         </section>
       )}
-      <section className={`card ${styles.totals}`}>
-        <h3>All-time overview</h3>
+      <section className={`card ${styles.totals}`} aria-labelledby="all-time-title">
+        <h3 id="all-time-title">All-time overview</h3>
         <dl>
           {totals.map(([label, amount]) => <div key={label}><dt>{label}</dt><dd>{amount}</dd></div>)}
         </dl>
