@@ -15,18 +15,37 @@ type PostgresSubscription = z.infer<typeof subscriptionSchema>;
 export class PostgresStore {
   constructor(private readonly pool: Pool) {}
 
-  async login(id: string, name: string) {
+  async login(id: string, name: string, email?: string) {
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN');
       const now = Date.now();
-      await client.query('INSERT INTO staybook_users(id,name,last_login) VALUES($1,$2,$3) ON CONFLICT(id) DO UPDATE SET name=excluded.name,last_login=excluded.last_login', [id, name, now]);
+      const address = email?.trim().toLowerCase() || null;
+      await client.query(
+        `INSERT INTO staybook_users(id,name,last_login,email,email_verified_at) VALUES($1,$2,$3,$4,$5)
+         ON CONFLICT(id) DO UPDATE SET
+           name=excluded.name,
+           last_login=excluded.last_login,
+           email=CASE WHEN staybook_users.email IS NULL THEN excluded.email ELSE staybook_users.email END,
+           email_verified_at=CASE WHEN staybook_users.email IS NULL THEN excluded.email_verified_at ELSE staybook_users.email_verified_at END`,
+        [id, name, now, address, address ? now : null],
+      );
       if (id.startsWith('google:')) await client.query('INSERT INTO staybook_subscriptions(user_id,updated_at) VALUES($1,$2) ON CONFLICT(user_id) DO NOTHING', [id, now]);
       await client.query('COMMIT');
     } catch (error) {
       await client.query('ROLLBACK');
       throw error;
     } finally { client.release(); }
+  }
+
+  async accountEmail(userId: string): Promise<{ email: string | null; emailVerified: boolean }> {
+    const result = await this.pool.query<{ email: string | null; emailVerifiedAt: string | number | null }>(
+      'SELECT email, email_verified_at AS "emailVerifiedAt" FROM staybook_users WHERE id=$1',
+      [userId],
+    );
+    const row = result.rows[0];
+    if (!row || !row.email) return { email: null, emailVerified: false };
+    return { email: row.email, emailVerified: row.emailVerifiedAt !== null && row.emailVerifiedAt !== undefined };
   }
 
   async subscription(userId: string): Promise<PostgresSubscription | null> {

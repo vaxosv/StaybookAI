@@ -21,6 +21,8 @@ function claims(): DecodedIdToken {
     exp: now + 3600,
     iat: now,
     name: 'A user',
+    email: 'owner@example.com',
+    email_verified: true,
     firebase: { sign_in_provider: 'google.com', identities: { 'google.com': ['original-google-id'] } },
   };
 }
@@ -32,8 +34,18 @@ test('a verified Firebase Google login keeps the existing Google subscription ke
     return claims();
   });
   const account = await lastValueFrom(verifyFirebaseGoogle$('firebase-id-token'));
-  assert.deepEqual(account, { id: 'google:original-google-id', name: 'A user' });
+  assert.deepEqual(account, { id: 'google:original-google-id', name: 'A user', email: 'owner@example.com' });
   assert.equal(verify.mock.callCount(), 1);
+});
+
+test('only a verified non-empty email claim is captured from Google sign-in', async () => {
+  const { googleAccount } = await provider;
+  const original = claims();
+  const { email: _email, email_verified: _verified, ...withoutEmail } = original;
+  assert.equal(googleAccount(withoutEmail as DecodedIdToken).email, undefined);
+  assert.equal(googleAccount({ ...original, email: '   ' }).email, undefined);
+  assert.equal(googleAccount({ ...original, email_verified: false }).email, undefined);
+  assert.equal(googleAccount({ ...original, email: '  Owner@Example.COM ' }).email, 'owner@example.com');
 });
 
 test('only Google logins with an unambiguous provider identity can open a session', async () => {

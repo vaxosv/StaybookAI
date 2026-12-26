@@ -44,6 +44,22 @@ test('PostgreSQL account store preserves a canceled subscription on later login'
   } finally { await pool.end(); }
 });
 
+test('login captures a verified Google email only when the account has none', async () => {
+  const { PostgresStore } = await import('../src/auth/postgres-store');
+  const { testPool } = await import('./postgres-fixture');
+  const pool = testPool();
+  try {
+    const store = new PostgresStore(pool);
+    assert.deepEqual(await store.accountEmail('google:missing'), { email: null, emailVerified: false });
+    await store.login('google:owner', 'Owner', 'Owner@Example.com');
+    assert.deepEqual(await store.accountEmail('google:owner'), { email: 'owner@example.com', emailVerified: true });
+    await store.login('google:owner', 'Owner renamed', 'other@example.com');
+    assert.deepEqual(await store.accountEmail('google:owner'), { email: 'owner@example.com', emailVerified: true });
+    await store.login('local', 'Local guest');
+    assert.deepEqual(await store.accountEmail('local'), { email: null, emailVerified: false });
+  } finally { await pool.end(); }
+});
+
 test('subscription helper accepts only an active, non-free, unexpired period', () => {
   const now = 1000;
   assert.equal(isSubscriptionActive({ plan: 'subscriber', status: 'active', periodEnd: 1001 }, now), true);
