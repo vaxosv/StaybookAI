@@ -10,6 +10,7 @@ test('migration and static repository queries parse as PostgreSQL', async () => 
   await parse(migration);
   await parse(readFileSync(resolve(__dirname, '../../migrations/20261226120000_paypal_sandbox_orders.sql'), 'utf8'));
   await parse(readFileSync(resolve(__dirname, '../../migrations/20261226140000_paypal_order_environment.sql'), 'utf8'));
+  await parse(readFileSync(resolve(__dirname, '../../migrations/20261227120000_user_email_verification.sql'), 'utf8'));
   let checked = 0;
   for (const name of ['auth/postgres-store.ts', 'auth/postgres-session-store.ts', 'booking/postgres-booking.store.ts', 'ai/session-operations.ts']) {
     const content = readFileSync(resolve(__dirname, '../src', name), 'utf8');

@@ -14,6 +14,8 @@ export function testPool(): Pool {
   db.public.none(paypal.split('ALTER TABLE')[0]);
   const paypalEnvironment = readFileSync(resolve(__dirname, '../../migrations/20261226140000_paypal_order_environment.sql'), 'utf8');
   db.public.none(paypalEnvironment);
+  const emailVerification = readFileSync(resolve(__dirname, '../../migrations/20261227120000_user_email_verification.sql'), 'utf8');
+  db.public.none(emailVerification.replace(/ALTER TABLE public\.staybook_email_verifications ENABLE ROW LEVEL SECURITY;/g, ''));
   const pg = db.adapters.createPg();
   return new pg.Pool() as unknown as Pool;
 }
