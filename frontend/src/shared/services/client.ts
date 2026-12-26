@@ -1,4 +1,4 @@
-import type { Session, Subscription } from '../types/models';
+import type { EmailActionResult, EmailState, Session, Subscription } from '../types/models';
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   let response: Response;
@@ -41,4 +41,7 @@ export const api = {
   createSubscriptionOrder: () => post<{ id: string }>('/api/subscription/paypal/orders', {}),
   captureSubscriptionOrder: (orderId: string) => post<{ completed: true }>('/api/subscription/paypal/capture', { orderId }),
   unsubscribe: () => post<Subscription>('/api/subscription/unsubscribe', {}),
+  saveEmail: (email: string) => post<EmailActionResult>('/api/account/email', { email }),
+  resendEmail: () => post<EmailActionResult>('/api/account/email/resend', {}),
+  verifyEmail: (token: string) => post<EmailState>('/api/account/email/verify', { token }),
 };
