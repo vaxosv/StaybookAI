@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
 
 type EmailSession = {
-  name: string;
+  name: string | null;
   preview: boolean;
   firebase: null;
   subscription: null;
-  sessionMarker: string;
+  sessionMarker: string | null;
   email: string | null;
   emailVerified: boolean;
   emailVerificationAvailable: boolean;
@@ -110,4 +110,69 @@ test('unavailable email delivery disables the form with a clear note', async ({ 
   await expect(page.getByLabel('Email address', { exact: true })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Save email', exact: true })).toBeDisabled();
   await expect(page.getByText('Email verification is unavailable right now.')).toBeVisible();
+});
+
+test('verification link works signed out and submits the token once', async ({ page }) => {
+  const token = 'T'.repeat(43);
+  const posts: Array<{ path: string; body: unknown }> = [];
+  await page.route('**/api/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/api/session') {
+      return route.fulfill({ json: session({ name: null, preview: false, sessionMarker: null }) });
+    }
+    if (path === '/api/account/email/verify') {
+      posts.push({ path, body: route.request().postDataJSON() });
+      return route.fulfill({ json: { email: 'owner@example.com', emailVerified: true } });
+    }
+    return route.fulfill({ status: 404, json: { message: 'Not found' } });
+  });
+  await page.goto(`/verify-email?token=${token}`);
+  await expect(page.getByRole('heading', { name: 'Email verified', exact: true })).toBeVisible();
+  await expect(page.getByText('owner@example.com is verified.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Continue to Staybook', exact: true })).toHaveAttribute('href', '/');
+  await expect.poll(() => posts.length).toBe(1);
+  expect(posts[0]).toEqual({ path: '/api/account/email/verify', body: { token } });
+});
+
+test('verification refreshes a signed-in session and returns to Settings', async ({ page }) => {
+  const token = 'S'.repeat(43);
+  let current = session({ email: 'owner@example.com', emailVerified: false });
+  await page.route('**/api/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/api/session') return route.fulfill({ json: current });
+    if (path === '/api/booking') return route.fulfill({ json: records });
+    if (path === '/api/booking/assistant/usage') {
+      return route.fulfill({ json: { used: 0, limit: 10, resets: 'UTC' } });
+    }
+    if (path === '/api/account/email/verify') {
+      current = { ...current, emailVerified: true };
+      return route.fulfill({ json: { email: 'owner@example.com', emailVerified: true } });
+    }
+    return route.fulfill({ status: 404, json: { message: 'Not found' } });
+  });
+  await page.goto(`/verify-email?token=${token}`);
+  await expect(page.getByRole('heading', { name: 'Email verified', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Continue to Staybook', exact: true }).click();
+  await expect(page).toHaveURL(/\/settings$/);
+  await expect(page.getByText('Verified', { exact: true })).toBeVisible();
+});
+
+test('invalid or expired verification links show a clear error', async ({ page }) => {
+  const posts: unknown[] = [];
+  await page.route('**/api/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/api/session') {
+      return route.fulfill({ json: session({ name: null, preview: false, sessionMarker: null }) });
+    }
+    if (path === '/api/account/email/verify') {
+      posts.push(route.request().postDataJSON());
+      return route.fulfill({ status: 400, json: { message: 'This verification link is invalid or has expired.' } });
+    }
+    return route.fulfill({ status: 404, json: { message: 'Not found' } });
+  });
+  await page.goto('/verify-email?token=expired');
+  await expect(page.getByRole('heading', { name: 'Verify email', exact: true })).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveText('This verification link is invalid or has expired.');
+  await expect(page.getByRole('link', { name: 'Back to Staybook', exact: true })).toHaveAttribute('href', '/');
+  expect(posts).toEqual([{ token: 'expired' }]);
 });

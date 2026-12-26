@@ -9,3 +9,5 @@ export const paths = {
   settings: '/settings',
   reports: '/reports',
 } as const;
+
+export const verifyEmailPath = '/verify-email';
