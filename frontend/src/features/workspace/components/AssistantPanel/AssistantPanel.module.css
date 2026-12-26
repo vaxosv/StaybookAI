@@ -10,7 +10,9 @@
 .assistantHeading h2 {
   margin: 3px 0 0;
 }
-.backButton, 
+.backButton {
+  display: none;
+}
 .desktopClose {
   margin-left: auto;
   padding: 6px;
@@ -177,6 +179,7 @@
   .backButton {
     display: inline-flex;
     align-items: center;
+    margin-left: 0;
     padding: 8px;
     border: 0;
     background: transparent;
