@@ -38,6 +38,7 @@ export const api = {
   startPreview: () => post<Session>('/api/auth/local', {}),
   signIn: (idToken: string) => post<Session>('/api/auth/google', { idToken }),
   signOut: () => post<Session>('/api/auth/logout', {}),
-  subscribe: () => post<Subscription>('/api/subscription/subscribe', {}),
+  createSubscriptionOrder: () => post<{ id: string }>('/api/subscription/paypal/orders', {}),
+  captureSubscriptionOrder: (orderId: string) => post<{ completed: true }>('/api/subscription/paypal/capture', { orderId }),
   unsubscribe: () => post<Subscription>('/api/subscription/unsubscribe', {}),
 };

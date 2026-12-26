@@ -1,58 +1,57 @@
 # Staybook
 
-A work-in-progress private apartment booking manager built with React and NestJS. Owners sign in with Google, manage properties, reservations and expenses, and can use the built-in AI assistant. See [the product plan](BOOKING_PROJECT_PLAN.md).
+Staybook is a private, mobile-first apartment booking manager for independent property owners and small hosts. It brings apartments, reservations, guest details, payments, expenses and reports into one simple workspace, with an AI assistant that can answer questions and prepare changes for the owner to review and confirm.
 
-## Hosting and authentication
+It is designed for owners who currently manage bookings with spreadsheets, messages or disconnected calendars and want a focused tool that stays out of the way. Staybook is a work in progress, built as a full-stack web application on AWS Amplify Gen 3.
 
-Staybook is configured for AWS Amplify Gen 3. The React site and NestJS API share an HTTPS origin; the API uses the environment's managed PostgreSQL backend. Firebase Authentication provides Google sign-in. Add the deployed domain to Firebase Authentication's authorized domains before signing in.
+## What You Can Do
 
-The calendar includes a daily overview of arrivals and departures, and highlights upcoming stays with missing contact details or payment statuses other than paid. Select a stay to edit it. Upcoming covers today and the following seven days using the device’s local date.
+- **See the day at a glance:** Check arrivals, departures, unpaid stays and bookings missing contact details. The calendar shows which apartment is occupied and when.
+- **Manage apartments:** Add apartments with optional addresses and notes, such as parking or check-in instructions.
+- **Manage bookings and payments:** Create, edit and cancel reservations. Staybook prevents overlapping bookings for the same apartment, while still allowing one guest to check out on the day another checks in. Payment status is tracked separately from individual payments received.
+- **Track expenses:** Record costs by date and assign them to an apartment or leave them as general expenses.
+- **Review reports:** See booking value, payments received, expenses and cash received for any date range, plus all-time totals. Reports clearly separate booking value from cash flow.
+- **Ask the AI assistant:** Ask about availability, upcoming stays or finances, or ask it to draft a guest message. It can also prepare changes to bookings, apartments, payments and expenses. Every change is shown for review and only saved after the owner confirms it.
+- **Manage a subscription:** Active subscribers get a higher daily AI assistant limit. Checkout uses PayPal, and owners can return to the free plan at any time.
 
-Ask the assistant about reservations, availability and finances, or ask it to draft a guest message using apartment notes. Copy and review the draft yourself; the app does not send guest messages. Booking changes are shown for review before confirmation. AI answers and calculations are not independently verified, so check important figures against the records and reports.
+## Technologies
 
-Sessions are stored server-side in PostgreSQL and expire after one hour. Signing out clears the app session and the browser’s Google sign-in.
+- **Frontend:** React, React Router, TypeScript and Vite
+- **Backend:** NestJS and Express with TypeScript
+- **Database:** PostgreSQL with SQL migrations on AWS Amplify Gen 3
+- **Authentication:** Google sign-in through Firebase Authentication, with secure server-side sessions
+- **AI:** Groq, with optional Langfuse tracing for monitoring
+- **Payments:** PayPal Checkout in sandbox and live modes
+- **Hosting:** AWS Amplify Gen 3
+- **Testing:** Node test runner and Playwright
 
-The assistant uses Groq through a shared, server-managed connection with the fixed `openai/gpt-oss-20b` model. Usage is tracked per owner and daily limits apply. Each request sends the message and the owner's property, booking and expense records to Groq. Review proposed actions before confirming. Model responses can be incorrect; the server validates actions and checks booking conflicts.
+## How It Works
 
-PostgreSQL stores accounts, bookings, payments, expenses, and sessions. The one-time `backend/scripts/import-sqlite.cjs` script can import a SQLite backup into an empty migrated database; it must only be run once after a backup and authorization. Database migrations are in `migrations/`.
+Owners sign in with Google and get a private workspace containing only their own apartments, bookings, payments and expenses. The React frontend and NestJS backend are deployed together on AWS Amplify Gen 3, sharing one secure origin. Business data and sessions are stored in PostgreSQL.
 
-## Verification
+The AI assistant is managed by the server, so owners do not need their own AI account or API key. It answers using the owner's records, but only proposes changes: the server validates each proposal and the owner decides whether to confirm it. Guest messages are drafts that the owner sends separately.
 
-```sh
-npm --prefix backend run build
-npm --prefix frontend run build
-npm --prefix backend test
-```
+Subscription payments are handled by PayPal. Sandbox checkout is available for local testing, while live payments can be enabled only in a configured production environment.
 
-## Reporting
+## Getting Started
 
-Reports count full booking value on the check-in date, payments on their recorded dates, and expenses on their recorded dates. Cash received less expenses is a cash-flow measure, not accounting profit. Payment statuses are set separately from payment records.
+Staybook requires Node.js 22.13 or newer, npm and a PostgreSQL database configured for the Amplify Gen 3 environment.
 
-## Current limitations
+Install the backend and frontend dependencies, configure the backend environment file, and apply the database migrations. Then start the backend and frontend development servers. The frontend runs on localhost port 4200 and connects to the API on port 3000.
 
-Live Google sign-in and AI-provider access require verification with configured accounts. The free Amplify backend can pause when unused or when its plan limits are reached; monitor its availability and backups.
+For local testing without Google sign-in, local preview mode can create a guest session. A Groq API key enables the AI assistant, and PayPal sandbox credentials enable checkout. Production secrets should always be stored securely in Amplify rather than in the repository.
 
-## Shared AI configuration
+## Project Layout
 
-The backend uses the single server-only `GROQ_API_KEY` with the fixed Groq model `openai/gpt-oss-20b` and endpoint `https://api.groq.com/openai/v1/chat/completions`. There is no provider selection or automatic fallback. Store the key as an Amplify secret in each environment. Do not put the key into Git, browser variables or client-side code. `SESSION_SECRET` is also used to pseudonymize owner IDs in optional Langfuse traces.
+- `frontend/` — the React application and browser tests
+- `backend/` — the NestJS API, database logic, AI integration and tests
+- `migrations/` — database schema changes
+- `amplify.jsonc` — AWS Amplify Gen 3 build and deployment configuration
 
-The model can have token charges on Groq's paid plans, so use a confirmed Free plan if you require zero charges. Staybook does not verify plan billing or provider-side cost. Groq usage is tracked per user; cost remains unknown when Groq does not report it. Review Groq's data controls and applicable privacy and data-transfer requirements before sending real guest data.
+More detail is available in the [backend architecture](backend/ARCHITECTURE.md) and [frontend notes](frontend/README.md).
 
-Daily quotas reset at midnight UTC. `AI_OWNER_DAILY_LIMIT` defaults to 10, active subscribers get 1,000 requests per day (`AI_SUBSCRIBER_DAILY_LIMIT`), `AI_GLOBAL_DAILY_LIMIT` to 10000, and `AI_GLOBAL_MINUTE_LIMIT` to 10. These are conservative initial values and may be changed through server environment variables. They count reserved attempts, including failures. These local quotas are separate from any Groq account limits. A missing key, invalid quota configuration, disabled AI safety gate or provider failure makes the assistant unavailable without blocking manual booking management.
+## Current Scope
 
-Signed-in users can press Subscribe on the Subscription page (in the menu before Settings) to activate a 30-day subscription with no payment step, and Unsubscribe to return to the free plan immediately. While active they get the subscriber daily limit; after the period ends they return to the default daily limit.
+Staybook currently uses English and US dollars and focuses on owners entering records themselves. It does not include a public guest booking site, channel manager, external calendar sync, team workspaces or admin panel. Guest messages are drafts only.
 
-Optional Langfuse tracing is enabled when the backend has `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, and `LANGFUSE_BASE_URL` configured. Set the URL to your Langfuse deployment or the cloud region for your project; keep the secret key in your server's secret store. Traces include the task type, a pseudonymous owner identifier, model, token usage, reported cost, and outcome. They do not include prompts, booking data, or model output. Rotating `SESSION_SECRET` changes the pseudonymous identifiers. Without all three settings, tracing is disabled and AI requests continue normally. Buffered traces are flushed during graceful shutdown.
-
-Usage is stored in `staybook_ai_requests` and `staybook_ai_generations`. Null token or cost fields mean usage is unknown. Requests interrupted before the provider response may remain unresolved because a provider generation ID is not always available. There is no automated reconciliation process for Groq usage or costs; review unknown usage and the Groq account manually. The server disables new requests if the provider reports a nonzero cost by setting `staybook_ai_control.enabled` to false. Investigate the event and Groq account before an administrator resets that gate.
-
-To inspect usage in DataGrip while connected as an authorized database administrator, run the following read-only query. Unknown counts should be reviewed before interpreting the totals.
-
-```sql
-SELECT owner_id, count(*) AS attempts,
-       sum(input_tokens) AS input_tokens, sum(output_tokens) AS output_tokens,
-       sum(cost) AS reported_cost, count(*) FILTER (WHERE cost IS NULL) AS unknown_costs
-FROM public.staybook_ai_generations
-GROUP BY owner_id
-ORDER BY attempts DESC;
-```
+AI answers and calculations should be reviewed before important decisions, and assistant requests send workspace records to Groq. Live Google sign-in, Groq access and PayPal payments require configured accounts and separate verification. Reporting is practical for day-to-day hosting but is not accounting-grade financial reporting.

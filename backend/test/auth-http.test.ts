@@ -8,7 +8,7 @@ import session from 'express-session';
 import type { PostgresStore } from '../src/auth/postgres-store';
 
 test('local sign-in sets a session cookie and logout invalidates it over HTTP', async t => {
-  const keys = ['LOCAL_PREVIEW', 'APP_ORIGIN', 'FIREBASE_PROJECT_ID', 'FIREBASE_API_KEY', 'FIREBASE_AUTH_DOMAIN', 'FIREBASE_APP_ID'] as const;
+  const keys = ['LOCAL_PREVIEW', 'APP_ORIGIN', 'FIREBASE_PROJECT_ID', 'FIREBASE_API_KEY', 'FIREBASE_AUTH_DOMAIN', 'FIREBASE_APP_ID', 'PAYPAL_CLIENT_ID', 'PAYPAL_CLIENT_SECRET'] as const;
   const previous = new Map(keys.map(key => [key, process.env[key]]));
   t.after(() => {
     for (const [key, value] of previous) {
@@ -26,7 +26,6 @@ test('local sign-in sets a session cookie and logout invalidates it over HTTP', 
   const store = {
     login: async () => {},
     subscription: async () => subscription,
-    activateSubscription: async () => (subscription = { plan: 'subscriber', status: 'active', periodEnd: 1_800_000_000_000 }),
     deactivateSubscription: async () => (subscription = { plan: 'free', status: 'active', periodEnd: null }),
   } as unknown as PostgresStore;
   class AuthTestModule {}
@@ -46,13 +45,14 @@ test('local sign-in sets a session cookie and logout invalidates it over HTTP', 
   assert.equal((await login.json() as { name: string }).name, 'Local guest');
   const current = await fetch(`${base}/session`, { headers: { Cookie: cookie } });
   assert.equal((await current.json() as { name: string }).name, 'Local guest');
-  const anonymous = await fetch(`${base}/subscription/subscribe`, { method: 'POST' });
+  const anonymous = await fetch(`${base}/subscription/paypal/orders`, { method: 'POST' });
   assert.equal(anonymous.status, 401);
-  const subscribe = await fetch(`${base}/subscription/subscribe`, { method: 'POST', headers: { Cookie: cookie } });
-  assert.equal(subscribe.status, 201);
-  assert.deepEqual(await subscribe.json(), { plan: 'subscriber', status: 'active', periodEnd: 1_800_000_000_000 });
+  const subscribe = await fetch(`${base}/subscription/paypal/orders`, { method: 'POST', headers: { Cookie: cookie } });
+  assert.equal(subscribe.status, 503);
+  const bypass = await fetch(`${base}/subscription/subscribe`, { method: 'POST', headers: { Cookie: cookie } });
+  assert.equal(bypass.status, 404);
   const updated = await fetch(`${base}/session`, { headers: { Cookie: cookie } });
-  assert.deepEqual((await updated.json() as { subscription: unknown }).subscription, { plan: 'subscriber', status: 'active', periodEnd: 1_800_000_000_000 });
+  assert.equal((await updated.json() as { subscription: unknown }).subscription, null);
   const anonymousUnsubscribe = await fetch(`${base}/subscription/unsubscribe`, { method: 'POST' });
   assert.equal(anonymousUnsubscribe.status, 401);
   const unsubscribe = await fetch(`${base}/subscription/unsubscribe`, { method: 'POST', headers: { Cookie: cookie } });
@@ -64,6 +64,6 @@ test('local sign-in sets a session cookie and logout invalidates it over HTTP', 
   assert.equal(logout.status, 201);
   const after = await fetch(`${base}/session`, { headers: { Cookie: cookie } });
   assert.equal((await after.json() as { name: string | null }).name, null);
-  const afterLogout = await fetch(`${base}/subscription/subscribe`, { method: 'POST', headers: { Cookie: cookie } });
+  const afterLogout = await fetch(`${base}/subscription/paypal/orders`, { method: 'POST', headers: { Cookie: cookie } });
   assert.equal(afterLogout.status, 401);
 });

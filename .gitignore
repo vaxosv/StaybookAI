@@ -12,3 +12,9 @@ playwright-report/
 coverage/
 backend/public/
 backend/.amplify/
+
+.secrets/
+/amplify.local.json
+/docs/
+/BOOKING_PROJECT_PLAN.md
+/BUSINESS_PLAN.md

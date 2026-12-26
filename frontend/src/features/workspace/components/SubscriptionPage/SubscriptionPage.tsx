@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { api } from '../../../../shared/services/client';
 import type { Subscription } from '../../../../shared/types/models';
 import type { Workspace } from '../../hooks/use-workspace';
+import { PayPalCheckout } from './PayPalCheckout';
 import styles from './SubscriptionPage.module.css';
 
 function activeSubscription(subscription: Subscription | null | undefined) {
@@ -29,11 +31,18 @@ export function SubscriptionPage({ workspace }: { workspace: Workspace }) {
   const usage = workspace.usage;
   const limit = usage?.limit ?? null;
   const unlimited = Boolean(usage && limit === null);
-  const endDate = subscription?.periodEnd ? formatDate(subscription.periodEnd) : null;
-  const allowance = active ? '1,000' : '10';
+  const periodEnd = subscription?.periodEnd;
+  const showCheckout = !active && !unlimited;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [confirm, setConfirm] = useState<'subscribe' | 'unsubscribe' | null>(null);
+  const [confirm, setConfirm] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const paypal = account.session?.paypal;
+  const price = paypal && new Intl.NumberFormat(undefined, {
+    style: 'currency', currency: paypal.currency,
+  }).format(Number(paypal.amount));
+  const checkoutResult = params.get('paypal');
+  const orderId = checkoutResult === 'return' ? params.get('token') : null;
   const confirmRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -43,7 +52,7 @@ export function SubscriptionPage({ workspace }: { workspace: Workspace }) {
     if (!confirm && dialog.open) dialog.close();
   }, [confirm]);
 
-  async function changePlan(action: () => Promise<Subscription>) {
+  async function changePlan(action: () => Promise<unknown>) {
     if (busy) return;
     setBusy(true);
     setError('');
@@ -55,13 +64,18 @@ export function SubscriptionPage({ workspace }: { workspace: Workspace }) {
         /* The plan changed on the server; the next session refresh will catch up. */
       }
       await workspace.refreshUsage();
-      setConfirm(null);
+      setConfirm(false);
     } catch (err) {
-      setConfirm(null);
+      setConfirm(false);
       setError(err instanceof Error ? err.message : 'Could not update the subscription.');
     } finally {
       setBusy(false);
     }
+  }
+
+  async function refreshPlan() {
+    await account.refresh();
+    await workspace.refreshUsage();
   }
 
   return (
@@ -70,55 +84,72 @@ export function SubscriptionPage({ workspace }: { workspace: Workspace }) {
         <h2>Subscription</h2>
       </div>
 
-      <div className={`card ${styles.card} ${active ? styles.cardActive : ''}`}>
-        <div className={styles.row}>
-          <div>
-            <span className={styles.label}>Current plan</span>
-            <h3>{active ? 'Subscriber' : unlimited ? 'Unlimited' : 'Free'}</h3>
-          </div>
-          {!unlimited && (
-            <div className={styles.limit}>
-              <strong>{allowance}</strong>
-              <span>requests per day</span>
+      <div className={showCheckout ? styles.layout : styles.singlePlan}>
+        {showCheckout && (
+          <section className={`card ${styles.offer}`} aria-labelledby="subscriber-offer">
+            <h3 id="subscriber-offer">Subscriber</h3>
+            {paypal && (
+              <p className={styles.price}>
+                <strong>{price}</strong> <span>{paypal.currency} for 30 days</span>
+              </p>
+            )}
+            <p className={styles.benefit}>Higher daily AI assistant limit</p>
+
+            {paypal ? (
+              <div className={styles.checkout}>
+                {checkoutResult === 'cancel' && (
+                  <p role="status" className={styles.note}>PayPal checkout was canceled.</p>
+                )}
+                <PayPalCheckout
+                  clientId={paypal.clientId}
+                  mode={paypal.mode}
+                  returnOrderId={orderId}
+                  onCaptured={async () => {
+                    setParams({}, { replace: true });
+                    await refreshPlan();
+                  }}
+                />
+                <p className={styles.note}>{paypal.mode === 'sandbox' ? 'Sandbox payment. No real charge or automatic renewal.' : 'One-time payment. No automatic renewal.'}</p>
+              </div>
+            ) : (
+              <p className={styles.unavailable}>Checkout is currently unavailable.</p>
+            )}
+          </section>
+        )}
+
+        <section
+          className={showCheckout ? styles.planSummary : `card ${styles.activePlan}`}
+          aria-labelledby="current-subscription"
+        >
+          <h3 id="current-subscription">{active ? 'Subscriber' : unlimited ? 'Unlimited' : 'Free'}</h3>
+          {active && periodEnd && (
+            <p className={styles.status}>Active until <time dateTime={new Date(periodEnd).toISOString()}>{formatDate(periodEnd)}</time></p>
+          )}
+
+          {usage && limit !== null && (
+            <div className={styles.usage}>
+              <div className={styles.usageHeading}>
+                <span id="subscription-usage-label">AI requests today</span>
+                <p><strong>{usage.used.toLocaleString()}</strong> / <span>{limit.toLocaleString()}</span></p>
+              </div>
+              {limit > 0 && (
+                <meter
+                  aria-labelledby="subscription-usage-label"
+                  min={0}
+                  max={limit}
+                  value={Math.min(usage.used, limit)}
+                />
+              )}
             </div>
           )}
-        </div>
 
-        {active && endDate && <p className={styles.status}>Active until {endDate}</p>}
-
-        {usage && limit !== null && (
-          <p className={styles.usageLine}>
-            {usage.used} of {limit} used today
-          </p>
-        )}
-
-        {error && (
-          <p className={styles.error} role="alert">
-            {error}
-          </p>
-        )}
-
-        <div className={styles.actions}>
-          {active ? (
-            <button
-              className={styles.secondaryButton}
-              disabled={busy}
-              onClick={() => setConfirm('unsubscribe')}
-            >
+          {active && (
+            <button className={styles.secondaryButton} disabled={busy} onClick={() => setConfirm(true)}>
               Unsubscribe
             </button>
-          ) : !unlimited ? (
-            <button
-              className={`primary ${styles.primaryButton}`}
-              disabled={busy}
-              onClick={() => setConfirm('subscribe')}
-            >
-              Subscribe
-            </button>
-          ) : null}
-        </div>
-
-        {!active && !unlimited && <p className={styles.note}>No payment required.</p>}
+          )}
+          {error && <p className={styles.error} role="alert">{error}</p>}
+        </section>
       </div>
 
       {confirm && (
@@ -128,57 +159,31 @@ export function SubscriptionPage({ workspace }: { workspace: Workspace }) {
           aria-labelledby="subscription-confirm-title"
           onCancel={(event) => {
             if (busy) event.preventDefault();
-            else setConfirm(null);
+            else setConfirm(false);
           }}
           onClose={() => {
-            if (!confirmRef.current?.open) setConfirm(null);
+            if (!confirmRef.current?.open) setConfirm(false);
           }}
           onClick={(event) => {
-            if (event.target === event.currentTarget && !busy) setConfirm(null);
+            if (event.target === event.currentTarget && !busy) setConfirm(false);
           }}
         >
           <div className={styles.dialogPanel}>
-            <h2 id="subscription-confirm-title">
-              {confirm === 'unsubscribe' ? 'Unsubscribe?' : 'Start your subscription?'}
-            </h2>
-            {confirm === 'unsubscribe' ? (
-              <>
-                <p>
-                  You’ll return to the free plan immediately and get 10 AI assistant requests per
-                  day.
-                </p>
-                <div className={styles.dialogActions}>
-                  <button type="button" disabled={busy} onClick={() => setConfirm(null)}>
-                    Keep subscription
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.dangerButton}
-                    disabled={busy}
-                    onClick={() => void changePlan(() => api.unsubscribe())}
-                  >
-                    {busy ? 'Canceling…' : 'Unsubscribe'}
-                  </button>
-                </div>
-              </>
-            ) : (
-              <>
-                <p>You’ll get 1,000 AI assistant requests per day for 30 days.</p>
-                <div className={styles.dialogActions}>
-                  <button type="button" disabled={busy} onClick={() => setConfirm(null)}>
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    className="primary"
-                    disabled={busy}
-                    onClick={() => void changePlan(() => api.subscribe())}
-                  >
-                    {busy ? 'Activating…' : 'Subscribe'}
-                  </button>
-                </div>
-              </>
-            )}
+            <h2 id="subscription-confirm-title">Unsubscribe?</h2>
+            <p>You’ll return to the free plan immediately. Ending access does not issue a refund.</p>
+            <div className={styles.dialogActions}>
+              <button type="button" disabled={busy} onClick={() => setConfirm(false)}>
+                Keep subscription
+              </button>
+              <button
+                type="button"
+                className={styles.dangerButton}
+                disabled={busy}
+                onClick={() => void changePlan(() => api.unsubscribe())}
+              >
+                {busy ? 'Canceling…' : 'Unsubscribe'}
+              </button>
+            </div>
           </div>
         </dialog>
       )}

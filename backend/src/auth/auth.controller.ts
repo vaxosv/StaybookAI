@@ -7,6 +7,9 @@ import { SchemaPipe } from '../http/schema.pipe';
 import { SessionService } from './session.service';
 import { verifyFirebaseGoogle$ } from './providers/firebase';
 
+import { paypalOrderId } from './paypal';
+
+const captureOrder = z.strictObject({ orderId: paypalOrderId });
 const login = z.strictObject({ idToken: z.string().min(1).max(16384) });
 
 @Controller()
@@ -37,9 +40,14 @@ export class AuthController {
     );
   }
 
-  @Post('subscription/subscribe')
-  subscribe(@Req() request: Request) {
-    return this.sessions.subscribe(request);
+  @Post('subscription/paypal/orders')
+  createOrder(@Req() request: Request) {
+    return this.sessions.createSubscriptionOrder(request);
+  }
+
+  @Post('subscription/paypal/capture')
+  captureOrder(@Req() request: Request, @Body(new SchemaPipe(captureOrder)) body: z.infer<typeof captureOrder>) {
+    return this.sessions.captureSubscriptionOrder(request, body.orderId);
   }
 
   @Post('subscription/unsubscribe')

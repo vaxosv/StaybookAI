@@ -31,7 +31,7 @@ const topics = [
   [
     'AI assistant',
     paths.calendar,
-    'Ask about availability, draft a guest message or prepare a booking. The AI provider receives your question, recent chat and workspace records. Check answers and figures before using them. Review and confirm changes before saving. Guest messages are drafts you send yourself. Free accounts get 10 assistant requests a day; active subscribers get 1,000. Press Subscribe on the Subscription page to activate a plan, or Unsubscribe to return to the free plan. Daily usage includes failed requests and resets at midnight UTC.',
+    'Ask about availability, draft a guest message or prepare a booking. The AI provider receives your question, recent chat and workspace records. Check answers and figures before using them. Review and confirm changes before saving. Guest messages are drafts you send yourself. Free accounts get 10 assistant requests a day; active subscribers get 1,000. When available, checkout on the Subscription page activates the subscriber plan after payment. Unsubscribe returns you to the free plan. Daily usage includes failed requests and resets at midnight UTC.',
   ],
 ] as const;
 

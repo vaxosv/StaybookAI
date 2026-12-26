@@ -118,3 +118,38 @@ test('legacy provider credentials are removed from restored sessions', async () 
   assert.equal('pending' in legacy, false);
   assert.doesNotMatch(JSON.stringify(await sessions.describe(restored)), /old-private-key/);
 });
+
+test('a PayPal order grants access once, only to its owner, after capture', async () => {
+  const { PostgresStore } = await import('../src/auth/postgres-store');
+  const { testPool } = await import('./postgres-fixture');
+  const pool = testPool();
+  try {
+    const store = new PostgresStore(pool);
+    await store.login('google:paypal-owner', 'Owner');
+    await store.login('google:paypal-other', 'Other');
+    await store.savePayPalOrder('google:paypal-owner', 'TESTORDER', 'sandbox', { value: '1.00', currency_code: 'USD' });
+    let captures = 0;
+    const capture = async (amount: { value: string; currency_code: string }) => {
+      assert.deepEqual(amount, { value: '1.00', currency_code: 'USD' });
+      captures++;
+      return 'TESTCAPTURE';
+    };
+
+    await assert.rejects(store.completePayPalOrder('google:paypal-other', 'TESTORDER', 'sandbox', capture), /not found/);
+    await assert.rejects(store.completePayPalOrder('google:paypal-owner', 'TESTORDER', 'live', capture), /not found/);
+    assert.equal(captures, 0);
+    await assert.rejects(store.completePayPalOrder('google:paypal-owner', 'TESTORDER', 'sandbox', async () => {
+      throw new Error('Payment declined');
+    }), /Payment declined/);
+    assert.equal((await store.subscription('google:paypal-owner'))?.plan, 'free');
+
+    await store.completePayPalOrder('google:paypal-owner', 'TESTORDER', 'sandbox', capture);
+    assert.equal((await store.subscription('google:paypal-owner'))?.plan, 'subscriber');
+    await store.deactivateSubscription('google:paypal-owner');
+    await store.completePayPalOrder('google:paypal-owner', 'TESTORDER', 'sandbox', capture);
+    assert.equal(captures, 1);
+    assert.equal((await store.subscription('google:paypal-owner'))?.plan, 'free');
+  } finally {
+    await pool.end();
+  }
+});

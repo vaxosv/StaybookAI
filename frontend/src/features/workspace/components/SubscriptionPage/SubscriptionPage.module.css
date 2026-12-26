@@ -1,11 +1,11 @@
 .page {
-  max-width: 620px;
-  margin: auto;
-  padding-bottom: 96px;
+  max-width: 740px;
+  margin: 0 auto;
+  padding-bottom: 80px;
 }
 
 .heading {
-  margin-bottom: 18px;
+  margin-bottom: 24px;
 }
 
 .heading h2 {
@@ -14,123 +14,190 @@
   letter-spacing: -0.8px;
 }
 
-.card {
-  margin-bottom: 0;
-  padding: 24px;
-  text-align: left;
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(20px, 4vw, 36px);
 }
 
-.cardActive {
-  border-color: #e9c7b4;
+.offer.offer,
+.activePlan.activePlan {
+  margin: 0;
+  padding: clamp(22px, 4vw, 32px);
 }
 
-.row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.label {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 12px;
-  color: #626774;
-}
-
-.row h3 {
+.offer h3,
+.activePlan h3,
+.planSummary h3 {
   margin: 0;
   font-size: 20px;
-  line-height: 1.25;
-  letter-spacing: -0.4px;
+  font-weight: 650;
+  letter-spacing: -0.45px;
 }
 
-.limit {
-  text-align: right;
+.offer .price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 12px 0 0;
+  font-size: 14px;
 }
 
-.limit strong {
-  display: block;
-  font-size: 40px;
-  line-height: 1;
-  letter-spacing: -1.4px;
+.price strong {
+  color: #181a22;
+  font-size: clamp(36px, 6vw, 46px);
+  font-weight: 680;
+  letter-spacing: -0.065em;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 
-.limit span {
-  font-size: 12px;
-  color: #626774;
-}
-
-.status {
-  margin: 14px 0 0;
-  font-size: 14px;
-  line-height: 1.55;
-}
-
-.usageLine {
-  margin: 8px 0 0;
-  font-size: 12px;
-  color: #626774;
-}
-
-.error {
+.offer .benefit {
   margin: 12px 0 0;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: #fff0e8;
-  color: #a34323;
+  color: #343944;
+}
+
+.checkout {
+  margin-top: 25px;
+}
+
+.paypalButton {
+  display: block;
+  width: 100%;
+  --paypal-button-border-radius: 8px;
+}
+
+.paymentAction {
+  display: grid;
+  align-content: center;
+  min-height: 46px;
+}
+
+.paymentAction p {
+  margin: 0;
+}
+
+.checkout .note {
+  margin: 10px 0 0;
+  color: #626774;
+  font-size: 12px;
+}
+
+.checkout .note:first-child {
+  margin-top: 0;
+  margin-bottom: 8px;
+}
+
+.offer .unavailable {
+  margin: 24px 0 0;
+}
+
+.planSummary {
+  padding: 14px 0;
+}
+
+.singlePlan {
+  max-width: 490px;
+}
+
+.activePlan .status {
+  margin: 6px 0 0;
+}
+
+.usage {
+  display: grid;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.usageHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  color: #626774;
   font-size: 13px;
 }
 
-.actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 18px;
+.usageHeading p {
+  margin: 0;
+  font-size: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.usageHeading strong {
+  color: #181a22;
+}
+
+.usage meter {
+  width: 100%;
+  height: 8px;
+  accent-color: #626774;
+  appearance: none;
+}
+
+.usage meter::-webkit-meter-bar {
+  background: #e4e6eb;
+  border: 0;
+  border-radius: 9px;
+  background-image: none;
+}
+
+.usage meter::-webkit-meter-optimum-value {
+  background: #626774;
+  border-radius: 9px;
+}
+
+.usage meter::-moz-meter-bar {
+  background: #626774;
+  border-radius: 9px;
+}
+
+.error {
+  margin: 10px 0 0;
+  color: #9d351f;
 }
 
 .primaryButton,
-.secondaryButton {
-  flex: 1 1 0;
+.secondaryButton,
+.dialogActions button {
   min-height: 44px;
-  padding: 10px 18px;
-  border-radius: 10px;
+  padding: 10px 16px;
   font-weight: 600;
 }
 
 .secondaryButton {
-  background: #fff;
-  color: #a34323;
-  border-color: #ebcdbc;
+  margin-top: 22px;
 }
 
 .secondaryButton:hover {
-  background: #fff6f0;
+  background: #f6f7f9;
 }
 
-.note {
-  margin: 10px 0 0;
-  font-size: 12px;
-  line-height: 1.5;
-  color: #858993;
+.page button:focus-visible,
+.dialog button:focus-visible {
+  outline: 2px solid #626774;
+  outline-offset: 3px;
 }
 
 .dialog {
-  border: 0;
-  border-radius: 14px;
+  width: min(400px, calc(100% - 32px));
+  max-width: none;
   padding: 0;
-  max-width: min(420px, 90vw);
-  box-shadow: 0 20px 50px #181a2240;
+  border: 1px solid #e7e8ec;
+  border-radius: 14px;
+  color: inherit;
 }
 
 .dialog::backdrop {
-  background: #181a22a0;
+  background: #181a2280;
 }
 
 .dialogPanel {
-  padding: 26px;
+  padding: 24px;
 }
 
 .dialogPanel h2 {
@@ -139,44 +206,33 @@
 }
 
 .dialogPanel p {
-  margin: 0 0 18px;
+  margin: 0 0 20px;
   font-size: 14px;
 }
 
 .dialogActions {
   display: flex;
-  justify-content: flex-end;
-  gap: 10px;
   flex-wrap: wrap;
-}
-
-.dialogActions button {
-  min-height: 40px;
-  padding: 9px 16px;
-  border-radius: 10px;
-  font-weight: 600;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .dangerButton {
-  background: #fff0e8;
-  color: #a34323;
-  border-color: #ebd0c2;
+  background: #a34323;
+  color: white;
+  border-color: #a34323;
 }
 
 .dangerButton:hover {
-  background: #ffe6d9;
+  background: #8c391d;
 }
 
-@media (max-width: 860px) {
-  .heading h2 {
-    font-size: 24px;
+@media (max-width: 620px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .card {
-    padding: 18px;
-  }
-
-  .limit strong {
-    font-size: 34px;
+  .planSummary {
+    padding: 0 4px;
   }
 }

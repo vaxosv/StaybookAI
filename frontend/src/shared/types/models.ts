@@ -13,6 +13,7 @@ export interface Session {
   firebase: FirebaseWebConfig | null;
   subscription: Subscription | null;
   preview: boolean;
+  paypal: { clientId: string; mode: 'sandbox' | 'live'; amount: string; currency: string } | null;
   name: string | null;
   sessionMarker: string | null;
 }
