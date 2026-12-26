@@ -106,12 +106,42 @@ for (const { path, action, heading, focus } of [
 
 test('cancellation requires an explicit confirmation', async ({ page }) => {
   await page.goto('/bookings');
-  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  const cancel = page.getByRole('button', { name: 'Cancel', exact: true });
+  await cancel.click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('Alex')).toBeVisible();
-  await dialog.getByRole('button', { name: 'Keep booking' }).click();
+  const keep = dialog.getByRole('button', { name: 'Keep booking' });
+  await expect(keep).toBeFocused();
+  await keep.click();
   await expect(dialog).toBeHidden();
+  await expect(cancel).toBeFocused();
   await expect(page.getByRole('heading', { name: 'Alex' })).toBeVisible();
+});
+
+test('account dialogs dismiss and restore focus on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/settings');
+  const account = page.getByRole('button', { name: /View your account/ });
+  await account.click();
+  const profile = page.getByRole('dialog', { name: 'Owner' });
+  await expect(profile.getByRole('button', { name: 'Close' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(profile).toBeHidden();
+  await expect(account).toBeFocused();
+
+  const privacy = page.getByRole('button', { name: /Learn how your records are used/ });
+  await privacy.click();
+  const dialog = page.getByRole('dialog', { name: 'Privacy' });
+  await expect(dialog).toBeVisible();
+  await page.mouse.click(5, 5);
+  await expect(dialog).toBeHidden();
+  await expect(privacy).toBeFocused();
+
+  const menu = page.getByRole('button', { name: 'Open menu' });
+  await menu.click();
+  await page.getByRole('button', { name: 'Profile', exact: true }).click();
+  await profile.getByRole('button', { name: 'Close' }).click();
+  await expect(menu).toBeFocused();
 });
 
 test('booking form submits the guest and price and returns to the list', async ({ page }) => {

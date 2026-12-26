@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Plus, Search } from 'lucide-react';
 import type { Workspace } from '../../hooks/use-workspace';
 import type { Booking } from '../../types/models';
 import { request, dollars } from '../../services/client';
+import { Modal } from '../../../../shared/components/Modal/Modal';
 import styles from './BookingsView.module.css';
 
 function displayDate(value: string) {
@@ -16,11 +17,6 @@ export function BookingList({ workspace }: { workspace: Workspace }) {
   const { records, name, search, setSearch, addBooking, setBookingForm, showBooking, edit, run } =
     workspace;
   const [bookingToCancel, setBookingToCancel] = useState<Booking | null>(null);
-  const cancelDialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    if (bookingToCancel && cancelDialog.current && !cancelDialog.current.open)
-      cancelDialog.current.showModal();
-  }, [bookingToCancel]);
   const filteredBookings = records.bookings.filter((booking) =>
     (booking.guest + ' ' + name(booking.propertyId)).toLowerCase().includes(search.toLowerCase()),
   );
@@ -141,40 +137,35 @@ export function BookingList({ workspace }: { workspace: Workspace }) {
           </div>
         )}
       </div>
-      <dialog
-        ref={cancelDialog}
-        className={styles.confirmDialog}
-        aria-labelledby="cancel-booking-title"
-        aria-describedby="cancel-booking-description"
-        onClose={() => setBookingToCancel(null)}
-      >
-        {bookingToCancel && (
-          <>
-            <h2 id="cancel-booking-title">Cancel this booking?</h2>
-            <p id="cancel-booking-description">
-              Cancel the stay for <strong>{bookingToCancel.guest}</strong> at{' '}
-              {name(bookingToCancel.propertyId)} from {bookingToCancel.checkIn} to{' '}
-              {bookingToCancel.checkOut}?
-            </p>
-            <div className={styles.confirmActions}>
-              <button type="button" autoFocus onClick={() => cancelDialog.current?.close()}>
-                Keep booking
-              </button>
+      {bookingToCancel && (
+        <Modal
+          title="Cancel this booking?"
+          onDismiss={() => setBookingToCancel(null)}
+          actions={
+            <>
+              <button type="button" onClick={() => setBookingToCancel(null)}>Keep booking</button>
               <button
                 type="button"
-                className={`primary ${styles.confirmCancel}`}
+                className="primary"
+                data-danger
                 onClick={() => {
                   const id = bookingToCancel.id;
-                  cancelDialog.current?.close();
+                  setBookingToCancel(null);
                   void run(() => request('/cancel', { id }));
                 }}
               >
                 Cancel booking
               </button>
-            </div>
-          </>
-        )}
-      </dialog>
+            </>
+          }
+        >
+          <p>
+            <strong>{bookingToCancel.guest}</strong> will no longer have a reservation at{' '}
+            {name(bookingToCancel.propertyId)} from {displayDate(bookingToCancel.checkIn)} to{' '}
+            {displayDate(bookingToCancel.checkOut)}.
+          </p>
+        </Modal>
+      )}
     </section>
   );
 }

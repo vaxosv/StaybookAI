@@ -162,8 +162,7 @@
 }
 
 .primaryButton,
-.secondaryButton,
-.dialogActions button {
+.secondaryButton {
   min-height: 44px;
   padding: 10px 16px;
   font-weight: 600;
@@ -177,54 +176,9 @@
   background: #f6f7f9;
 }
 
-.page button:focus-visible,
-.dialog button:focus-visible {
+.page button:focus-visible {
   outline: 2px solid #626774;
   outline-offset: 3px;
-}
-
-.dialog {
-  width: min(400px, calc(100% - 32px));
-  max-width: none;
-  padding: 0;
-  border: 1px solid #e7e8ec;
-  border-radius: 14px;
-  color: inherit;
-}
-
-.dialog::backdrop {
-  background: #181a2280;
-}
-
-.dialogPanel {
-  padding: 24px;
-}
-
-.dialogPanel h2 {
-  margin: 0 0 8px;
-  font-size: 20px;
-}
-
-.dialogPanel p {
-  margin: 0 0 20px;
-  font-size: 14px;
-}
-
-.dialogActions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.dangerButton {
-  background: #a34323;
-  color: white;
-  border-color: #a34323;
-}
-
-.dangerButton:hover {
-  background: #8c391d;
 }
 
 @media (max-width: 620px) {

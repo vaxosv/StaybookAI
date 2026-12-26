@@ -5,7 +5,6 @@ import { useAccount } from '../features/account/hooks/use-account';
 import { WorkspacePage } from '../features/workspace/components/WorkspacePage/WorkspacePage';
 import { WorkspaceSkeleton } from '../features/workspace/components/WorkspacePage/WorkspaceSkeleton';
 import { paths } from './paths';
-import dialogStyles from '../features/account/components/AccountDialog/AccountDialog.module.css';
 import '../styles/base.css';
 
 function SessionRoutes() {
@@ -44,16 +43,14 @@ function SessionRoutes() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       )}
-      <div className={dialogStyles.accountDialog}>
-        <AccountDialog
-          page={account.dialog}
-          close={() => account.setDialog(null)}
-          session={session}
-          pending={account.pending}
-          error={account.error}
-          logout={account.logout}
-        />
-      </div>
+      <AccountDialog
+        page={account.dialog}
+        close={() => account.setDialog(null)}
+        session={session}
+        pending={account.pending}
+        error={account.error}
+        logout={account.logout}
+      />
     </div>
   );
 }

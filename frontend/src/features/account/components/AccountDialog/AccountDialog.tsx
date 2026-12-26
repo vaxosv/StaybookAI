@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react';
-import { X } from 'lucide-react';
+import { Modal } from '../../../../shared/components/Modal/Modal';
 import type { Session } from '../../../../shared/types/models';
 import type { DialogPage } from '../../hooks/use-account';
 import styles from './AccountDialog.module.css';
+
 export function AccountDialog({
   page,
   close,
@@ -18,63 +18,40 @@ export function AccountDialog({
   error: string;
   logout: () => void;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (page && !dialog.open) dialog.showModal();
-    if (!page && dialog.open) dialog.close();
-  }, [page]);
+  if (!page) return null;
+
+  if (page === 'privacy') {
+    return (
+      <Modal title="Privacy" onDismiss={close} showClose>
+        <p>Your records are stored on the server.</p>
+        <p>When you use the assistant, it sends your message and property records to the AI provider.</p>
+      </Modal>
+    );
+  }
+
+  const subscription = session?.subscription;
   return (
-    <dialog
-      ref={ref}
-      onCancel={close}
-      onClose={() => {
-        if (!ref.current?.open) close();
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) close();
-      }}
-      aria-labelledby="modal-title"
-    >
-      <div className={styles.panel}>
-        <button className={`${styles.quiet} ${styles.exit}`} aria-label="Close" onClick={close}>
-          <X size={18} />
+    <Modal
+      title={session?.name || 'Account'}
+      onDismiss={close}
+      showClose
+      dismissDisabled={pending}
+      actions={
+        <button type="button" disabled={pending} onClick={logout}>
+          {pending ? 'Signing out…' : 'Sign out'}
         </button>
-        {page === 'profile' && (
-          <>
-            <h2 id="modal-title">{session?.name}</h2>
-            {session?.subscription && (
-              <p className={styles.subscription}>
-                <strong>{session.subscription.plan} plan</strong>{' '}
-                <span>{session.subscription.status.replace('_', ' ')}</span>
-              </p>
-            )}
-            <p>
-              {session?.preview
-                ? 'Running locally without Google sign-in.'
-                : 'Signed in with Google.'}
-            </p>
-            <button className={styles.option} disabled={pending} onClick={logout}>
-              Sign out
-            </button>
-          </>
-        )}
-        {page === 'privacy' && (
-          <>
-            <h2 id="modal-title">Privacy</h2>
-            <p>
-              Your records are stored on the server. Assistant requests send your message and property
-              records to your connected AI provider.
-            </p>
-          </>
-        )}
-        {error && page !== 'privacy' && (
-          <p className={styles.error} role="alert">
-            {error}
-          </p>
-        )}
-      </div>
-    </dialog>
+      }
+    >
+      <p>{session?.preview ? 'Local preview' : 'Signed in with Google'}</p>
+      {subscription && (
+        <dl className={styles.details}>
+          <dt>Plan</dt>
+          <dd>{subscription.plan}</dd>
+          <dt>Status</dt>
+          <dd>{subscription.status.replace('_', ' ')}</dd>
+        </dl>
+      )}
+      {error && <p className={styles.error} role="alert">{error}</p>}
+    </Modal>
   );
 }

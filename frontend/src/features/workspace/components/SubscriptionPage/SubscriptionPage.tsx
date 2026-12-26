@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useSearchParams } from 'react-router';
+import { Modal } from '../../../../shared/components/Modal/Modal';
 import { api } from '../../../../shared/services/client';
 import type { Subscription } from '../../../../shared/types/models';
 import type { Workspace } from '../../hooks/use-workspace';
@@ -43,14 +44,6 @@ export function SubscriptionPage({ workspace }: { workspace: Workspace }) {
   }).format(Number(paypal.amount));
   const checkoutResult = params.get('paypal');
   const orderId = checkoutResult === 'return' ? params.get('token') : null;
-  const confirmRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = confirmRef.current;
-    if (!dialog) return;
-    if (confirm && !dialog.open) dialog.showModal();
-    if (!confirm && dialog.open) dialog.close();
-  }, [confirm]);
 
   async function changePlan(action: () => Promise<unknown>) {
     if (busy) return;
@@ -153,39 +146,29 @@ export function SubscriptionPage({ workspace }: { workspace: Workspace }) {
       </div>
 
       {confirm && (
-        <dialog
-          ref={confirmRef}
-          className={styles.dialog}
-          aria-labelledby="subscription-confirm-title"
-          onCancel={(event) => {
-            if (busy) event.preventDefault();
-            else setConfirm(false);
-          }}
-          onClose={() => {
-            if (!confirmRef.current?.open) setConfirm(false);
-          }}
-          onClick={(event) => {
-            if (event.target === event.currentTarget && !busy) setConfirm(false);
-          }}
-        >
-          <div className={styles.dialogPanel}>
-            <h2 id="subscription-confirm-title">Unsubscribe?</h2>
-            <p>You’ll return to the free plan immediately. Ending access does not issue a refund.</p>
-            <div className={styles.dialogActions}>
+        <Modal
+          title="Unsubscribe?"
+          onDismiss={() => setConfirm(false)}
+          dismissDisabled={busy}
+          actions={
+            <>
               <button type="button" disabled={busy} onClick={() => setConfirm(false)}>
                 Keep subscription
               </button>
               <button
                 type="button"
-                className={styles.dangerButton}
+                className="primary"
+                data-danger
                 disabled={busy}
                 onClick={() => void changePlan(() => api.unsubscribe())}
               >
-                {busy ? 'Canceling…' : 'Unsubscribe'}
+                {busy ? 'Unsubscribing…' : 'Unsubscribe'}
               </button>
-            </div>
-          </div>
-        </dialog>
+            </>
+          }
+        >
+          <p>You’ll return to the free plan immediately. Ending access does not issue a refund.</p>
+        </Modal>
       )}
     </section>
   );
