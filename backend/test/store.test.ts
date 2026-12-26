@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { BadRequestException, ServiceUnavailableException } from '@nestjs/common';
 import { SessionService } from '../src/auth/session.service';
 import { isSubscriptionActive } from '../src/auth/subscription';
 import type { PostgresStore } from '../src/auth/postgres-store';
@@ -10,6 +11,7 @@ test('sessions use the shared request store and keep account plans server-side',
   const users = new Map<string, string>();
   const store = {
     login: async (id: string, name: string) => { users.set(id, name); },
+    accountEmail: async () => ({ email: null, emailVerified: false }),
     subscription: async () => ({ plan: 'business', status: 'canceled', periodEnd: 1893456000000 }),
   } as unknown as PostgresStore;
   const sessions = new SessionService(store);
@@ -124,7 +126,10 @@ test('unsubscribing returns the user to the free plan immediately and is idempot
 });
 
 test('legacy provider credentials are removed from restored sessions', async () => {
-  const store = { subscription: async () => null } as unknown as PostgresStore;
+  const store = {
+    accountEmail: async () => ({ email: null, emailVerified: false }),
+    subscription: async () => null,
+  } as unknown as PostgresStore;
   const sessions = new SessionService(store);
   const legacy = { user: { id: 'google:owner', name: 'Owner' }, expires: Date.now() + 60000, connection: { key: 'old-private-key' }, pending: { state: 'old' } };
   const request = { session: { staybook: legacy }, sessionID: 'test' } as unknown as Request;
@@ -133,6 +138,75 @@ test('legacy provider credentials are removed from restored sessions', async () 
   assert.equal('connection' in legacy, false);
   assert.equal('pending' in legacy, false);
   assert.doesNotMatch(JSON.stringify(await sessions.describe(restored)), /old-private-key/);
+});
+
+test('session email state is exposed and email actions use Resend when configured', async (t) => {
+  const keys = ['RESEND_API_KEY', 'EMAIL_FROM'] as const;
+  const previous = new Map(keys.map((key) => [key, process.env[key]]));
+  t.after(() => {
+    for (const [key, value] of previous) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+  for (const key of keys) delete process.env[key];
+  let state: { email: string | null; emailVerified: boolean } = { email: 'owner@example.com', emailVerified: false };
+  const store = {
+    accountEmail: async () => state,
+    updateEmail: async (_id: string, email: string, send: (to: string, token: string) => Promise<unknown>) => {
+      const address = email.trim().toLowerCase();
+      await send(address, 'T'.repeat(43));
+      state = { email: address, emailVerified: false };
+      return { linkSent: true };
+    },
+    resendEmailVerification: async (_id: string, send: (to: string, token: string) => Promise<unknown>) => {
+      await send(state.email!, 'R'.repeat(43));
+      return { linkSent: true };
+    },
+    verifyEmail: async (token: string) => (token === 'V'.repeat(43) ? { email: state.email!, emailVerified: true } : null),
+    subscription: async () => null,
+  } as unknown as PostgresStore;
+  const sessions = new SessionService(store);
+  const request = {
+    session: { staybook: { user: { id: 'local', name: 'Owner' }, expires: Date.now() + 60000 } },
+  } as unknown as Request;
+  const session = request.session.staybook;
+  assert.equal((await sessions.describe(session)).email, 'owner@example.com');
+  assert.equal((await sessions.describe(session)).emailVerified, false);
+  assert.equal((await sessions.describe(session)).emailVerificationAvailable, false);
+  await assert.rejects(sessions.updateEmail(request, 'new@example.com'), ServiceUnavailableException);
+  await assert.rejects(sessions.resendEmail(request), ServiceUnavailableException);
+
+  process.env.RESEND_API_KEY = 're_test';
+  process.env.EMAIL_FROM = 'Staybook <noreply@staybook.test>';
+  const calls: Array<{ url: string; body: Record<string, string> }> = [];
+  t.mock.method(globalThis, 'fetch', async (url: string | URL | Request, init?: RequestInit) => {
+    calls.push({ url: String(url), body: JSON.parse(String(init?.body)) });
+    return new Response(JSON.stringify({ id: 'email_1' }), { status: 200 });
+  });
+  assert.equal((await sessions.describe(session)).emailVerificationAvailable, true);
+  assert.deepEqual(await sessions.updateEmail(request, 'New@Example.com'), {
+    email: 'new@example.com',
+    emailVerified: false,
+    linkSent: true,
+  });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, 'https://api.resend.com/emails');
+  assert.equal(calls[0].body.to, 'new@example.com');
+  assert.match(calls[0].body.html, /\/verify-email\?token=TTTT/);
+  assert.deepEqual(await sessions.resendEmail(request), {
+    email: 'new@example.com',
+    emailVerified: false,
+    linkSent: true,
+  });
+  assert.equal(calls.length, 2);
+  assert.match(calls[1].body.html, /\/verify-email\?token=RRRR/);
+  assert.deepEqual(await sessions.verifyEmail('V'.repeat(43)), { email: 'new@example.com', emailVerified: true });
+  await assert.rejects(sessions.verifyEmail('invalid-token'), (error: unknown) => {
+    assert.ok(error instanceof BadRequestException);
+    assert.equal(error.message, 'This verification link is invalid or has expired.');
+    return true;
+  });
 });
 
 test('a PayPal order grants access once, only to its owner, after capture', async () => {

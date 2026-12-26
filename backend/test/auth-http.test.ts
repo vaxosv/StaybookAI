@@ -27,6 +27,7 @@ test('local sign-in sets a session cookie and logout invalidates it over HTTP', 
   let subscription: { plan: string; status: 'active' | 'past_due' | 'canceled' | 'expired'; periodEnd: number | null } | null = null;
   const store = {
     login: async () => {},
+    accountEmail: async () => ({ email: null, emailVerified: false }),
     subscription: async () => subscription,
     deactivateSubscription: async () => (subscription = { plan: 'free', status: 'active', periodEnd: null }),
   } as unknown as PostgresStore;
