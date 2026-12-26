@@ -10,6 +10,8 @@ type PayPalConfig = { mode: PayPalMode; id: string; secret: string; amount: PayP
 export const paypalOrderId = z.string().regex(/^[A-Z0-9]{1,36}$/);
 
 export function paypalConfig(): PayPalConfig | null {
+  if (process.env.PAYPAL_CHECKOUT_ENABLED !== 'true') return null;
+
   const production = process.env.AMPLIFY_ENVIRONMENT_NAME === 'production';
   if (production) {
     const id = process.env.PAYPAL_LIVE_CLIENT_ID?.trim();

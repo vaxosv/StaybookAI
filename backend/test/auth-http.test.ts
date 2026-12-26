@@ -8,7 +8,7 @@ import session from 'express-session';
 import type { PostgresStore } from '../src/auth/postgres-store';
 
 test('local sign-in sets a session cookie and logout invalidates it over HTTP', async t => {
-  const keys = ['LOCAL_PREVIEW', 'APP_ORIGIN', 'FIREBASE_PROJECT_ID', 'FIREBASE_API_KEY', 'FIREBASE_AUTH_DOMAIN', 'FIREBASE_APP_ID', 'PAYPAL_CLIENT_ID', 'PAYPAL_CLIENT_SECRET'] as const;
+  const keys = ['LOCAL_PREVIEW', 'APP_ORIGIN', 'FIREBASE_PROJECT_ID', 'FIREBASE_API_KEY', 'FIREBASE_AUTH_DOMAIN', 'FIREBASE_APP_ID', 'PAYPAL_CHECKOUT_ENABLED', 'PAYPAL_CLIENT_ID', 'PAYPAL_CLIENT_SECRET', 'AMPLIFY_ENVIRONMENT_NAME'] as const;
   const previous = new Map(keys.map(key => [key, process.env[key]]));
   t.after(() => {
     for (const [key, value] of previous) {
@@ -19,6 +19,8 @@ test('local sign-in sets a session cookie and logout invalidates it over HTTP', 
   process.env.LOCAL_PREVIEW = 'true';
   process.env.APP_ORIGIN = 'http://localhost:4200';
   for (const key of keys.slice(2)) delete process.env[key];
+  process.env.PAYPAL_CLIENT_ID = 'test-client-id';
+  process.env.PAYPAL_CLIENT_SECRET = 'test-client-secret';
 
   const { AuthController } = await import('../src/auth/auth.controller');
   const { SessionService } = await import('../src/auth/session.service');
@@ -44,11 +46,18 @@ test('local sign-in sets a session cookie and logout invalidates it over HTTP', 
   assert.ok(cookie);
   assert.equal((await login.json() as { name: string }).name, 'Local guest');
   const current = await fetch(`${base}/session`, { headers: { Cookie: cookie } });
-  assert.equal((await current.json() as { name: string }).name, 'Local guest');
+  const currentSession = await current.json() as { name: string; paypal: unknown };
+  assert.equal(currentSession.name, 'Local guest');
+  assert.equal(currentSession.paypal, null);
   const anonymous = await fetch(`${base}/subscription/paypal/orders`, { method: 'POST' });
   assert.equal(anonymous.status, 401);
   const subscribe = await fetch(`${base}/subscription/paypal/orders`, { method: 'POST', headers: { Cookie: cookie } });
   assert.equal(subscribe.status, 503);
+  const capture = await fetch(`${base}/subscription/paypal/capture`, {
+    method: 'POST', headers: { Cookie: cookie, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ orderId: 'TESTORDER' }),
+  });
+  assert.equal(capture.status, 503);
   const bypass = await fetch(`${base}/subscription/subscribe`, { method: 'POST', headers: { Cookie: cookie } });
   assert.equal(bypass.status, 404);
   const updated = await fetch(`${base}/session`, { headers: { Cookie: cookie } });

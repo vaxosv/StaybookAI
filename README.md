@@ -12,7 +12,7 @@ It is designed for owners who currently manage bookings with spreadsheets, messa
 - **Track expenses:** Record costs by date and assign them to an apartment or leave them as general expenses.
 - **Review reports:** See booking value, payments received, expenses and cash received for any date range, plus all-time totals. Reports clearly separate booking value from cash flow.
 - **Ask the AI assistant:** Ask about availability, upcoming stays or finances, or ask it to draft a guest message. It can also prepare changes to bookings, apartments, payments and expenses. Every change is shown for review and only saved after the owner confirms it.
-- **Manage a subscription:** Active subscribers get a higher daily AI assistant limit. Checkout uses PayPal, and owners can return to the free plan at any time.
+- **Manage a subscription:** Active subscribers get a higher daily AI assistant limit and can return to the free plan at any time.
 
 ## Technologies
 
@@ -31,7 +31,7 @@ Owners sign in with Google and get a private workspace containing only their own
 
 The AI assistant is managed by the server, so owners do not need their own AI account or API key. It answers using the owner's records, but only proposes changes: the server validates each proposal and the owner decides whether to confirm it. Guest messages are drafts that the owner sends separately.
 
-Subscription payments are handled by PayPal. Sandbox checkout is available for local testing, while live payments can be enabled only in a configured production environment.
+PayPal checkout is disabled by default. Bringing it back requires `PAYPAL_CHECKOUT_ENABLED=true` on the backend alongside the credentials and settings for the intended mode.
 
 ## Getting Started
 
@@ -39,7 +39,7 @@ Staybook requires Node.js 22.13 or newer, npm and a PostgreSQL database configur
 
 Install the backend and frontend dependencies, configure the backend environment file, and apply the database migrations. Then start the backend and frontend development servers. The frontend runs on localhost port 4200 and connects to the API on port 3000.
 
-For local testing without Google sign-in, local preview mode can create a guest session. A Groq API key enables the AI assistant, and PayPal sandbox credentials enable checkout. Production secrets should always be stored securely in Amplify rather than in the repository.
+For local testing without Google sign-in, local preview mode can create a guest session. A Groq API key enables the AI assistant. To test PayPal in the sandbox, set `PAYPAL_CHECKOUT_ENABLED=true` and provide sandbox credentials. Production secrets should always be stored securely in Amplify rather than in the repository.
 
 ## Project Layout
 

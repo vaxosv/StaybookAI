@@ -10,6 +10,7 @@ async function mockRoutes(
   state: {
     subscription: MockSubscription;
     calls: string[];
+    checkoutUnavailable?: boolean;
     failSubscribe?: boolean;
     cancelCheckout?: boolean;
     failUnsubscribe?: boolean;
@@ -43,7 +44,7 @@ async function mockRoutes(
           name: 'Owner',
           sessionMarker: 'owner-session',
           preview: false,
-          paypal: { clientId: 'test-client-id', mode: 'sandbox', amount: '1.00', currency: 'USD' },
+          paypal: state.checkoutUnavailable ? null : { clientId: 'test-client-id', mode: 'sandbox', amount: '1.00', currency: 'USD' },
           subscription: state.subscription,
           firebase: null,
         },
@@ -83,6 +84,7 @@ test('subscription menu item sits before settings and opens the plan page', asyn
   const state = {
     subscription: { plan: 'free', status: 'active', periodEnd: null } as MockSubscription,
     calls: [] as string[],
+    checkoutUnavailable: true,
   };
   await mockRoutes(page, state);
   await page.goto('/dashboard');
@@ -96,7 +98,8 @@ test('subscription menu item sits before settings and opens the plan page', asyn
   await expect(page.getByRole('heading', { name: 'Subscription', exact: true, level: 2 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Free' })).toBeVisible();
   await expect(page.getByText('10', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Pay with PayPal', exact: true })).toBeVisible();
+  await expect(page.getByText('Checkout is currently unavailable.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pay with PayPal', exact: true })).toHaveCount(0);
 });
 
 test('PayPal approval captures the order automatically and unsubscribe asks for confirmation', async ({ page }) => {
