@@ -17,7 +17,7 @@
 }
 
 .error {
-  color: #a34323;
+  color: var(--danger-ink);
 }
 
 .action {
@@ -28,12 +28,12 @@
   padding: 10px 14px;
   border: 1px solid var(--line);
   border-radius: 9px;
-  background: white;
+  background: var(--surface);
   color: var(--ink);
   font-weight: 500;
   text-decoration: none;
 }
 
 .action:hover {
-  background: #fff6f0;
+  background: var(--surface-hover);
 }

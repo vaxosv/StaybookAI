@@ -1,13 +1,13 @@
 .surface {
   isolation: isolate;
   overflow: hidden;
-  color: white;
-  background: var(--accent);
+  color: var(--on-accent);
+  background: var(--assistant-base);
   box-shadow: var(--assistant-shadow);
 }
 
 .surface.attention {
-  background: linear-gradient(135deg, #f47a2b, var(--accent) 55%, #c94b05);
+  background: linear-gradient(135deg, var(--assistant-gradient-start), var(--assistant-base) 55%, var(--assistant-gradient-end));
   box-shadow: var(--assistant-glow);
 }
 
@@ -17,7 +17,7 @@
   position: absolute;
   inset: -30% auto -30% -70%;
   width: 45%;
-  background: linear-gradient(90deg, transparent, var(--shine-highlight, #ffffff70), transparent);
+  background: linear-gradient(90deg, transparent, var(--assistant-shine), transparent);
   transform: skewX(-20deg);
   pointer-events: none;
   animation: assistant-shine 3.5s ease-in-out infinite;

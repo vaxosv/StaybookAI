@@ -1,7 +1,7 @@
 .landing {
   max-width: none !important;
   padding: 0 !important;
-  background: white;
+  background: var(--surface);
   font-family: 'Inter Variable', system-ui, sans-serif;
   min-height: 100vh;
 }
@@ -109,11 +109,11 @@
   border-color: var(--action-fill);
 }
 .entryActions :global(.primary):hover:not(:disabled) {
-  color: white;
+  color: var(--action-ink);
   background: var(--action-hover);
 }
 .entryActions :global(.primary):active:not(:disabled) {
-  color: white;
+  color: var(--action-ink);
   background: var(--action-active);
 }
 .redirect {
@@ -125,7 +125,7 @@
 }
 .landing p[role] {
   font-size: 14px;
-  color: #a34323;
+  color: var(--danger-ink);
   margin: 10px 0 0;
 }
 .previewSection {
@@ -169,7 +169,7 @@
   border-color: var(--accent);
 }
 .demoControls button:hover {
-  background: #fff6f0;
+  background: var(--surface-hover);
 }
 .demoControls button:active {
   color: var(--accent-strong);
@@ -183,11 +183,11 @@
   text-wrap: balance;
 }
 .demoSheet {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 6px 24px 15px;
-  box-shadow: 0 4px 18px #102b6a06;
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--shadow-ink) 3%, transparent);
   font-size: 14px;
 }
 .demoTitle,

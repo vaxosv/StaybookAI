@@ -47,7 +47,7 @@
   border-left: 1px solid var(--line);
 }
 .overviewGrid button:not(:disabled):active {
-  background-color: #ffe8d9;
+  background-color: var(--surface-active);
 }
 .overviewGrid span {
   font-size: 13px;
@@ -80,7 +80,7 @@
   overflow-wrap: anywhere;
 }
 .stayLine:not(:disabled):active {
-  background-color: #ffe8d9;
+  background-color: var(--surface-active);
 }
 .stayReasons {
   display: flex;
@@ -136,7 +136,7 @@
 }
 .day {
   min-height: 78px;
-  background: white;
+  background: var(--surface);
   padding: 6px;
   font-size: 12px;
 }
@@ -153,8 +153,8 @@
   font-size: 12px;
 }
 .day strong[aria-current] {
-  background: var(--accent-soft);
-  color: var(--accent-strong);
+  background: var(--highlight);
+  color: var(--ink);
   border-radius: 50%;
 }
 .day button {
@@ -172,7 +172,7 @@
   text-overflow: ellipsis;
 }
 .day button:not(:disabled):active {
-  background-color: #ffd9c2;
+  background-color: var(--surface-pressed);
 }
 @media (max-width: 1050px) {
   .overviewGrid button {
@@ -260,7 +260,7 @@
 }
 .overviewGrid span { font-size: 12px; overflow-wrap: normal; }
 .overviewGrid strong { font-size: 22px; }
-.overviewGrid button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); }
+.overviewGrid button[aria-pressed='true'] { border-color: var(--accent-strong); background: var(--accent-soft); }
 .stayList { max-height: none; overflow: visible; margin-top: 28px; }
 .stayList h3 { margin-bottom: 12px; }
 .stayLine { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 16px 0; }

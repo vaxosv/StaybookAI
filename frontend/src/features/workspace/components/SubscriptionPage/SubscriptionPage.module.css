@@ -158,7 +158,7 @@
 
 .error {
   margin: 10px 0 0;
-  color: #9d351f;
+  color: var(--danger-ink);
 }
 
 .primaryButton,

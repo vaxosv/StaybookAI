@@ -1,19 +1,45 @@
 :root {
   --accent: #e4580a;
   --accent-strong: #bc4709;
-  --accent-soft: #fff2e7;
-  --action-fill: #f49b6a;
-  --action-hover: var(--accent-strong);
-  --action-active: var(--accent-pressed);
-  --action-ink: #241810;
-  --canvas: #f9fafb;
-  --surface-subtle: #f6f7f9;
-  --ink: #37312e;
-  --field-line: #cfc6ba;
+  --accent-soft: #fff0e8;
+  --action-fill: #e4580a;
+  --action-hover: #bc4709;
+  --action-active: #ad4006;
+  --action-ink: #fff;
+  --canvas: #f6f7f9;
+  --surface: #fff;
+  --on-accent: #fff;
+  --surface-subtle: #f7f8fa;
+  --surface-hover: #fff0e8;
+  --surface-active: #ffe8d9;
+  --surface-pressed: #ffd9c2;
+  --ink: #181a22;
+  --field-line: #d9dce3;
   --success-ink: #17644e;
   --accent-pressed: #ad4006;
-  --text-muted: #6c645e;
-  --line: #e8e0d6;
+  --accent-border: #f1d4c3;
+  --assistant-base: #e4580a;
+  --assistant-hover: #d95a14;
+  --assistant-active: #c44804;
+  --assistant-gradient-start: #f47a2b;
+  --assistant-gradient-end: #c94b05;
+  --assistant-shine: #ffffff70;
+  --highlight: #ffd9c2;
+  --danger-ink: #a34323;
+  --danger-soft: #fff0e8;
+  --danger-fill: #a33128;
+  --danger-hover: #86271f;
+  --danger-accent: #c85b22;
+  --shadow-ink: #181a22;
+  --scrim: color-mix(in srgb, var(--shadow-ink) 45%, transparent);
+  --shadow-soft: 0 3px 15px color-mix(in srgb, var(--shadow-ink) 5%, transparent);
+  --shadow-raised: 0 8px 24px color-mix(in srgb, var(--shadow-ink) 18%, transparent);
+  --shadow-raised-hover: 0 10px 28px color-mix(in srgb, var(--shadow-ink) 24%, transparent);
+  --shadow-drawer: 8px 0 30px color-mix(in srgb, var(--shadow-ink) 13%, transparent);
+  --shadow-nav: 0 8px 28px color-mix(in srgb, var(--shadow-ink) 11%, transparent);
+  --shadow-dialog: 0 20px 64px color-mix(in srgb, var(--shadow-ink) 22%, transparent);
+  --text-muted: #626774;
+  --line: #e7e8ec;
   font-family: 'Inter Variable', system-ui, sans-serif;
   color: var(--ink);
   background: var(--canvas);
@@ -49,7 +75,7 @@ textarea {
 button {
   cursor: pointer;
   border: 1px solid var(--line);
-  background: white;
+  background: var(--surface);
   border-radius: 9px;
   padding: 10px 14px;
   color: var(--ink);
@@ -70,7 +96,7 @@ select,
 textarea {
   border: 1px solid var(--field-line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface);
   padding: 10px;
   color: var(--ink);
   min-width: 0;
@@ -89,7 +115,7 @@ header {
   align-items: center;
   justify-content: space-between;
   padding: 18px 5%;
-  background: white;
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
 header h1 {
@@ -130,12 +156,12 @@ small {
   font-size: 12px;
 }
 .card {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 24px;
   margin-bottom: 16px;
-  box-shadow: 0 3px 15px #102b6a08;
+  box-shadow: var(--shadow-soft);
 }
 .card h2 {
   font-size: 19px;
@@ -184,8 +210,9 @@ label {
 }
 .alert {
   padding: 12px;
-  background: var(--accent-soft);
-  color: #a34323;
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+  border: 1px solid color-mix(in srgb, var(--danger-accent) 45%, transparent);
   border-radius: 8px;
 }
 a:focus-visible,
@@ -200,18 +227,18 @@ button:not(:disabled):active {
   background-color: var(--surface-subtle);
 }
 .shell > main button:not(.primary):hover {
-  background-color: var(--button-hover-bg, #fff6f0);
+  background-color: var(--button-hover-bg, var(--surface-hover));
 }
 .shell > main button:not(.primary):not(:disabled):active {
-  background-color: var(--button-active-bg, #ffe8d9);
+  background-color: var(--button-active-bg, var(--surface-active));
 }
 button.primary:not(:where([data-danger])):not(:disabled):hover {
-  color: white;
+  color: var(--action-ink);
   background: var(--action-hover);
   border-color: var(--action-hover);
 }
 button.primary:not(:where([data-danger])):not(:disabled):active {
-  color: white;
+  color: var(--action-ink);
   background: var(--action-active);
 }
 @media (max-width: 800px) {
