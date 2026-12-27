@@ -22,12 +22,13 @@ It is designed for owners who currently manage bookings with spreadsheets, messa
 - **Authentication:** Google sign-in through Firebase Authentication, with secure server-side sessions
 - **AI:** Groq, with optional Langfuse tracing for monitoring
 - **Payments:** PayPal Checkout in sandbox and live modes
+- **Email:** Resend for owner email verification
 - **Hosting:** AWS Amplify Gen 3
 - **Testing:** Node test runner and Playwright
 
 ## How It Works
 
-Owners sign in with Google and get a private workspace containing only their own apartments, bookings, payments and expenses. The React frontend and NestJS backend are deployed together on AWS Amplify Gen 3, sharing one secure origin. Business data and sessions are stored in PostgreSQL.
+Owners sign in with Google and get a private workspace containing only their own apartments, bookings, payments and expenses. Their Google email is saved automatically, and Settings lets them add or verify a different address with a one-time link. The React frontend and NestJS backend are deployed together on AWS Amplify Gen 3, sharing one secure origin. Business data and sessions are stored in PostgreSQL.
 
 The AI assistant is managed by the server, so owners do not need their own AI account or API key. It answers using the owner's records, but only proposes changes: the server validates each proposal and the owner decides whether to confirm it. Guest messages are drafts that the owner sends separately.
 
@@ -39,7 +40,7 @@ Staybook requires Node.js 22.13 or newer, npm and a PostgreSQL database configur
 
 Install the backend and frontend dependencies, configure the backend environment file, and apply the database migrations. Then start the backend and frontend development servers. The frontend runs on localhost port 4200 and connects to the API on port 3000.
 
-For local testing without Google sign-in, local preview mode can create a guest session. A Groq API key enables the AI assistant. To test PayPal in the sandbox, set `PAYPAL_CHECKOUT_ENABLED=true` and provide sandbox credentials. Production secrets should always be stored securely in Amplify rather than in the repository.
+For local testing without Google sign-in, local preview mode can create a guest session. A Groq API key enables the AI assistant. To test PayPal in the sandbox, set `PAYPAL_CHECKOUT_ENABLED=true` and provide sandbox credentials. Owner emails are captured from Google sign-in; to let owners add or verify an address from Settings, set `RESEND_API_KEY` and `EMAIL_FROM` with a sender on a domain verified in Resend. Production secrets should always be stored securely in Amplify rather than in the repository.
 
 ## Project Layout
 

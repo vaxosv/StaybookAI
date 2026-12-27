@@ -3,6 +3,7 @@ import { Request } from 'express';
 import { concatMap, defer, from } from 'rxjs';
 import { z } from 'zod';
 import { preview } from '../config';
+import { emailInput } from '../email/email';
 import { SchemaPipe } from '../http/schema.pipe';
 import { SessionService } from './session.service';
 import { verifyFirebaseGoogle$ } from './providers/firebase';
@@ -11,6 +12,8 @@ import { paypalOrderId } from './paypal';
 
 const captureOrder = z.strictObject({ orderId: paypalOrderId });
 const login = z.strictObject({ idToken: z.string().min(1).max(16384) });
+const saveEmail = z.strictObject({ email: emailInput });
+const verifyEmail = z.strictObject({ token: z.string().min(1).max(256) });
 
 @Controller()
 export class AuthController {
@@ -36,8 +39,26 @@ export class AuthController {
     @Body(new SchemaPipe(login)) body: z.infer<typeof login>,
   ) {
     return verifyFirebaseGoogle$(body.idToken).pipe(
-      concatMap(async (user) => this.sessions.describe(await this.sessions.create(request, user.id, user.name))),
+      concatMap(async (user) => this.sessions.describe(await this.sessions.create(request, user.id, user.name, user.email))),
     );
+  }
+
+  @Post('account/email')
+  saveEmail(
+    @Req() request: Request,
+    @Body(new SchemaPipe(saveEmail)) body: z.infer<typeof saveEmail>,
+  ) {
+    return this.sessions.updateEmail(request, body.email);
+  }
+
+  @Post('account/email/resend')
+  resendEmail(@Req() request: Request) {
+    return this.sessions.resendEmail(request);
+  }
+
+  @Post('account/email/verify')
+  verifyEmail(@Body(new SchemaPipe(verifyEmail)) body: z.infer<typeof verifyEmail>) {
+    return this.sessions.verifyEmail(body.token);
   }
 
   @Post('subscription/paypal/orders')

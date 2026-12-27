@@ -2,7 +2,7 @@ import { copyFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
-import { paths } from './src/app/paths.ts';
+import { paths, verifyEmailPath } from './src/app/paths.ts';
 
 export default defineConfig({
   plugins: [
@@ -12,7 +12,7 @@ export default defineConfig({
       // Static hosting must serve the app even before the client router starts.
       writeBundle({ dir }) {
         if (!dir) return;
-        for (const path of Object.values(paths)) {
+        for (const path of [...Object.values(paths), verifyEmailPath]) {
           const folder = join(dir, path);
           mkdirSync(folder, { recursive: true });
           copyFileSync(join(dir, 'index.html'), join(folder, 'index.html'));

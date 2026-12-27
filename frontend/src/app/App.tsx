@@ -1,16 +1,25 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
 import { AccountDialog } from '../features/account/components/AccountDialog/AccountDialog';
+import { VerifyEmailPage } from '../features/account/components/VerifyEmailPage/VerifyEmailPage';
 import { WelcomePage } from '../features/account/components/WelcomePage/WelcomePage';
 import { useAccount } from '../features/account/hooks/use-account';
 import { WorkspacePage } from '../features/workspace/components/WorkspacePage/WorkspacePage';
 import { WorkspaceSkeleton } from '../features/workspace/components/WorkspacePage/WorkspaceSkeleton';
-import { paths } from './paths';
+import { paths, verifyEmailPath } from './paths';
 import '../styles/base.css';
 
 function SessionRoutes() {
   const account = useAccount();
   const { pathname } = useLocation();
   const session = account.session;
+
+  if (pathname === verifyEmailPath) {
+    return (
+      <div className="shell">
+        <VerifyEmailPage account={account} />
+      </div>
+    );
+  }
 
   if (!session && !account.error) {
     return pathname === '/' ? (

@@ -1,0 +1,39 @@
+.page {
+  width: min(440px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 64px 0 48px;
+  display: grid;
+  gap: 14px;
+}
+
+.page h1 {
+  margin: 0;
+  font-size: 26px;
+  letter-spacing: -0.8px;
+}
+
+.page p {
+  margin: 0;
+}
+
+.error {
+  color: #a34323;
+}
+
+.action {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #e7e8ec;
+  border-radius: 9px;
+  background: white;
+  color: #181a22;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.action:hover {
+  background: #fff6f0;
+}

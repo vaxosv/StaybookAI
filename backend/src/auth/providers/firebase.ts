@@ -23,9 +23,14 @@ export function googleAccount(token: DecodedIdToken) {
   ) {
     throw new UnauthorizedException();
   }
+  const email =
+    token.email_verified === true && typeof token.email === 'string' && token.email.trim()
+      ? token.email.trim().toLowerCase()
+      : undefined;
   return {
     id: 'google:' + ids[0],
     name: typeof token.name === 'string' && token.name.trim() ? token.name.trim() : 'Google user',
+    ...(email ? { email } : {}),
   };
 }
 
