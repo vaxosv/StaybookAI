@@ -141,7 +141,6 @@
 .settingsPage .resendButton:active { background: transparent; }
 .emailNotice { margin: 0; color: #343944; font-size: 13px; }
 .emailError { margin: 0; color: #a34323; font-size: 13px; }
-.emailUnavailable { margin: 0; color: #626774; font-size: 13px; }
 @media (max-width: 520px) {
   .emailControls { flex-direction: column; }
   .emailControls button { width: 100%; }

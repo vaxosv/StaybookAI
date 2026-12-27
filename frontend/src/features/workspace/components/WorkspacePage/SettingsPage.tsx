@@ -112,7 +112,6 @@ export function SettingsPage({ workspace }: { workspace: Workspace }) {
           )}
           {notice && <p className={styles.emailNotice} role="status">{notice}</p>}
           {error && <p className={styles.emailError} role="alert">{error}</p>}
-          {!available && <p className={styles.emailUnavailable}>Email verification is unavailable right now.</p>}
         </form>
       </section>
       <section className={`card ${styles.settingsSection}`} aria-labelledby="settings-privacy">

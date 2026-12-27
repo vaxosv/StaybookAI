@@ -97,7 +97,7 @@ test('verified email is quiet metadata and cannot be resubmitted unchanged', asy
   await expect(page.getByRole('button', { name: 'Resend link', exact: true })).toHaveCount(0);
 });
 
-test('unavailable email delivery disables the form with a clear note', async ({ page }) => {
+test('unavailable email delivery disables the form without extra copy', async ({ page }) => {
   await page.route('**/api/**', (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === '/api/session') {
@@ -112,7 +112,7 @@ test('unavailable email delivery disables the form with a clear note', async ({ 
   await page.goto('/settings');
   await expect(page.getByLabel('Email address', { exact: true })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Save email', exact: true })).toBeDisabled();
-  await expect(page.getByText('Email verification is unavailable right now.')).toBeVisible();
+  await expect(page.getByText('Email verification is unavailable right now.')).toHaveCount(0);
 });
 
 test('signed-in Settings picks up a verification completed on another device', async ({ page }) => {
