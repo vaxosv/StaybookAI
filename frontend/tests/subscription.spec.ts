@@ -52,7 +52,7 @@ async function mockRoutes(
     }
     if (path === '/api/booking') return route.fulfill({ json: records });
     if (path === '/api/booking/assistant/usage') {
-      const limit = state.subscription.plan === 'free' ? 10 : 1000;
+      const limit = state.subscription.plan === 'free' ? 5 : 20;
       return route.fulfill({ json: { used: 0, limit, resets: 'UTC' } });
     }
     if (path === '/api/subscription/paypal/orders') {
@@ -97,7 +97,7 @@ test('subscription menu item sits before settings and opens the plan page', asyn
   await expect(page).toHaveURL(/\/subscription$/);
   await expect(page.getByRole('heading', { name: 'Subscription', exact: true, level: 2 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Free' })).toBeVisible();
-  await expect(page.getByText('10', { exact: true })).toBeVisible();
+  await expect(page.getByText('5', { exact: true })).toBeVisible();
   await expect(page.getByText('Checkout is currently unavailable.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Pay with PayPal', exact: true })).toHaveCount(0);
 });

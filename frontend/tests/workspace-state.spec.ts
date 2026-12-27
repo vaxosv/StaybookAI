@@ -189,6 +189,10 @@ test('help opens separately and preserves the calendar month and unsent chat', a
   await expect(page).toHaveURL('/help');
   await page.getByText('Bookings and payments', { exact: true }).click();
   await expect(page.getByText(/Marking a stay paid/)).toBeVisible();
+  await page.getByText('AI assistant', { exact: true }).click();
+  await expect(
+    page.getByText(/Free accounts get 5 assistant requests a day; active subscribers get 20\./),
+  ).toBeVisible();
   await page.goBack();
   await expect(month).toHaveValue(next);
   await expect(page.getByLabel('Your message')).toHaveValue('Check availability');

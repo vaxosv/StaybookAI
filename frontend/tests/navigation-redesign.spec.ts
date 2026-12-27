@@ -32,7 +32,7 @@ test.beforeEach(async ({ page }) => {
     if (path === '/api/session') return route.fulfill({ json: session });
     if (path === '/api/booking') return route.fulfill({ json: records });
     if (path === '/api/booking/assistant/usage')
-      return route.fulfill({ json: { used: 0, limit: 10, resets: '' } });
+      return route.fulfill({ json: { used: 0, limit: 5, resets: '' } });
     return route.fulfill({ status: 404, json: { message: 'Not found' } });
   });
 });

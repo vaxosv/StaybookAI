@@ -35,7 +35,7 @@ test('owner without email saves one in Settings, resends, and sees privacy inlin
     if (path === '/api/session') return route.fulfill({ json: current });
     if (path === '/api/booking') return route.fulfill({ json: records });
     if (path === '/api/booking/assistant/usage') {
-      return route.fulfill({ json: { used: 0, limit: 10, resets: 'UTC' } });
+      return route.fulfill({ json: { used: 0, limit: 5, resets: 'UTC' } });
     }
     if (path === '/api/account/email') {
       const body = route.request().postDataJSON() as { email: string };
@@ -86,7 +86,7 @@ test('verified email is quiet metadata and cannot be resubmitted unchanged', asy
     }
     if (path === '/api/booking') return route.fulfill({ json: records });
     if (path === '/api/booking/assistant/usage') {
-      return route.fulfill({ json: { used: 0, limit: 10, resets: 'UTC' } });
+      return route.fulfill({ json: { used: 0, limit: 5, resets: 'UTC' } });
     }
     return route.fulfill({ status: 404, json: { message: 'Not found' } });
   });
@@ -105,7 +105,7 @@ test('unavailable email delivery disables the form without extra copy', async ({
     }
     if (path === '/api/booking') return route.fulfill({ json: records });
     if (path === '/api/booking/assistant/usage') {
-      return route.fulfill({ json: { used: 0, limit: 10, resets: 'UTC' } });
+      return route.fulfill({ json: { used: 0, limit: 5, resets: 'UTC' } });
     }
     return route.fulfill({ status: 404, json: { message: 'Not found' } });
   });
@@ -124,7 +124,7 @@ test('signed-in Settings picks up a verification completed on another device', a
     }
     if (path === '/api/booking') return route.fulfill({ json: records });
     if (path === '/api/booking/assistant/usage') {
-      return route.fulfill({ json: { used: 0, limit: 10, resets: 'UTC' } });
+      return route.fulfill({ json: { used: 0, limit: 5, resets: 'UTC' } });
     }
     return route.fulfill({ status: 404, json: { message: 'Not found' } });
   });
@@ -165,7 +165,7 @@ test('verification refreshes a signed-in session and returns to Settings', async
     if (path === '/api/session') return route.fulfill({ json: current });
     if (path === '/api/booking') return route.fulfill({ json: records });
     if (path === '/api/booking/assistant/usage') {
-      return route.fulfill({ json: { used: 0, limit: 10, resets: 'UTC' } });
+      return route.fulfill({ json: { used: 0, limit: 5, resets: 'UTC' } });
     }
     if (path === '/api/account/email/verify') {
       current = { ...current, emailVerified: true };

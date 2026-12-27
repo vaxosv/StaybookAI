@@ -26,7 +26,7 @@ test('first-run owner is asked about their first apartment and confirms its crea
     const path = new URL(route.request().url()).pathname;
     if (path === '/api/session') return route.fulfill({ json: session });
     if (path === '/api/booking/assistant/usage')
-      return route.fulfill({ json: { used: 0, limit: 10, resets: 'UTC' } });
+      return route.fulfill({ json: { used: 0, limit: 5, resets: 'UTC' } });
     if (path === '/api/booking') return route.fulfill({ json: records });
     if (path === '/api/booking/assistant') {
       const body = route.request().postDataJSON() as Record<string, unknown>;
@@ -89,7 +89,7 @@ test('owner with an archived apartment does not see first-run onboarding', async
     const path = new URL(route.request().url()).pathname;
     if (path === '/api/session') return route.fulfill({ json: session });
     if (path === '/api/booking/assistant/usage')
-      return route.fulfill({ json: { used: 0, limit: 10, resets: 'UTC' } });
+      return route.fulfill({ json: { used: 0, limit: 5, resets: 'UTC' } });
     if (path === '/api/booking') return route.fulfill({ json: records });
     return route.fulfill({ status: 404, json: { message: 'Not found' } });
   });
@@ -113,7 +113,7 @@ test('assistant edit choice is resolved without another normal call and saves on
     const path = new URL(route.request().url()).pathname;
     if (path === '/api/session') return route.fulfill({ json: session });
     if (path === '/api/booking/assistant/usage')
-      return route.fulfill({ json: { used: 0, limit: 10, resets: 'UTC' } });
+      return route.fulfill({ json: { used: 0, limit: 5, resets: 'UTC' } });
     if (path === '/api/booking') return route.fulfill({ json: records });
     if (path === '/api/booking/assistant') {
       const body = route.request().postDataJSON() as Record<string, unknown>;
@@ -205,7 +205,7 @@ test('discard apartment change clears a pending property draft without saving', 
     const path = new URL(route.request().url()).pathname;
     if (path === '/api/session') return route.fulfill({ json: session });
     if (path === '/api/booking/assistant/usage')
-      return route.fulfill({ json: { used: 0, limit: 10, resets: 'UTC' } });
+      return route.fulfill({ json: { used: 0, limit: 5, resets: 'UTC' } });
     if (path === '/api/booking') return route.fulfill({ json: records });
     if (path === '/api/booking/assistant') {
       const body = route.request().postDataJSON() as Record<string, unknown>;
@@ -272,7 +272,7 @@ test('assistant archive proposal warns about bookings and confirms through the a
     const path = new URL(route.request().url()).pathname;
     if (path === '/api/session') return route.fulfill({ json: session });
     if (path === '/api/booking/assistant/usage')
-      return route.fulfill({ json: { used: 0, limit: 10, resets: 'UTC' } });
+      return route.fulfill({ json: { used: 0, limit: 5, resets: 'UTC' } });
     if (path === '/api/booking') return route.fulfill({ json: records });
     if (path === '/api/booking/assistant') {
       return route.fulfill({
@@ -320,7 +320,7 @@ test('assistant abandon clears a pending apartment draft before the next message
     const path = new URL(route.request().url()).pathname;
     if (path === '/api/session') return route.fulfill({ json: session });
     if (path === '/api/booking/assistant/usage')
-      return route.fulfill({ json: { used: 0, limit: 10, resets: 'UTC' } });
+      return route.fulfill({ json: { used: 0, limit: 5, resets: 'UTC' } });
     if (path === '/api/booking') return route.fulfill({ json: records });
     if (path === '/api/booking/assistant') {
       const body = route.request().postDataJSON() as Record<string, unknown>;
