@@ -26,10 +26,10 @@
   align-items: center;
   min-height: 44px;
   padding: 10px 14px;
-  border: 1px solid #e7e8ec;
+  border: 1px solid var(--line);
   border-radius: 9px;
   background: white;
-  color: #181a22;
+  color: var(--ink);
   font-weight: 500;
   text-decoration: none;
 }

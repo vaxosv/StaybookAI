@@ -17,7 +17,7 @@
   border: 0;
   padding: 8px 0;
   margin-bottom: 12px;
-  color: #ad4006;
+  color: var(--accent-pressed);
   font-weight: 600;
 }
 .apartmentCard { container-type: inline-size; }
@@ -28,7 +28,7 @@
 .listHeading { margin-bottom: 14px; }
 .listHeading h3 { margin: 0 0 5px; font-size: 17px; }
 .listHeading p { margin: 0; font-size: 13px; }
-.propertyList { background: #fff; border: 1px solid #e7e8ec; border-radius: 12px; overflow: hidden; }
+.propertyList { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .columnHeadings { display: none; }
 .propertyRow {
   display: grid;
@@ -37,13 +37,13 @@
   align-items: start;
   padding: 16px 20px;
 }
-.propertyRow + .propertyRow { border-top: 1px solid #e7e8ec; }
+.propertyRow + .propertyRow { border-top: 1px solid var(--line); }
 .propertyName { min-width: 0; overflow-wrap: anywhere; }
 .propertyDetails { grid-column: 1; }
-.propertyDetails span { color: #858993; font-size: 12px; }
+.propertyDetails span { color: var(--text-muted); font-size: 12px; }
 .propertyDetails p { margin: 5px 0 0; }
 .propertyRow > button { grid-column: 2; grid-row: 1; }
-.propertyRow .editButton { min-height: 40px; padding: 8px 16px; border: 0; border-radius: 12px; background: #f6f7f9; font-size: 13px; font-weight: 600; }
+.propertyRow .editButton { min-height: 40px; padding: 8px 16px; border: 0; border-radius: 12px; background: var(--canvas); font-size: 13px; font-weight: 600; }
 .emptyState { margin: 0; padding: 32px 20px; text-align: center; font-size: 14px; }
 @media (max-width: 600px) {
   .pageHeading h2 { font-size: 23px; }
@@ -66,9 +66,9 @@
   }
   .columnHeadings {
     padding: 12px 20px;
-    border-bottom: 1px solid #e7e8ec;
-    background: #f9fafb;
-    color: #626774;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-subtle);
+    color: var(--text-muted);
     font-size: 12px;
     font-weight: 600;
   }
@@ -80,5 +80,5 @@
   .propertyAddress { grid-column: 2; }
   .propertyRowNotes { grid-column: 3; }
   .propertyRow > button { grid-column: 4; grid-row: 1; }
-  .propertyRow .editButton { border: 1px solid #e7e8ec; border-radius: 8px; background: #fff; }
+  .propertyRow .editButton { border: 1px solid var(--line); border-radius: 8px; background: #fff; }
 }

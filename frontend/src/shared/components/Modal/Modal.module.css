@@ -3,10 +3,10 @@
   max-width: none;
   max-height: calc(100dvh - 32px);
   padding: 0;
-  border: 1px solid #e7e8ec;
+  border: 1px solid var(--line);
   border-radius: 20px;
   background: #fff;
-  color: #181a22;
+  color: var(--ink);
   box-shadow: 0 20px 64px #181a2238;
   overscroll-behavior: contain;
 }
@@ -43,19 +43,19 @@
   height: 44px;
   padding: 0;
   border: 0;
-  background: #f6f7f9;
-  color: #626774;
+  background: var(--canvas);
+  color: var(--text-muted);
 }
 
 .close:hover:not(:disabled),
 .actions button:not(:global(.primary)):hover:not(:disabled) {
-  background: #f0f2f6;
+  background: var(--surface-subtle);
 }
 
 .body {
   display: grid;
   gap: 12px;
-  color: #626774;
+  color: var(--text-muted);
   font-size: 14px;
   line-height: 1.6;
   overflow-wrap: anywhere;
@@ -67,7 +67,7 @@
 }
 
 .body strong {
-  color: #181a22;
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -87,6 +87,7 @@
 }
 
 .actions button[data-danger] {
+  color: white;
   background: #a33128;
   border-color: #a33128;
 }

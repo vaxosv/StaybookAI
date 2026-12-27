@@ -46,7 +46,7 @@
 }
 
 .price strong {
-  color: #181a22;
+  color: var(--ink);
   font-size: clamp(36px, 6vw, 46px);
   font-weight: 680;
   letter-spacing: -0.065em;
@@ -56,7 +56,7 @@
 
 .offer .benefit {
   margin: 12px 0 0;
-  color: #343944;
+  color: var(--ink);
 }
 
 .checkout {
@@ -81,7 +81,7 @@
 
 .checkout .note {
   margin: 10px 0 0;
-  color: #626774;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
@@ -118,7 +118,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 4px 12px;
-  color: #626774;
+  color: var(--text-muted);
   font-size: 13px;
 }
 
@@ -129,30 +129,30 @@
 }
 
 .usageHeading strong {
-  color: #181a22;
+  color: var(--ink);
 }
 
 .usage meter {
   width: 100%;
   height: 8px;
-  accent-color: #626774;
+  accent-color: var(--text-muted);
   appearance: none;
 }
 
 .usage meter::-webkit-meter-bar {
-  background: #e4e6eb;
+  background: var(--line);
   border: 0;
   border-radius: 9px;
   background-image: none;
 }
 
 .usage meter::-webkit-meter-optimum-value {
-  background: #626774;
+  background: var(--text-muted);
   border-radius: 9px;
 }
 
 .usage meter::-moz-meter-bar {
-  background: #626774;
+  background: var(--text-muted);
   border-radius: 9px;
 }
 
@@ -173,11 +173,11 @@
 }
 
 .secondaryButton:hover {
-  background: #f6f7f9;
+  background: var(--canvas);
 }
 
 .page button:focus-visible {
-  outline: 2px solid #626774;
+  outline: 2px solid var(--text-muted);
   outline-offset: 3px;
 }
 

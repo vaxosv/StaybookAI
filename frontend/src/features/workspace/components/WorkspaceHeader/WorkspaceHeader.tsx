@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { paths } from '../../../../app/paths';
 import type { useAccount } from '../../../account/hooks/use-account';
+import launcherStyles from '../AssistantLauncher.module.css';
 import styles from './WorkspaceHeader.module.css';
 
 const tabs = {
@@ -34,9 +35,9 @@ const menuItems = {
   expenses: ReceiptText,
 };
 
-export function WorkspaceHeader({ account, assistantSeen }: {
+export function WorkspaceHeader({ account, assistantAttention }: {
   account: ReturnType<typeof useAccount>;
-  assistantSeen: boolean;
+  assistantAttention: boolean;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [sidebarPinned, setSidebarPinned] = useState(() => {
@@ -81,12 +82,18 @@ export function WorkspaceHeader({ account, assistantSeen }: {
         Staybook
       </NavLink>
       <nav aria-label="Workspace" className={pathname === paths.assistant ? styles.hideMobileNav : undefined}>
-        {Object.entries(tabs).map(([tab, Icon]) => (
-          <NavLink key={tab} to={paths[tab as keyof typeof tabs]} className={tab === 'assistant' ? `${styles.centerTab} ${!assistantSeen ? styles.assistantAttention : ''}` : undefined}>
-            <span className={styles.navIcon}><Icon size={19} /></span>
-            <span className={styles.navLabel}>{tab === 'assistant' ? 'AI Assistant' : tab}</span>
-          </NavLink>
-        ))}
+        {Object.entries(tabs).map(([tab, Icon]) => {
+          const isAssistant = tab === 'assistant';
+          const iconClass = isAssistant
+            ? `${styles.navIcon} ${launcherStyles.surface} ${assistantAttention ? launcherStyles.attention : ''}`
+            : styles.navIcon;
+          return (
+            <NavLink key={tab} to={paths[tab as keyof typeof tabs]} className={isAssistant ? styles.centerTab : undefined}>
+              <span className={iconClass} aria-hidden="true"><Icon size={19} /></span>
+              <span className={styles.navLabel}>{isAssistant ? 'AI Assistant' : tab}</span>
+            </NavLink>
+          );
+        })}
       </nav>
       <div className={styles.headActions}>
         <NavLink aria-label="Help" title="Help" to={paths.help}>
