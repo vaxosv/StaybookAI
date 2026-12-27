@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateProposal } from '../src/booking/assistant.controller';
-import { reservationDraft } from '../src/booking/reservation-proposal';
+import { validateProposal } from '../src/assistant/proposals/validate-proposal';
+import { reservationDraft } from '../src/assistant/proposals/reservation-proposal';
 
 const stay = reservationDraft.parse({
   existingBookingId: null,

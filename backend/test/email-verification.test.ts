@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { ConflictException, HttpException } from '@nestjs/common';
-import { PostgresStore } from '../src/auth/postgres-store';
+import { PostgresAccountStore } from '../src/account/postgres-account.store';
 import { testPool } from './postgres-fixture';
 
 const day = 24 * 60 * 60 * 1000;
@@ -26,7 +26,7 @@ function isRateLimit(error: unknown, pattern = /wait/i) {
 test('manually saved email is stored hashed and verifies once', async (t) => {
   const pool = testPool();
   t.after(() => pool.end());
-  const store = new PostgresStore(pool);
+  const store = new PostgresAccountStore(pool);
   await store.login('local', 'Local guest');
   const { sent, send } = captureTokens();
   assert.deepEqual(await store.updateEmail('local', 'Owner@Example.com', send, start), { linkSent: true });
@@ -56,7 +56,7 @@ test('manually saved email is stored hashed and verifies once', async (t) => {
 test('expired and superseded verification links are rejected', async (t) => {
   const pool = testPool();
   t.after(() => pool.end());
-  const store = new PostgresStore(pool);
+  const store = new PostgresAccountStore(pool);
   await store.login('local', 'Local guest');
   await store.login('local:expired', 'Expired guest');
   const { sent, send } = captureTokens();
@@ -74,7 +74,7 @@ test('expired and superseded verification links are rejected', async (t) => {
 test('resending enforces cooldown and invalidates the previous link', async (t) => {
   const pool = testPool();
   t.after(() => pool.end());
-  const store = new PostgresStore(pool);
+  const store = new PostgresAccountStore(pool);
   await store.login('local', 'Local guest');
   const { sent, send } = captureTokens();
   await assert.rejects(store.resendEmailVerification('local', send, start), (error: unknown) =>
@@ -96,7 +96,7 @@ test('resending enforces cooldown and invalidates the previous link', async (t) 
 test('same unverified address obeys cooldown while a corrected address saves immediately', async (t) => {
   const pool = testPool();
   t.after(() => pool.end());
-  const store = new PostgresStore(pool);
+  const store = new PostgresAccountStore(pool);
   await store.login('local', 'Local guest');
   const { sent, send } = captureTokens();
   await store.updateEmail('local', 'typo@example.com', send, start);
@@ -115,7 +115,7 @@ test('same unverified address obeys cooldown while a corrected address saves imm
 test('five sends per rolling day are allowed and the sixth is rejected', async (t) => {
   const pool = testPool();
   t.after(() => pool.end());
-  const store = new PostgresStore(pool);
+  const store = new PostgresAccountStore(pool);
   await store.login('local', 'Local guest');
   const { sent, send } = captureTokens();
   for (let index = 0; index < 5; index++) {
@@ -133,7 +133,7 @@ test('five sends per rolling day are allowed and the sixth is rejected', async (
 test('a failed provider send rolls back email, token and limits', async (t) => {
   const pool = testPool();
   t.after(() => pool.end());
-  const store = new PostgresStore(pool);
+  const store = new PostgresAccountStore(pool);
   await store.login('google:owner', 'Owner', 'old@example.com');
   const failing = async () => {
     throw new Error('Resend failed');
@@ -152,7 +152,7 @@ test('a failed provider send rolls back email, token and limits', async (t) => {
 test('verification locks the user row before the verification row like save and resend', async (t) => {
   const pool = testPool();
   t.after(() => pool.end());
-  const store = new PostgresStore(pool);
+  const store = new PostgresAccountStore(pool);
   await store.login('local', 'Local guest');
   const { sent, send } = captureTokens();
   await store.updateEmail('local', 'owner@example.com', send, start);

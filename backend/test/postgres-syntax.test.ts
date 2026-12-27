@@ -12,7 +12,7 @@ test('migration and static repository queries parse as PostgreSQL', async () => 
   await parse(readFileSync(resolve(__dirname, '../../migrations/20261226140000_paypal_order_environment.sql'), 'utf8'));
   await parse(readFileSync(resolve(__dirname, '../../migrations/20261227120000_user_email_verification.sql'), 'utf8'));
   let checked = 0;
-  for (const name of ['auth/postgres-store.ts', 'auth/postgres-session-store.ts', 'booking/postgres-booking.store.ts', 'ai/session-operations.ts']) {
+  for (const name of ['account/postgres-account.store.ts', 'billing/postgres-billing.store.ts', 'auth/postgres-session-store.ts', 'booking/postgres-booking.store.ts', 'assistant/analysis/session-operations.ts']) {
     const content = readFileSync(resolve(__dirname, '../src', name), 'utf8');
     const source = ts.createSourceFile(name, content, ts.ScriptTarget.Latest, true);
     const queries: string[] = [];

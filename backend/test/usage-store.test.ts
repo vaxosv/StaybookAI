@@ -4,7 +4,7 @@ import type { Pool } from 'pg';
 import { parse } from 'libpg-query';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { UsageStore } from '../src/ai/usage-store';
+import { UsageStore } from '../src/assistant/usage/usage-store';
 
 function fixture(owner = 0, global = 0, minute = 0, duplicate = false, superuser = false, subscribed = false) {
   const queries: string[] = [];

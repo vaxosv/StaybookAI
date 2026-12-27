@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import type { Response as ExpressResponse } from 'express';
 import { firstValueFrom, NEVER, of } from 'rxjs';
-import { withClientDisconnect$ } from '../src/http/client-request';
+import { withClientDisconnect$ } from '../src/common/http/client-disconnect';
 
 test('disconnect and normal completion remove HTTP close listeners', async () => {
   const response = new EventEmitter() as ExpressResponse;

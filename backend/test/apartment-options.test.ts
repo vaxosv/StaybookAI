@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { apartmentOptions } from '../src/booking/apartment-options';
-import { reservationDraft } from '../src/booking/reservation-proposal';
+import { apartmentOptions } from '../src/assistant/proposals/apartment-options';
+import { reservationDraft } from '../src/assistant/proposals/reservation-proposal';
 
 const draft = reservationDraft.parse({
   existingBookingId: null,

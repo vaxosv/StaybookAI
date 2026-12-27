@@ -1,3 +1,4 @@
+import { Injectable } from '@nestjs/common';
 import session, { SessionData } from 'express-session';
 import connectPgSimple from 'connect-pg-simple';
 import { Pool, PoolClient } from 'pg';
@@ -6,6 +7,7 @@ import type { Session as StaybookSession } from './session.types';
 const PgSession = connectPgSimple(session);
 
 /** Prevent a stale in-flight response from recreating a signed-out session. */
+@Injectable()
 export class PostgresSessionStore extends PgSession {
   constructor(private readonly database: Pool) {
     super({ pool: database, tableName: 'staybook_sessions', createTableIfMissing: false, pruneSessionInterval: 900 });

@@ -1,10 +1,10 @@
 import { Controller, Get, Inject, ServiceUnavailableException } from '@nestjs/common';
 import { Pool } from 'pg';
-import { POSTGRES } from './database-token';
+import { DATABASE_POOL } from './database.constants';
 
 @Controller('health')
 export class HealthController {
-  constructor(@Inject(POSTGRES) private readonly pool: Pool) {}
+  constructor(@Inject(DATABASE_POOL) private readonly pool: Pool) {}
 
   @Get()
   async health() {

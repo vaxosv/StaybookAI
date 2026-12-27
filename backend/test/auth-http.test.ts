@@ -5,7 +5,6 @@ import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import session from 'express-session';
-import type { PostgresStore } from '../src/auth/postgres-store';
 
 test('local sign-in sets a session cookie and logout invalidates it over HTTP', async t => {
   const keys = ['LOCAL_PREVIEW', 'APP_ORIGIN', 'FIREBASE_PROJECT_ID', 'FIREBASE_API_KEY', 'FIREBASE_AUTH_DOMAIN', 'FIREBASE_APP_ID', 'PAYPAL_CHECKOUT_ENABLED', 'PAYPAL_CLIENT_ID', 'PAYPAL_CLIENT_SECRET', 'AMPLIFY_ENVIRONMENT_NAME'] as const;
@@ -23,16 +22,43 @@ test('local sign-in sets a session cookie and logout invalidates it over HTTP', 
   process.env.PAYPAL_CLIENT_SECRET = 'test-client-secret';
 
   const { AuthController } = await import('../src/auth/auth.controller');
+  const { BillingController } = await import('../src/billing/billing.controller');
+  const { AuthService } = await import('../src/auth/auth.service');
+  const { FirebaseAuthService } = await import('../src/auth/firebase-auth.service');
   const { SessionService } = await import('../src/auth/session.service');
+  const { AccountService } = await import('../src/account/account.service');
+  const { BillingService } = await import('../src/billing/billing.service');
+  const { EmailService } = await import('../src/email/email.service');
+  const { AppConfigService } = await import('../src/config/app-config.service');
+  const config = new AppConfigService();
   let subscription: { plan: string; status: 'active' | 'past_due' | 'canceled' | 'expired'; periodEnd: number | null } | null = null;
-  const store = {
+  const accountStore = {
     login: async () => {},
     accountEmail: async () => ({ email: null, emailVerified: false }),
+  };
+  const billingStore = {
     subscription: async () => subscription,
     deactivateSubscription: async () => (subscription = { plan: 'free', status: 'active', periodEnd: null }),
-  } as unknown as PostgresStore;
+  };
+  const sessions = new SessionService();
+  const accounts = new AccountService(accountStore as never, new EmailService(), config);
+  const billing = new BillingService(config, billingStore as never);
+  const authService = new AuthService(
+    sessions,
+    accounts,
+    billing,
+    config,
+    new FirebaseAuthService(config),
+  );
   class AuthTestModule {}
-  Module({ controllers: [AuthController], providers: [{ provide: SessionService, useValue: new SessionService(store) }] })(AuthTestModule);
+  Module({
+    controllers: [AuthController, BillingController],
+    providers: [
+      { provide: SessionService, useValue: sessions },
+      { provide: AuthService, useValue: authService },
+      { provide: BillingService, useValue: billing },
+    ],
+  })(AuthTestModule);
   const app = await NestFactory.create<NestExpressApplication>(AuthTestModule, { logger: false });
   app.use(session({ secret: 'test-secret-'.repeat(4), resave: false, saveUninitialized: false }));
   app.setGlobalPrefix('api');
@@ -45,11 +71,14 @@ test('local sign-in sets a session cookie and logout invalidates it over HTTP', 
   assert.equal(login.status, 201);
   const cookie = login.headers.get('set-cookie')?.split(';')[0];
   assert.ok(cookie);
-  assert.equal((await login.json() as { name: string }).name, 'Local guest');
+  assert.equal((await login.json() as { name: string }).name, 'Demo Owner');
   const current = await fetch(`${base}/session`, { headers: { Cookie: cookie } });
-  const currentSession = await current.json() as { name: string; paypal: unknown };
-  assert.equal(currentSession.name, 'Local guest');
+  const currentSession = await current.json() as { name: string; paypal: unknown; email: unknown; emailVerified: unknown; emailVerificationAvailable: unknown };
+  assert.equal(currentSession.name, 'Demo Owner');
   assert.equal(currentSession.paypal, null);
+  assert.equal(currentSession.email, null);
+  assert.equal(currentSession.emailVerified, false);
+  assert.equal(typeof currentSession.emailVerificationAvailable, 'boolean');
   const anonymous = await fetch(`${base}/subscription/paypal/orders`, { method: 'POST' });
   assert.equal(anonymous.status, 401);
   const subscribe = await fetch(`${base}/subscription/paypal/orders`, { method: 'POST', headers: { Cookie: cookie } });

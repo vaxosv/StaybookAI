@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BadGatewayException } from '@nestjs/common';
-import { emailInput } from '../src/email/email';
+import { emailInput } from '../src/account/account.schemas';
 import { createVerificationToken, hashVerificationToken, verificationEmail } from '../src/email/verification-email';
-import { sendResendEmail } from '../src/email/resend';
+import { sendResendEmail } from '../src/email/resend.client';
 
 test('email input trims, lowercases and rejects invalid addresses', () => {
   assert.equal(emailInput.parse('  Owner@Example.COM '), 'owner@example.com');

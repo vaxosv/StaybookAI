@@ -26,12 +26,18 @@ test('account email HTTP endpoints validate input, require auth, and verify with
   process.env.EMAIL_FROM = 'Staybook <noreply@staybook.test>';
 
   const { AuthController } = await import('../src/auth/auth.controller');
+  const { AccountController } = await import('../src/account/account.controller');
+  const { AuthService } = await import('../src/auth/auth.service');
+  const { FirebaseAuthService } = await import('../src/auth/firebase-auth.service');
   const { SessionService } = await import('../src/auth/session.service');
+  const { AccountService } = await import('../src/account/account.service');
+  const { EmailService } = await import('../src/email/email.service');
+  const { AppConfigService } = await import('../src/config/app-config.service');
+  const config = new AppConfigService();
   let state: { email: string | null; emailVerified: boolean } = { email: null, emailVerified: false };
   const store = {
     login: async () => {},
     accountEmail: async () => state,
-    subscription: async () => null,
     updateEmail: async (_id: string, email: string) => {
       state = { email, emailVerified: false };
       return { linkSent: true };
@@ -40,10 +46,27 @@ test('account email HTTP endpoints validate input, require auth, and verify with
     verifyEmail: async (token: string) =>
       token === 'V'.repeat(43) ? (state = { email: state.email ?? 'owner@example.com', emailVerified: true }) : null,
   };
+  const sessions = new SessionService();
+  const accounts = new AccountService(store as never, new EmailService(), config);
+  const billing = {
+    publicPayPalConfig: () => null,
+    subscription: async () => null,
+  };
+  const authService = new AuthService(
+    sessions,
+    accounts,
+    billing as never,
+    config,
+    new FirebaseAuthService(config),
+  );
   class EmailAuthTestModule {}
   Module({
-    controllers: [AuthController],
-    providers: [{ provide: SessionService, useValue: new SessionService(store as never) }],
+    controllers: [AuthController, AccountController],
+    providers: [
+      { provide: SessionService, useValue: sessions },
+      { provide: AccountService, useValue: accounts },
+      { provide: AuthService, useValue: authService },
+    ],
   })(EmailAuthTestModule);
   const app = await NestFactory.create<NestExpressApplication>(EmailAuthTestModule, { logger: false });
   app.use(session({ secret: 'test-secret-'.repeat(4), resave: false, saveUninitialized: false }));

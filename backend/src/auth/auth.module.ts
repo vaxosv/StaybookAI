@@ -1,17 +1,14 @@
 import { Module } from '@nestjs/common';
-import { POSTGRES } from '../database/database-token';
-import { Pool } from 'pg';
+import { AccountModule } from '../account/account.module';
+import { BillingModule } from '../billing/billing.module';
 import { AuthController } from './auth.controller';
-import { SessionService } from './session.service';
-import { ACCOUNT_STORE } from './store-token';
-import { PostgresStore } from './postgres-store';
+import { AuthService } from './auth.service';
+import { FirebaseAuthService } from './firebase-auth.service';
+import { SessionModule } from './session.module';
 
 @Module({
+  imports: [SessionModule, AccountModule, BillingModule],
   controllers: [AuthController],
-  providers: [
-    { provide: ACCOUNT_STORE, useFactory: (pool: Pool) => new PostgresStore(pool), inject: [POSTGRES] },
-    SessionService,
-  ],
-  exports: [SessionService],
+  providers: [AuthService, FirebaseAuthService],
 })
 export class AuthModule {}

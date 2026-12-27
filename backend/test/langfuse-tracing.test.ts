@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { InMemorySpanExporter, SimpleSpanProcessor } from '@opentelemetry/sdk-trace-base';
 import { z } from 'zod';
-import { responseFormat } from '../src/ai/model-request';
-import type { UsageStore } from '../src/ai/usage-store';
+import { responseFormat } from '../src/assistant/model/model-request';
+import type { UsageStore } from '../src/assistant/usage/usage-store';
 
 test('model generation records usage without exporting private request or response content', async t => {
   const exporter = new InMemorySpanExporter();
@@ -13,7 +13,7 @@ test('model generation records usage without exporting private request or respon
   const sdk = new NodeSDK({ spanProcessors: [processor] });
   sdk.start();
   t.after(async () => { await sdk.shutdown(); });
-  const { SharedModelClient } = await import('../src/ai/shared-model-client');
+  const { SharedModelClient } = await import('../src/assistant/model/shared-model-client');
   const store = {
     reserve: async () => ({ requestId: 'request', generationId: 'generation' }),
     sent: async () => {},
