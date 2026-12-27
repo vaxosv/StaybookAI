@@ -1,7 +1,10 @@
+import { useState } from 'react';
 import type { Workspace } from '../../hooks/use-workspace';
 import { Plus } from 'lucide-react';
+import { Modal } from '../../../../shared/components/Modal/Modal';
 import styles from './ApartmentsView.module.css';
 import { request } from '../../services/client';
+import type { Property } from '../../types/models';
 
 export function ApartmentsView({ workspace }: { workspace: Workspace }) {
   const {
@@ -15,6 +18,12 @@ export function ApartmentsView({ workspace }: { workspace: Workspace }) {
     busy,
     records,
   } = workspace;
+  const [propertyToRemove, setPropertyToRemove] = useState<Property | null>(null);
+  const removeBookingCount = propertyToRemove
+    ? records.bookings.filter(
+        (booking) => !booking.canceled && booking.propertyId === propertyToRemove.id,
+      ).length
+    : 0;
   function closePropertyForm() {
     setPropertyEdit(null);
     setProperty({ name: '', address: '', notes: '' });
@@ -107,20 +116,70 @@ export function ApartmentsView({ workspace }: { workspace: Workspace }) {
             <strong className={styles.propertyName}>{p.name}</strong>
             {p.address && <div className={`${styles.propertyDetails} ${styles.propertyAddress}`}><span>Address</span><p>{p.address}</p></div>}
             {p.notes && <div className={`${styles.propertyDetails} ${styles.propertyRowNotes}`}><span>Notes</span><p>{p.notes}</p></div>}
-            <button className={styles.editButton}
-              onClick={() => {
-                setProperty({ name: p.name, address: p.address, notes: p.notes });
-                setPropertyEdit(p.id);
-                setPropertyFormOpen(true);
-              }}
-            >
-              Edit
-            </button>
+            <div className={styles.rowActions}>
+              <button
+                className={styles.editButton}
+                disabled={busy}
+                onClick={() => {
+                  setProperty({ name: p.name, address: p.address, notes: p.notes });
+                  setPropertyEdit(p.id);
+                  setPropertyFormOpen(true);
+                }}
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                className={styles.removeButton}
+                disabled={busy}
+                aria-label={`Remove ${p.name}`}
+                onClick={() => setPropertyToRemove(p)}
+              >
+                Remove
+              </button>
+            </div>
           </div>
         ))}
         {!records.properties.length && <p className={styles.emptyState}>No apartments yet.</p>}
       </div>
       </>}
+      {propertyToRemove && (
+        <Modal
+          title="Remove this apartment?"
+          onDismiss={() => setPropertyToRemove(null)}
+          dismissDisabled={busy}
+          actions={
+            <>
+              <button type="button" disabled={busy} onClick={() => setPropertyToRemove(null)}>
+                Keep apartment
+              </button>
+              <button
+                type="button"
+                className="primary"
+                data-danger
+                disabled={busy}
+                onClick={() => {
+                  const id = propertyToRemove.id;
+                  setPropertyToRemove(null);
+                  void run(() => request('/property-archive', { id }));
+                }}
+              >
+                Remove apartment
+              </button>
+            </>
+          }
+        >
+          <p>
+            <strong>{propertyToRemove.name}</strong> will be removed from your active apartments
+            and new bookings. Existing bookings keep this apartment name and stay manageable.
+          </p>
+          {removeBookingCount > 0 && (
+            <p>
+              {`${removeBookingCount} non-canceled ${removeBookingCount === 1 ? 'booking' : 'bookings'} will keep this apartment name.`}
+            </p>
+          )}
+        </Modal>
+      )}
     </section>
   );
 }

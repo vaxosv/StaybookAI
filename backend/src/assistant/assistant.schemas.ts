@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { propertyDraft } from './proposals/property-proposal';
 import { reservationDraft } from './proposals/reservation-proposal';
 
 export const assistantRequest = z.object({
@@ -9,6 +10,7 @@ export const assistantRequest = z.object({
     .max(12)
     .default([]),
   draft: reservationDraft.nullable().optional(),
+  propertyDraft: propertyDraft.nullable().optional(),
   selection: z
     .object({
       field: z.literal('propertyId'),

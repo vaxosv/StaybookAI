@@ -57,6 +57,16 @@ function getProposalFields(
         display = dollars(value);
       fields.push([labels[key] ?? key, display]);
     }
+    if (proposal.action === 'property-archive' && typeof object.id === 'string') {
+      const count = bookings.filter(
+        (booking) => !booking.canceled && booking.propertyId === object.id,
+      ).length;
+      if (count > 0)
+        fields.push([
+          'Non-canceled bookings',
+          `${count} ${count === 1 ? 'booking' : 'bookings'} will keep this apartment name`,
+        ]);
+    }
     return fields;
   } catch {
     return null;

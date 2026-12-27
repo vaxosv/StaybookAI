@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { propertyProposal } from './property-proposal';
 import { reservationDraft } from './reservation-proposal';
 
 export const answer = z.object({
@@ -8,6 +9,7 @@ export const answer = z.object({
     'availability',
     'property',
     'property-edit',
+    'property-archive',
     'reservation',
     'cancel',
     'expense',
@@ -16,5 +18,6 @@ export const answer = z.object({
     'abandon',
   ]),
   reservation: reservationDraft.nullable(),
+  property: propertyProposal.nullable(),
   data: z.string(),
 });

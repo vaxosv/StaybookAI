@@ -22,7 +22,8 @@ export type BookingChoices = {
 };
 
 interface Context {
-  properties: { id: string; name: string; address?: string }[];
+  properties: { id: string; name: string; address?: string; notes?: string }[];
+  archivedProperties?: { id: string; name: string; address?: string; notes?: string }[];
   bookings: {
     id: string;
     canceled: number;
@@ -41,11 +42,33 @@ function clarify(message: string, choices?: BookingChoices) {
   };
 }
 
+function allowedProperties(fields: ReservationDraft, context: Context) {
+  if (!fields.existingBookingId) return context.properties;
+  const booking = context.bookings.find(
+    (item) => item.id === fields.existingBookingId && !item.canceled,
+  );
+  if (!booking?.propertyId) return context.properties;
+  if (context.properties.some((property) => property.id === booking.propertyId))
+    return context.properties;
+  const archived = (context.archivedProperties ?? []).find(
+    (property) => property.id === booking.propertyId,
+  );
+  return archived ? [...context.properties, archived] : context.properties;
+}
+
+function isArchivedProperty(
+  property: Context['properties'][number],
+  context: Context,
+) {
+  return !context.properties.some((item) => item.id === property.id);
+}
+
 function availableProperties(fields: ReservationDraft, context: Context) {
   const { checkIn, checkOut } = fields;
-  if (!checkIn) return context.properties;
+  const properties = allowedProperties(fields, context);
+  if (!checkIn) return properties;
   const datesValid = Boolean(checkOut && checkOut > checkIn);
-  return context.properties.filter(
+  return properties.filter(
     (property) =>
       !context.bookings.some(
         (booking) =>
@@ -65,7 +88,9 @@ function apartmentChoices(
   context: Context,
 ): BookingChoices | undefined {
   const options = availableProperties(fields, context).map((property) => ({
-    label: property.name,
+    label: isArchivedProperty(property, context)
+      ? `${property.name} (removed)`
+      : property.name,
     value: property.id,
   }));
   return options.length ? { field: 'propertyId', options } : undefined;
@@ -78,7 +103,8 @@ function progressFor(
 ):
   | { ready: true; response: { action: 'reservation'; message: string; data: string } }
   | { ready: false; message: string; choices?: BookingChoices } {
-  const { properties, bookings } = context;
+  const { bookings } = context;
+  const properties = allowedProperties(draft, context);
   if (!properties.length)
     return { ready: false, message: 'Please add an apartment before creating a booking.' };
   const id = draft.existingBookingId;
@@ -190,13 +216,14 @@ export function reservationQuestionDraft(
   autoSelectSingle: boolean,
 ) {
   const fields = draft;
+  const properties = allowedProperties(fields, context);
   const propertyId =
-    fields.propertyId && context.properties.some((property) => property.id === fields.propertyId)
+    fields.propertyId && properties.some((property) => property.id === fields.propertyId)
       ? fields.propertyId
       : autoSelectSingle &&
           fields.existingBookingId === null &&
-          context.properties.length === 1
-        ? context.properties[0].id
+          properties.length === 1
+        ? properties[0].id
         : '';
   return {
     existingBookingId: fields.existingBookingId,

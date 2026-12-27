@@ -9,6 +9,7 @@ import { responseFormat } from './model/model-request';
 import { bookingAssistantPrompt } from './proposals/assistant-prompt';
 import { answer } from './proposals/assistant-response.schema';
 import { bookingSelection } from './proposals/booking-conversation';
+import { propertySelection } from './proposals/property-proposal';
 import { validateProposal } from './proposals/validate-proposal';
 import { UsageStore } from './usage/usage-store';
 
@@ -44,12 +45,15 @@ export class AssistantService {
     const today = input.today ?? new Date().toISOString().slice(0, 10);
     return this.access.run$({ session, idempotencyKey, signal }, (model) => {
       return from(this.store.list(session.user.id)).pipe(concatMap((records) => {
-        if (input.selection)
+        if (input.selection) {
+          if (input.propertyDraft && input.propertyDraft.operation !== 'create')
+            return of(propertySelection(input.propertyDraft, input.selection, records));
           return of(bookingSelection(
             input.draft ?? null,
             input.selection,
             records,
           ));
+        }
         return model
           .request$({
             prompt: bookingAssistantPrompt,
@@ -59,6 +63,7 @@ export class AssistantService {
               today,
               records,
               pendingDraft: input.draft ?? null,
+              pendingPropertyDraft: input.propertyDraft ?? null,
             },
             format: responseFormat('booking_assistant', answer),
             maxTokens: 1200,
@@ -67,6 +72,7 @@ export class AssistantService {
             answer.parse(value),
             records,
             input.draft ?? null,
+            input.propertyDraft ?? null,
           )));
       }));
     });

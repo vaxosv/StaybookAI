@@ -13,6 +13,10 @@ export function BookingForm({ workspace }: { workspace: Workspace }) {
     setDraft,
     records,
   } = workspace;
+  const editingBooking = records.bookings.find((booking) => booking.id === editing);
+  const currentArchived = editingBooking
+    ? records.archivedProperties.find((property) => property.id === editingBooking.propertyId)
+    : undefined;
   return (
     <section className="card">
       <button
@@ -41,6 +45,9 @@ export function BookingForm({ workspace }: { workspace: Workspace }) {
                 {p.name}
               </option>
             ))}
+            {currentArchived && (
+              <option value={currentArchived.id}>{currentArchived.name} (removed)</option>
+            )}
           </select>
         </label>
         <label>

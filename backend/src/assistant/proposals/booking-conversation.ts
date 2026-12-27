@@ -11,8 +11,9 @@ type Context = Parameters<typeof reservationProgress>[1];
 const uuid = /\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b/gi;
 
 export function friendlyMessage(message: string, context: Context) {
+  const properties = [...context.properties, ...(context.archivedProperties ?? [])];
   return message
-    .replace(uuid, (id) => context.properties.find((p) => p.id === id)?.name ?? 'the selected record')
+    .replace(uuid, (id) => properties.find((p) => p.id === id)?.name ?? 'the selected record')
     .replace(/\b(?:property|apartment|booking|reservation)\s+IDs?\b/gi, 'name');
 }
 

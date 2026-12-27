@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { useAccount } from '../../account/hooks/use-account';
 import { request } from '../services/client';
-import type { ChatBooking, Proposal } from '../types/models';
+import type { ChatBooking, Proposal, PropertyDraft } from '../types/models';
 import type { useWorkspaceData, Usage } from './use-workspace-data';
+
+const firstApartmentPrompt =
+  "You don't have any apartments yet. Tell me about your first apartment — what should I name it? You can include its address and notes too.";
 
 type Dependencies = {
   account: ReturnType<typeof useAccount>;
@@ -12,27 +15,56 @@ type Dependencies = {
 
 /** Owns conversation, pending booking draft, proposal review and session-safe assistant requests. */
 export function useAssistant({ account, data, today }: Dependencies) {
-  const { busy, setBusy, setUsage, currentSession, run } = data;
+  const { busy, setBusy, setUsage, currentSession, run, loading, records } = data;
   const [question, setQuestion] = useState('');
   const requestIdentity = useRef<{ text: string; id: string } | null>(null);
   const [history, setHistory] = useState<{ role: 'user' | 'assistant'; text: string }[]>([]);
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [bookingDraft, setBookingDraft] = useState<ChatBooking | null>(null);
+  const [propertyDraft, setPropertyDraft] = useState<PropertyDraft | null>(null);
   const [chatLoading, setChatLoading] = useState(false);
   const [chatError, setChatError] = useState('');
   const [pendingMessage, setPendingMessage] = useState('');
   const conversationRef = useRef<HTMLDivElement>(null);
   const followConversationRef = useRef(true);
+  const firstApartmentAsked = useRef(false);
+
+  useEffect(() => {
+    if (
+      firstApartmentAsked.current ||
+      loading ||
+      records.properties.length > 0 ||
+      records.archivedProperties.length > 0 ||
+      history.length > 0 ||
+      proposal ||
+      bookingDraft ||
+      propertyDraft ||
+      pendingMessage
+    )
+      return;
+    firstApartmentAsked.current = true;
+    setHistory([{ role: 'assistant', text: firstApartmentPrompt }]);
+  }, [
+    loading,
+    records.properties.length,
+    records.archivedProperties.length,
+    history.length,
+    proposal,
+    bookingDraft,
+    propertyDraft,
+    pendingMessage,
+  ]);
 
   useEffect(() => {
     const conversation = conversationRef.current;
     if (conversation && followConversationRef.current)
       conversation.scrollTop = conversation.scrollHeight;
-  }, [history, pendingMessage, proposal, bookingDraft]);
+  }, [history, pendingMessage, proposal, bookingDraft, propertyDraft]);
 
   function discardBooking() {
     setProposal(null);
     setBookingDraft(null);
+    setPropertyDraft(null);
   }
 
   async function sendAssistant(
@@ -54,6 +86,7 @@ export function useAssistant({ account, data, today }: Dependencies) {
           history: history.slice(-10),
           today,
           ...(bookingDraft ? { draft: bookingDraft } : {}),
+          ...(propertyDraft ? { propertyDraft } : {}),
           ...(selection ? { selection } : {}),
         },
         idempotencyKey,
@@ -63,10 +96,15 @@ export function useAssistant({ account, data, today }: Dependencies) {
       if (result.action === 'abandon') {
         setProposal(null);
         setBookingDraft(null);
+        setPropertyDraft(null);
       } else {
         setProposal(result);
-        if (result.bookingDraft) {
+        if (result.propertyDraft) {
+          setPropertyDraft(result.propertyDraft);
+          setBookingDraft(null);
+        } else if (result.bookingDraft) {
           setBookingDraft(result.bookingDraft);
+          setPropertyDraft(null);
         } else if (result.action === 'reservation') {
           try {
             const parsed = JSON.parse(result.data) as {
@@ -79,6 +117,7 @@ export function useAssistant({ account, data, today }: Dependencies) {
                 existingBookingId: parsed.id ?? null,
                 checkoutTime: bookingDraft?.checkoutTime ?? '',
               });
+              setPropertyDraft(null);
             }
           } catch {
             /* Keep the previous draft if a reservation payload cannot be read. */
@@ -139,6 +178,7 @@ export function useAssistant({ account, data, today }: Dependencies) {
       ]);
       setProposal(null);
       setBookingDraft(null);
+      setPropertyDraft(null);
     });
   }
 
@@ -149,6 +189,7 @@ export function useAssistant({ account, data, today }: Dependencies) {
     proposal,
     setProposal,
     bookingDraft,
+    propertyDraft,
     discardBooking,
     chatLoading,
     chatError,

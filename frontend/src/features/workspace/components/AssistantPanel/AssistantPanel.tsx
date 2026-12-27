@@ -21,6 +21,7 @@ export function AssistantPanel({ workspace, closeMobile, closeDesktop, isOpen }:
     setChatError,
     proposal,
     bookingDraft,
+    propertyDraft,
     discardBooking,
     choose,
     records,
@@ -31,9 +32,25 @@ export function AssistantPanel({ workspace, closeMobile, closeDesktop, isOpen }:
     ask,
     question,
   } = workspace;
+  const pendingProperty =
+    proposal?.action === 'none' && Boolean(proposal.propertyDraft) && Boolean(propertyDraft);
   const pendingQuestion =
-    proposal?.action === 'none' && Boolean(proposal.bookingDraft) && Boolean(bookingDraft);
+    proposal?.action === 'none' &&
+    ((Boolean(proposal.bookingDraft) && Boolean(bookingDraft)) || pendingProperty);
   const choices = pendingQuestion ? proposal?.choices : null;
+  const proposalTitle =
+    proposal && proposal.action !== 'none' && proposal.action !== 'abandon'
+      ? ({
+          property: 'new apartment',
+          'property-edit': 'apartment changes',
+          'property-archive': 'apartment removal',
+          reservation: 'booking',
+          cancel: 'booking cancellation',
+          expense: 'expense',
+          'expense-edit': 'expense changes',
+          payment: 'payment',
+        }[proposal.action] ?? proposal.action.replace('-', ' '))
+      : '';
   return (
     <aside id="assistant" className={`card ${styles.assistantPanel}`} aria-label="AI assistant">
       <div className={styles.assistantHeading}>
@@ -81,7 +98,11 @@ export function AssistantPanel({ workspace, closeMobile, closeDesktop, isOpen }:
             <span>{message.role === 'user' ? 'You' : 'Assistant'}</span>
             <p>{message.text}</p>
             {message.role === 'assistant' &&
-              !(proposal?.bookingDraft && index === history.length - 1) && (
+              !(
+                proposal?.action === 'none' &&
+                (proposal.bookingDraft || proposal.propertyDraft) &&
+                index === history.length - 1
+              ) && (
                 <button
                   type="button"
                   className={styles.copyMessage}
@@ -136,7 +157,7 @@ export function AssistantPanel({ workspace, closeMobile, closeDesktop, isOpen }:
               disabled={busy || chatLoading}
               onClick={discardBooking}
             >
-              Discard booking
+              {pendingProperty ? 'Discard apartment change' : 'Discard booking'}
             </button>
           </div>
         )}
@@ -144,11 +165,11 @@ export function AssistantPanel({ workspace, closeMobile, closeDesktop, isOpen }:
           proposal.action !== 'none' &&
           proposal.action !== 'abandon' && (
           <div className={styles.proposalCard}>
-            <strong>Review proposed {proposal.action.replace('-', ' ')}</strong>
+            <strong>Review proposed {proposalTitle}</strong>
 
             <ProposalDetails
               proposal={proposal}
-              properties={records.properties}
+              properties={[...records.properties, ...records.archivedProperties]}
               bookings={records.bookings}
             />
             <div className="actions">
@@ -160,7 +181,13 @@ export function AssistantPanel({ workspace, closeMobile, closeDesktop, isOpen }:
                   Discard booking
                 </button>
               ) : (
-                <button disabled={busy} onClick={() => setProposal(null)}>
+                <button
+                  disabled={busy}
+                  onClick={() => {
+                    if (proposal.propertyDraft) discardBooking();
+                    else setProposal(null);
+                  }}
+                >
                   Discard change
                 </button>
               )}

@@ -34,6 +34,7 @@ export const propertyEditInput = z.object({
   id: z.string().min(1),
   data: propertyInput,
 });
+export const propertyArchiveInput = z.object({ id: z.string().min(1) });
 export const expenseEditInput = z.object({
   id: z.string().min(1),
   data: expenseInput,

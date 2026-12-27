@@ -42,8 +42,10 @@
 .propertyDetails { grid-column: 1; }
 .propertyDetails span { color: var(--text-muted); font-size: 12px; }
 .propertyDetails p { margin: 5px 0 0; }
-.propertyRow > button { grid-column: 2; grid-row: 1; }
-.propertyRow .editButton { min-height: 40px; padding: 8px 16px; border: 0; border-radius: 12px; background: var(--canvas); font-size: 13px; font-weight: 600; }
+.rowActions { grid-column: 2; grid-row: 1 / span 3; align-self: center; display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.propertyRow .editButton,
+.propertyRow .removeButton { min-height: 40px; padding: 8px 16px; border: 0; border-radius: 12px; background: var(--canvas); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.propertyRow .removeButton { color: var(--danger-ink); background: var(--danger-soft); }
 .emptyState { margin: 0; padding: 32px 20px; text-align: center; font-size: 14px; }
 @media (max-width: 600px) {
   .pageHeading h2 { font-size: 23px; }
@@ -55,12 +57,11 @@
   .propertyAddress p { margin: 0; font-size: 13px; line-height: 1.45; }
   .propertyRowNotes { margin-top: 8px; }
   .propertyRowNotes p { font-size: 13px; line-height: 1.45; }
-  .propertyRow > button { grid-row: 1 / span 3; align-self: center; }
 }
 @container (min-width: 700px) {
   .columnHeadings, .propertyRow {
     display: grid;
-    grid-template-columns: minmax(140px, 1fr) minmax(150px, 1fr) minmax(180px, 1.5fr) 72px;
+    grid-template-columns: minmax(140px, 1fr) minmax(150px, 1fr) minmax(180px, 1.5fr) minmax(150px, auto);
     align-items: center;
     gap: 20px;
   }
@@ -79,6 +80,7 @@
   .propertyDetails p { margin: 0; }
   .propertyAddress { grid-column: 2; }
   .propertyRowNotes { grid-column: 3; }
-  .propertyRow > button { grid-column: 4; grid-row: 1; }
-  .propertyRow .editButton { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .rowActions { grid-column: 4; grid-row: 1; flex-direction: row; justify-content: flex-end; }
+  .propertyRow .editButton,
+  .propertyRow .removeButton { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
 }

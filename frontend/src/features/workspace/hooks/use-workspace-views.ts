@@ -51,7 +51,8 @@ export function useWorkspaceViews(records: Records) {
   const monthStart = new Date(Number(month.slice(0, 4)), Number(month.slice(5)) - 1, 1);
   const days = new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 0).getDate();
   const name = (id: string) =>
-    records.properties.find((property) => property.id === id)?.name ?? 'Apartment';
+    [...records.properties, ...records.archivedProperties].find((property) => property.id === id)
+      ?.name ?? 'Apartment';
   return {
     property,
     setProperty,

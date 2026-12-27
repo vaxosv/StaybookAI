@@ -4,7 +4,11 @@ import { request } from '../services/client';
 import type { Records } from '../types/models';
 
 export type Usage = { used: number; limit: number | null; resets: string };
-const empty: Records = { properties: [], bookings: [], expenses: [], payments: [] };
+const empty: Records = { properties: [], archivedProperties: [], bookings: [], expenses: [], payments: [] };
+const normalizeRecords = (records: Records): Records => ({
+  ...records,
+  archivedProperties: records.archivedProperties ?? [],
+});
 
 /** Owns the workspace snapshot, its initial load and mutations that refresh it. */
 export function useWorkspaceData(account: ReturnType<typeof useAccount>) {
@@ -32,7 +36,7 @@ export function useWorkspaceData(account: ReturnType<typeof useAccount>) {
     void initial.current.records.then(
       (value) => {
         if (current) {
-          setRecords(value);
+          setRecords(normalizeRecords(value));
           setLoading(false);
         }
       },
@@ -50,7 +54,7 @@ export function useWorkspaceData(account: ReturnType<typeof useAccount>) {
     setError('');
     try {
       await action();
-      setRecords(await request<Records>(''));
+      setRecords(normalizeRecords(await request<Records>('')));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Something went wrong.');
     } finally {

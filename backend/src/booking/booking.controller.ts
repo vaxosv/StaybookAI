@@ -8,6 +8,7 @@ import {
   expenseEditInput,
   expenseInput,
   paymentInput,
+  propertyArchiveInput,
   propertyEditInput,
   propertyInput,
   reservationPayloadInput,
@@ -41,6 +42,14 @@ export class BookingController {
     @Body(new SchemaPipe(propertyEditInput)) input: z.infer<typeof propertyEditInput>,
   ) {
     return this.store.property(this.sessions.require(req).user.id, input.data, input.id);
+  }
+
+  @Post('property-archive')
+  propertyArchive(
+    @Req() req: Request,
+    @Body(new SchemaPipe(propertyArchiveInput)) input: z.infer<typeof propertyArchiveInput>,
+  ) {
+    return this.store.archiveProperty(this.sessions.require(req).user.id, input.id);
   }
 
   @Post('expense-edit')
