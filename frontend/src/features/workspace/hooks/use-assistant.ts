@@ -1,11 +1,59 @@
 import { useEffect, useRef, useState } from 'react';
 import type { useAccount } from '../../account/hooks/use-account';
 import { request } from '../services/client';
-import type { ChatBooking, Proposal, PropertyDraft } from '../types/models';
+import type { ChatBooking, Proposal, PropertyDraft, Records } from '../types/models';
 import type { useWorkspaceData, Usage } from './use-workspace-data';
 
 const firstApartmentPrompt =
   "You don't have any apartments yet. Tell me about your first apartment — what should I name it? You can include its address and notes too.";
+
+function confirmedMessage(action: Proposal['action'], payload: unknown, records: Records) {
+  const object =
+    payload && typeof payload === 'object' ? (payload as Record<string, unknown>) : {};
+  const text = (value: unknown) => (typeof value === 'string' ? value : '');
+  const objectValue = (value: unknown) =>
+    value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+  if (action === 'property') {
+    const name = text(object.name);
+    return name ? `Apartment "${name}" added.` : 'Apartment added.';
+  }
+  if (action === 'property-edit') {
+    const data = objectValue(object.data);
+    const name = text(data.name);
+    const previous = records.properties.find((property) => property.id === text(object.id))?.name;
+    if (previous && name && previous !== name)
+      return `Apartment renamed from "${previous}" to "${name}".`;
+    return name ? `Apartment "${name}" updated.` : 'Apartment updated.';
+  }
+  if (action === 'property-archive') {
+    const id = text(object.id);
+    const property = [...records.properties, ...records.archivedProperties].find(
+      (item) => item.id === id,
+    );
+    return property ? `Apartment "${property.name}" removed.` : 'Apartment removed.';
+  }
+  if (action === 'reservation') {
+    const guest = text(objectValue(object.data).guest);
+    const updated = Boolean(text(object.id));
+    if (guest) return `Booking for ${guest} ${updated ? 'updated' : 'saved'}.`;
+    return updated ? 'Booking updated.' : 'Booking saved.';
+  }
+  if (action === 'cancel') {
+    const booking = records.bookings.find((item) => item.id === text(object.id));
+    return booking ? `Booking for ${booking.guest} canceled.` : 'Booking canceled.';
+  }
+  if (action === 'expense' || action === 'expense-edit') {
+    const data = action === 'expense' ? object : objectValue(object.data);
+    const description = text(data.description);
+    const noun = description ? `Expense "${description}"` : 'Expense';
+    return `${noun} ${action === 'expense' ? 'recorded' : 'updated'}.`;
+  }
+  if (action === 'payment') {
+    const booking = records.bookings.find((item) => item.id === text(object.bookingId));
+    return booking ? `Payment recorded for ${booking.guest}.` : 'Payment recorded.';
+  }
+  return 'Change saved.';
+}
 
 type Dependencies = {
   account: ReturnType<typeof useAccount>;
@@ -174,7 +222,7 @@ export function useAssistant({ account, data, today }: Dependencies) {
       await request('/' + proposal.action, payload);
       setHistory((previous) => [
         ...previous,
-        { role: 'assistant', text: 'The owner confirmed the proposed change and it was saved.' },
+        { role: 'assistant', text: confirmedMessage(proposal.action, payload, records) },
       ]);
       setProposal(null);
       setBookingDraft(null);

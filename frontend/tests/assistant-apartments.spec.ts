@@ -75,6 +75,7 @@ test('first-run owner is asked about their first apartment and confirms its crea
   await page.getByRole('button', { name: 'Confirm change' }).click();
   await expect.poll(() => saved.length).toBe(1);
   expect(saved[0]).toEqual({ name: 'Garden', address: '12 Main St', notes: '' });
+  await expect(page.getByText('Apartment "Garden" added.')).toBeVisible();
 });
 
 test('owner with an archived apartment does not see first-run onboarding', async ({ page }) => {
@@ -189,6 +190,7 @@ test('assistant edit choice is resolved without another normal call and saves on
     id: 'garden',
     data: { name: 'Sunset', address: '1 Main St', notes: 'Quiet' },
   });
+  await expect(page.getByText('Apartment renamed from "Garden" to "Sunset".')).toBeVisible();
 });
 
 test('discard apartment change clears a pending property draft without saving', async ({ page }) => {
@@ -311,6 +313,7 @@ test('assistant archive proposal warns about bookings and confirms through the a
   await page.getByRole('button', { name: 'Confirm change' }).click();
   await expect.poll(() => saves.length).toBe(1);
   expect(saves[0]).toEqual({ id: 'garden' });
+  await expect(page.getByText('Apartment "Garden" removed.')).toBeVisible();
 });
 
 test('assistant abandon clears a pending apartment draft before the next message', async ({ page }) => {
