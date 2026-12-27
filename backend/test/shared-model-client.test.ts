@@ -2,9 +2,9 @@ import 'reflect-metadata';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { z } from 'zod';
-import { SharedModelClient } from '../src/ai/shared-model-client';
-import { responseFormat } from '../src/ai/model-request';
-import type { UsageStore, GenerationUsage } from '../src/ai/usage-store';
+import { SharedModelClient } from '../src/assistant/model/shared-model-client';
+import { responseFormat } from '../src/assistant/model/model-request';
+import type { UsageStore, GenerationUsage } from '../src/assistant/usage/usage-store';
 
 const task = { prompt: 'test', input: { value: 1 }, format: responseFormat('answer', z.object({ answer: z.string() })), maxTokens: 10 };
 function fixture(key = 'secret') {

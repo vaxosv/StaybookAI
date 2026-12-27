@@ -4,8 +4,8 @@ import {
   bookingConversation,
   bookingSelection,
   friendlyMessage,
-} from '../src/booking/booking-conversation';
-import { prepareReservation, reservationDraft } from '../src/booking/reservation-proposal';
+} from '../src/assistant/proposals/booking-conversation';
+import { prepareReservation, reservationDraft } from '../src/assistant/proposals/reservation-proposal';
 
 const studio = { id: 'studio', name: 'Studio' };
 const context = { properties: [studio], bookings: [] };

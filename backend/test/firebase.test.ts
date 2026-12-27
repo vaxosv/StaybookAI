@@ -8,7 +8,14 @@ import { UnauthorizedException } from '@nestjs/common';
 // This test file runs in its own Node test process. No live credentials are needed.
 process.env.FIREBASE_PROJECT_ID = 'staybook-test';
 process.env.FIREBASE_API_KEY = 'test-key';
-const provider = import('../src/auth/providers/firebase');
+const provider = import('../src/auth/firebase-auth.service');
+const configProvider = import('../src/config/app-config.service');
+
+async function verifier() {
+  const { FirebaseAuthService } = await provider;
+  const { AppConfigService } = await configProvider;
+  return new FirebaseAuthService(new AppConfigService());
+}
 
 function claims(): DecodedIdToken {
   const now = Math.floor(Date.now() / 1000);
@@ -28,12 +35,12 @@ function claims(): DecodedIdToken {
 }
 
 test('a verified Firebase Google login keeps the existing Google subscription key', async (t) => {
-  const { verifyFirebaseGoogle$ } = await provider;
+  const auth = await verifier();
   const verify = t.mock.method(getAuth(), 'verifyIdToken', async (token: string) => {
     assert.equal(token, 'firebase-id-token');
     return claims();
   });
-  const account = await lastValueFrom(verifyFirebaseGoogle$('firebase-id-token'));
+  const account = await lastValueFrom(auth.verifyGoogle$('firebase-id-token'));
   assert.deepEqual(account, { id: 'google:original-google-id', name: 'A user', email: 'owner@example.com' });
   assert.equal(verify.mock.callCount(), 1);
 });
@@ -74,12 +81,12 @@ test('only Google logins with an unambiguous provider identity can open a sessio
 });
 
 test('real verifier rejects malformed tokens and emulator mode', async (t) => {
-  const { verifyFirebaseGoogle$ } = await provider;
-  await assert.rejects(lastValueFrom(verifyFirebaseGoogle$('invalid')), UnauthorizedException);
+  const auth = await verifier();
+  await assert.rejects(lastValueFrom(auth.verifyGoogle$('invalid')), UnauthorizedException);
   const verify = t.mock.method(getAuth(), 'verifyIdToken', async () => claims());
   process.env.FIREBASE_AUTH_EMULATOR_HOST = 'localhost:9099';
   try {
-    await assert.rejects(lastValueFrom(verifyFirebaseGoogle$('invalid')), UnauthorizedException);
+    await assert.rejects(lastValueFrom(auth.verifyGoogle$('invalid')), UnauthorizedException);
     assert.equal(verify.mock.callCount(), 0);
   } finally {
     delete process.env.FIREBASE_AUTH_EMULATOR_HOST;

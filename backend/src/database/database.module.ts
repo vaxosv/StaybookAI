@@ -2,13 +2,16 @@ import { Global, Module, OnModuleDestroy, Inject } from '@nestjs/common';
 import { Pool } from 'pg';
 import { createPostgresPool } from './postgres';
 import { HealthController } from './health.controller';
-
-import { POSTGRES } from './database-token';
+import { DATABASE_POOL } from './database.constants';
 
 @Global()
-@Module({ controllers: [HealthController], providers: [{ provide: POSTGRES, useFactory: createPostgresPool }], exports: [POSTGRES] })
+@Module({
+  controllers: [HealthController],
+  providers: [{ provide: DATABASE_POOL, useFactory: createPostgresPool }],
+  exports: [DATABASE_POOL],
+})
 export class DatabaseModule implements OnModuleDestroy {
-  constructor(@Inject(POSTGRES) private readonly pool: Pool) {}
+  constructor(@Inject(DATABASE_POOL) private readonly pool: Pool) {}
 
   async onModuleDestroy() {
     await this.pool.end();

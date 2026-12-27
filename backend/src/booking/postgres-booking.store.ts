@@ -1,16 +1,18 @@
-import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
-import { z } from 'zod';
-import { bookingInput, expenseInput, propertyInput } from './booking-input';
+import type { z } from 'zod';
+import { DATABASE_POOL } from '../database/database.constants';
+import { bookingInput, expenseInput, propertyInput } from './booking.schemas';
 
 type Property = z.infer<typeof propertyInput>;
 type Booking = z.infer<typeof bookingInput>;
 type Expense = z.infer<typeof expenseInput>;
 
 /** Server-only repository. Every query is scoped to the authenticated owner. */
+@Injectable()
 export class PostgresBookingStore {
-  constructor(private readonly pool: Pool) {}
+  constructor(@Inject(DATABASE_POOL) private readonly pool: Pool) {}
 
   async list(owner: string) {
     const [properties, bookings, payments, expenses] = await Promise.all([

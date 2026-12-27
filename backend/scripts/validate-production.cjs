@@ -8,10 +8,11 @@ const { DatabaseSync } = require('node:sqlite');
 const { Pool } = require('pg');
 const { createDatabaseConnector } = require('@aws-amplifygen3/db-js');
 const { importRows } = require('./import-sqlite.cjs');
-const { PostgresStore } = require('../dist/auth/postgres-store');
+const { PostgresAccountStore } = require('../dist/account/postgres-account.store');
+const { PostgresBillingStore } = require('../dist/billing/postgres-billing.store');
 const { PostgresBookingStore } = require('../dist/booking/postgres-booking.store');
 const { PostgresSessionStore } = require('../dist/auth/postgres-session-store');
-const { SessionOperations } = require('../dist/ai/session-operations');
+const { SessionOperations } = require('../dist/assistant/analysis/session-operations');
 
 async function main() {
   const backup = process.argv[2];
@@ -44,11 +45,12 @@ async function main() {
       console.log('Checking accounts and bookings');
       const suffix = randomUUID();
       const owner = 'google:smoke-' + suffix;
-      const accounts = new PostgresStore(fakePool);
+      const accounts = new PostgresAccountStore(fakePool);
+      const billing = new PostgresBillingStore(fakePool);
       await accounts.login(owner, 'Smoke test');
-      await accounts.updateSubscription(owner, { plan: 'business', status: 'canceled', periodEnd: 1893456000000 });
+      await billing.updateSubscription(owner, { plan: 'business', status: 'canceled', periodEnd: 1893456000000 });
       await accounts.login(owner, 'Updated');
-      assert.equal((await accounts.subscription(owner)).status, 'canceled');
+      assert.equal((await billing.subscription(owner)).status, 'canceled');
       const bookings = new PostgresBookingStore(fakePool);
       const property = await bookings.property(owner, { name: 'Test', address: '', notes: '' });
       const booking = { propertyId: property.id, guest: 'Test', contact: '', checkIn: '2027-01-01', checkOut: '2027-01-03', priceCents: 1000, paymentStatus: 'unpaid', notes: '' };
