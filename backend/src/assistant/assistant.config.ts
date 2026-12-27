@@ -12,19 +12,19 @@ export class AiConfigService {
   }
 
   get ownerDailyLimit(): number {
-    return Number(process.env.AI_OWNER_DAILY_LIMIT || 10);
+    return Number(process.env.AI_OWNER_DAILY_LIMIT || 5);
   }
 
   get subscriberDailyLimit(): number {
-    return Number(process.env.AI_SUBSCRIBER_DAILY_LIMIT || 1000);
+    return Number(process.env.AI_SUBSCRIBER_DAILY_LIMIT || 20);
   }
 
   get globalDailyLimit(): number {
-    return Number(process.env.AI_GLOBAL_DAILY_LIMIT || 10000);
+    return Number(process.env.AI_GLOBAL_DAILY_LIMIT || 100);
   }
 
   get globalMinuteLimit(): number {
-    return Number(process.env.AI_GLOBAL_MINUTE_LIMIT || 10);
+    return Number(process.env.AI_GLOBAL_MINUTE_LIMIT || 8);
   }
 
   get limits(): UsageLimits {

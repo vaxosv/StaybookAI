@@ -18,7 +18,7 @@ test('assistant controller keeps its booking/assistant routes and header checks'
     require: () => activeSession,
   };
   const fakeAssistant = {
-    currentUsage: async () => ({ used: 0, limit: 10, resets: 'UTC' }),
+    currentUsage: async () => ({ used: 0, limit: 5, resets: 'UTC' }),
     ask: () => {
       asked += 1;
       return of({ action: 'none', message: 'ok', data: '' });
@@ -48,7 +48,7 @@ test('assistant controller keeps its booking/assistant routes and header checks'
 
   const usage = await fetch(`${base}/booking/assistant/usage`);
   assert.equal(usage.status, 200);
-  assert.deepEqual(await usage.json(), { used: 0, limit: 10, resets: 'UTC' });
+  assert.deepEqual(await usage.json(), { used: 0, limit: 5, resets: 'UTC' });
 
   const missingMarker = await post(
     { 'x-staybook-request': '9f3ea155-42e7-4c7b-bab4-54888b53b42d' },
