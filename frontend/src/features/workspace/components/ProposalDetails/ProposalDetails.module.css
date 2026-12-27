@@ -8,7 +8,7 @@
   margin: 6px 0;
 }
 .proposalDetails dt {
-  color: #626774;
+  color: var(--text-muted);
 }
 .proposalDetails dd {
   margin: 0;

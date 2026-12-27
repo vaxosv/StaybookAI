@@ -103,7 +103,7 @@ export function BookingList({ workspace }: { workspace: Workspace }) {
             </div>
             <div className={styles.bookingActions}>
               <button
-                className={`primary ${styles.viewButton}`}
+                className={styles.viewButton}
                 onClick={() => showBooking(b, 'bookings')}
               >
                 View details
@@ -125,7 +125,7 @@ export function BookingList({ workspace }: { workspace: Workspace }) {
           <div className={styles.emptyState}>
             <strong>No bookings yet</strong>
             <p>Your guest stays will appear here.</p>
-            <button onClick={addBooking}>
+            <button className="primary" onClick={addBooking}>
               <Plus size={16} /> Add your first booking
             </button>
           </div>

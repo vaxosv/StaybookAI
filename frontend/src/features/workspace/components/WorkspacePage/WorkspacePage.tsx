@@ -13,6 +13,7 @@ import { ReportsView } from '../ReportsView/ReportsView';
 import { ExpensesView } from '../ExpensesView/ExpensesView';
 import { AssistantPanel } from '../AssistantPanel/AssistantPanel';
 import { WorkspaceHeader } from '../WorkspaceHeader/WorkspaceHeader';
+import launcherStyles from '../AssistantLauncher.module.css';
 import styles from './WorkspacePage.module.css';
 
 const views = {
@@ -60,9 +61,9 @@ export function WorkspacePage({
     }, Math.max(0, assistantSeen.at + assistantAttentionInterval - Date.now()));
     return () => clearTimeout(timeout);
   }, [assistantSeen]);
-  function toggleDesktopAssistant() {
-    if (!desktopAssistantOpen && !assistantSeen.active) markAssistantSeen();
-    setDesktopAssistantOpen(!desktopAssistantOpen);
+  function openDesktopAssistant() {
+    markAssistantSeen();
+    setDesktopAssistantOpen(true);
   }
   const { loading, error } = workspace;
   const { setBookingForm } = workspace;
@@ -76,9 +77,10 @@ export function WorkspacePage({
     if (tab !== 'bookings') setBookingForm(null);
   }, [tab, setBookingForm]);
   const View = tab === 'assistant' ? null : views[tab];
+  const assistantAttention = !assistantSeen.active && tab !== 'assistant';
   return (
     <>
-      <WorkspaceHeader account={account} assistantSeen={assistantSeen.active} />
+      <WorkspaceHeader account={account} assistantAttention={assistantAttention} />
       {tab === 'help' ? (
         <main>
           <HelpPage />
@@ -109,7 +111,17 @@ export function WorkspacePage({
               <AssistantPanel workspace={workspace} closeMobile={() => workspace.setTab('calendar')} closeDesktop={() => setDesktopAssistantOpen(false)} isOpen={tab === 'assistant' || desktopAssistantOpen} />
             </div>
           </div>
-          {tab !== 'assistant' && !desktopAssistantOpen && <button className={`primary ${styles.desktopAssistantButton} ${!assistantSeen.active ? styles.assistantAttention : ''}`} aria-label="Open AI Assistant" aria-expanded={false} aria-controls="assistant" onClick={toggleDesktopAssistant}><Sparkles size={20} /> AI Assistant</button>}
+          {tab !== 'assistant' && !desktopAssistantOpen && (
+            <button
+              className={`${styles.desktopAssistantButton} ${launcherStyles.surface} ${assistantAttention ? launcherStyles.attention : ''}`}
+              aria-label="Open AI Assistant"
+              aria-expanded={false}
+              aria-controls="assistant"
+              onClick={openDesktopAssistant}
+            >
+              <Sparkles size={20} aria-hidden="true" /> AI Assistant
+            </button>
+          )}
         </main>
       )}
     </>

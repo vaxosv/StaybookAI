@@ -27,7 +27,11 @@
 .assistantLayout .workspaceSide {
   display: block;
 }
-.desktopAssistantButton:global(.primary) {
+.desktopAssistantButton {
+  --button-hover-bg: var(--accent);
+  --button-active-bg: var(--accent);
+  --assistant-shadow: 0 8px 24px #181a222b;
+  --assistant-glow: 0 8px 24px color-mix(in srgb, var(--accent) 27%, transparent), inset 0 1px 0 #ffffff80;
   position: fixed;
   z-index: 5;
   right: 64px;
@@ -36,40 +40,13 @@
   align-items: center;
   gap: 8px;
   min-height: 50px;
-  border: 0;
+  padding-inline: 18px;
+  border-color: var(--accent);
   border-radius: 28px;
-  overflow: hidden;
-  background: #e4580a;
-  color: white;
   font-weight: 600;
-  border: 1px solid #e4580a;
-  box-shadow: 0 8px 24px #181a222b;
-  isolation: isolate;
-}
-.desktopAssistantButton.assistantAttention:global(.primary) {
-  background: linear-gradient(135deg, #f47a2b, #e4580a 55%, #c94b05);
-  border-color: #ffffff75;
-  box-shadow: 0 8px 24px #e4580a45, inset 0 1px 0 #ffffff80;
-}
-.assistantAttention::before {
-  content: '';
-  position: absolute;
-  inset: -30% auto -30% -70%;
-  width: 45%;
-  background: linear-gradient(90deg, transparent, #ffffff70, transparent);
-  transform: skewX(-20deg);
-  pointer-events: none;
-  animation: assistant-shine 3.5s ease-in-out infinite;
-}
-@keyframes assistant-shine {
-  0%, 35% { left: -70%; }
-  75%, 100% { left: 130%; }
 }
 .desktopAssistantButton:hover {
-  box-shadow: 0 10px 28px #181a223d;
-}
-@media (prefers-reduced-motion: reduce) {
-  .assistantAttention::before { animation: none; }
+  --assistant-shadow: 0 10px 28px #181a223d;
 }
 .workspaceSide :global(.card) {
   padding: 19px;
@@ -80,12 +57,12 @@
   margin: 0;
 }
 .workspaceSide small {
-  color: #626774;
+  color: var(--text-muted);
 }
 .workspaceLoading span,
 .loadingPanel {
   display: block;
-  background: #e7e8ec;
+  background: var(--line);
   border-radius: 9px;
 }
 .workspaceLoading header span {
@@ -112,8 +89,8 @@
 }
 .loadingPanel {
   min-height: 42vh;
-  background: #e7e8ec;
-  border: 1px solid #e7e8ec;
+  background: var(--line);
+  border: 1px solid var(--line);
   border-radius: 14px;
 }
 .helpPage {
@@ -126,7 +103,7 @@
   letter-spacing: -0.8px;
 }
 .helpPage details {
-  border-top: 1px solid #e7e8ec;
+  border-top: 1px solid var(--line);
   padding: 16px 0;
 }
 .helpPage summary {
@@ -139,7 +116,7 @@
   margin: 14px 0;
 }
 .helpPage a {
-  color: #ad4006;
+  color: var(--accent-pressed);
 }
 .settingsPage { max-width: 740px; margin: auto; display: grid; gap: 18px; }
 .settingsHeading { margin-bottom: 4px; }
@@ -150,18 +127,18 @@
 .settingsSection p:last-child { margin-bottom: 0; }
 .accountIdentity { display: grid; gap: 3px; margin-bottom: 20px; }
 .accountIdentity strong { font-size: 16px; font-weight: 600; }
-.accountIdentity span { color: #626774; font-size: 13px; }
+.accountIdentity span { color: var(--text-muted); font-size: 13px; }
 .emailForm { display: grid; gap: 10px; }
 .emailControls { display: flex; align-items: stretch; gap: 10px; }
 .emailControls input { flex: 1; min-height: 44px; }
 .emailControls button { min-height: 44px; min-width: 116px; }
 .emailStatus { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; min-height: 24px; }
-.verified { color: #626774; font-size: 13px; }
+.verified { color: var(--success-ink); font-size: 13px; }
 .unverified { color: #a34323; font-size: 13px; font-weight: 600; }
-.resendButton { min-height: 44px; padding: 4px 0; border: 0; background: transparent; color: #ad4006; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.resendButton { min-height: 44px; padding: 4px 0; border: 0; background: transparent; color: var(--accent-pressed); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .settingsPage .resendButton:hover,
 .settingsPage .resendButton:active { background: transparent; }
-.emailNotice { margin: 0; color: #343944; font-size: 13px; }
+.emailNotice { margin: 0; color: var(--ink); font-size: 13px; }
 .emailError { margin: 0; color: #a34323; font-size: 13px; }
 @media (max-width: 520px) {
   .emailControls { flex-direction: column; }
@@ -196,7 +173,7 @@
     bottom: calc(86px + env(safe-area-inset-bottom));
     left: 0;
     z-index: 3;
-    background: #f6f7f9;
+    background: var(--canvas);
   }
   .workspaceSideOpen {
     display: block;

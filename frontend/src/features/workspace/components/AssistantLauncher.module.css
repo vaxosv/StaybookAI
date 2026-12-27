@@ -1,0 +1,43 @@
+.surface {
+  isolation: isolate;
+  overflow: hidden;
+  color: white;
+  background: var(--accent);
+  box-shadow: var(--assistant-shadow);
+}
+
+.surface.attention {
+  background: linear-gradient(135deg, #f47a2b, var(--accent) 55%, #c94b05);
+  box-shadow: var(--assistant-glow);
+}
+
+.attention::before {
+  z-index: -1;
+  content: '';
+  position: absolute;
+  inset: -30% auto -30% -70%;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, var(--shine-highlight, #ffffff70), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+  animation: assistant-shine 3.5s ease-in-out infinite;
+}
+@keyframes assistant-shine {
+  0%, 35% { left: -70%; }
+  75%, 100% { left: 130%; }
+}
+
+@media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
+  .surface.attention {
+    animation: mobile-assistant-glow 3.5s ease-in-out infinite;
+  }
+}
+
+@keyframes mobile-assistant-glow {
+  0%, 100% { box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 21%, transparent); }
+  55% { box-shadow: 0 4px 22px color-mix(in srgb, var(--accent) 53%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attention::before { animation: none; }
+}

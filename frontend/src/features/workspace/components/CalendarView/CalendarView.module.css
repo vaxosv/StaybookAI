@@ -4,7 +4,7 @@
   letter-spacing: -1px;
 }
 .overview time {
-  color: #626774;
+  color: var(--text-muted);
   font-size: 13px;
   font-weight: 450;
   letter-spacing: 0;
@@ -20,16 +20,16 @@
 .overviewPeriods {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background: #f9fafb;
-  border-bottom: 1px solid #e7e8ec;
-  color: #626774;
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--line);
+  color: var(--text-muted);
   font-size: 12px;
 }
 .overviewPeriods span {
   padding: 7px 20px;
 }
 .overviewPeriods span + span {
-  border-left: 1px solid #e7e8ec;
+  border-left: 1px solid var(--line);
 }
 .overviewGrid {
   display: grid;
@@ -44,22 +44,22 @@
   gap: 6px;
 }
 .overviewGrid button + button {
-  border-left: 1px solid #e7e8ec;
+  border-left: 1px solid var(--line);
 }
 .overviewGrid button:not(:disabled):active {
   background-color: #ffe8d9;
 }
 .overviewGrid span {
   font-size: 13px;
-  color: #626774;
+  color: var(--text-muted);
 }
 .overviewGrid strong {
   font-size: 24px;
   letter-spacing: -0.8px;
 }
 .overviewGrid button[aria-pressed='true'] {
-  background: #fff0e8;
-  color: #bc4709;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
 }
 .stayList {
   max-height: 182px;
@@ -71,7 +71,7 @@
   gap: 10px;
   flex-wrap: wrap;
   border: 0;
-  border-top: 1px solid #e7e8ec;
+  border-top: 1px solid var(--line);
   border-radius: 0;
   width: 100%;
   text-align: left;
@@ -87,7 +87,7 @@
   flex-wrap: wrap;
   gap: 4px 10px;
   margin-left: auto;
-  color: #ad4006;
+  color: var(--accent-pressed);
   font-size: 12px;
 }
 .monthCard {
@@ -122,15 +122,15 @@
   grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 .weekdays span {
-  color: #626774;
+  color: var(--text-muted);
   font-size: 12px;
   padding: 18px 0 10px;
   text-align: center;
 }
 .days {
   gap: 1px;
-  border: 1px solid #e7e8ec;
-  background: #e7e8ec;
+  border: 1px solid var(--line);
+  background: var(--line);
   border-radius: 10px;
   overflow: hidden;
 }
@@ -143,7 +143,7 @@
 .blank,
 .day:nth-child(7n),
 .day:nth-child(7n + 1) {
-  background: #f9fafb;
+  background: var(--surface-subtle);
 }
 .day strong {
   display: grid;
@@ -153,8 +153,8 @@
   font-size: 12px;
 }
 .day strong[aria-current] {
-  background: #e4580a;
-  color: white;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
   border-radius: 50%;
 }
 .day button {
@@ -165,8 +165,8 @@
   margin-top: 3px;
   border: none;
   border-radius: 4px;
-  background: #fff0e8;
-  color: #ad4006;
+  background: var(--accent-soft);
+  color: var(--accent-pressed);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -246,29 +246,29 @@
 }
 .overviewCard { padding: 24px; }
 .summaryGroups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
-.summaryGroup h3, .stayList h3 { margin: 0 0 14px; color: #626774; font-size: 12px; font-weight: 600; }
+.summaryGroup h3, .stayList h3 { margin: 0 0 14px; color: var(--text-muted); font-size: 12px; font-weight: 600; }
 .overviewGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .overviewGrid button, .overviewGrid button + button {
   min-width: 0;
   min-height: 76px;
   padding: 12px;
-  border: 1px solid #e7e8ec;
+  border: 1px solid var(--line);
   border-radius: 10px;
   text-align: left;
   align-content: start;
-  background: #f9fafb;
+  background: var(--surface-subtle);
 }
 .overviewGrid span { font-size: 12px; overflow-wrap: normal; }
 .overviewGrid strong { font-size: 22px; }
-.overviewGrid button[aria-pressed='true'] { border-color: #e4580a; background: #fff0e8; }
+.overviewGrid button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); }
 .stayList { max-height: none; overflow: visible; margin-top: 28px; }
 .stayList h3 { margin-bottom: 12px; }
 .stayLine { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 16px 0; }
-.stayIdentity { display: grid; gap: 5px; min-width: 0; color: #181a22; }
+.stayIdentity { display: grid; gap: 5px; min-width: 0; color: var(--ink); }
 .stayIdentity strong { font-size: 14px; }
-.stayMeta { display: flex; flex-wrap: wrap; gap: 2px 10px; color: #626774; font-size: 12px; }
-.stayReason { color: #ad4006; font-size: 12px; }
-.overviewEmpty { margin: 20px 0 0; color: #626774; font-size: 13px; }
+.stayMeta { display: flex; flex-wrap: wrap; gap: 2px 10px; color: var(--text-muted); font-size: 12px; }
+.stayReason { color: var(--accent-pressed); font-size: 12px; }
+.overviewEmpty { margin: 20px 0 0; color: var(--text-muted); font-size: 13px; }
 @media (max-width: 600px) {
   .overviewCard { padding: 20px; }
   .summaryGroups { grid-template-columns: 1fr; gap: 24px; }
@@ -292,7 +292,7 @@
     justify-content: flex-start;
     gap: 7px;
     padding: 12px 14px;
-    border: 1px solid #e7e8ec;
+    border: 1px solid var(--line);
     border-radius: 9px;
   }
   .monthCard { padding: 22px 24px; }

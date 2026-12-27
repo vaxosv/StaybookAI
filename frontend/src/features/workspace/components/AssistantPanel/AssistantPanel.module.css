@@ -56,7 +56,7 @@
   margin: 0 0 6px;
   padding: 10px;
   font-size: 12px;
-  background: #f6f7f9;
+  background: var(--canvas);
   border: 0;
   min-height: 38px;
   align-items: center;
@@ -68,7 +68,7 @@
 .chatMessage > span {
   display: block;
   margin-bottom: 5px;
-  color: #777c87;
+  color: var(--text-muted);
   font-weight: 600;
   font-size: 12px;
 }
@@ -76,13 +76,13 @@
   margin: 0;
   padding: 12px;
   border-radius: 12px;
-  background: #f6f7f9;
+  background: var(--canvas);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-size: 13px;
 }
 .chatMessage.user p {
-  background: #fff0e8;
+  background: var(--accent-soft);
 }
 .copyMessage {
   margin-top: 6px;
@@ -112,7 +112,7 @@
 .chatError {
   padding: 10px;
   border-radius: 8px;
-  background: #fff0e8;
+  background: var(--accent-soft);
   color: #a34323;
   font-size: 12px !important;
 }
@@ -150,7 +150,7 @@
   font-size: 11px;
 }
 .assistantPanel a {
-  color: #ad4006;
+  color: var(--accent-pressed);
 }
 @media (min-width: 861px) {
   .assistantPanel {
@@ -168,7 +168,7 @@
   .assistantPanel {
     display: flex;
     flex-direction: column;
-    background: #f6f7f9;
+    background: var(--canvas);
   }
   .assistantHeading {
     flex: none;
@@ -177,7 +177,7 @@
     align-items: center;
     padding: 12px 16px;
     background: #fff;
-    border-bottom: 1px solid #e7e8ec;
+    border-bottom: 1px solid var(--line);
   }
   .assistantHeading h2 {
     margin: 0;
@@ -203,7 +203,7 @@
     display: block;
     padding: 12px 14px;
     margin: 14px 16px 0;
-    border: 1px solid #e7e8ec;
+    border: 1px solid var(--line);
     border-radius: 12px;
     background: #fff;
   }
@@ -220,7 +220,7 @@
     margin: 0;
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
     background: #fff;
-    border-top: 1px solid #e7e8ec;
+    border-top: 1px solid var(--line);
   }
   .assistantPanel > form textarea {
     min-height: 48px;
@@ -235,10 +235,10 @@
     padding: 14px;
     border-radius: 4px 16px 16px 16px;
     background: #fff;
-    color: #181a22;
+    color: var(--ink);
     font-size: 14px !important;
   }
-  .suggestion { width: fit-content; max-width: 100%; background: #fff; border: 1px solid #e7e8ec; }
+  .suggestion { width: fit-content; max-width: 100%; background: #fff; border: 1px solid var(--line); }
   .chatMessage { max-width: 85%; align-self: flex-start; }
   .chatMessage.user { align-self: flex-end; }
 }
@@ -260,12 +260,12 @@
   overflow-wrap: anywhere;
   border-radius: 999px;
   background: #fff;
-  border: 1px solid #e7e8ec;
+  border: 1px solid var(--line);
   font-size: 13px;
 }
 .answerChoices button:hover {
-  background: #fff0e8;
-  border-color: #e4580a;
+  background: var(--accent-soft);
+  border-color: var(--accent);
 }
 .answerChoices button:not(:disabled):active {
   background-color: #ffe8d9;

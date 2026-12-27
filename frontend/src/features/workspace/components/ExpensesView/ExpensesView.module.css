@@ -33,15 +33,15 @@
   padding: 22px 24px;
 }
 .summary > div + div {
-  border-left: 1px solid #e7e8ec;
+  border-left: 1px solid var(--line);
 }
 .summary dt {
-  color: #626774;
+  color: var(--text-muted);
   font-size: 13px;
 }
 .summary dd {
   margin: 0;
-  color: #181a22;
+  color: var(--ink);
   font-size: 30px;
   font-weight: 700;
   letter-spacing: -1px;
@@ -71,7 +71,7 @@
   padding: 18px 24px;
 }
 .expenseItem + .expenseItem {
-  border-top: 1px solid #eef0f3;
+  border-top: 1px solid var(--line);
 }
 .itemDetails { min-width: 0; overflow-wrap: anywhere; }
 .itemDetails strong { font-size: 15px; }
@@ -80,7 +80,7 @@
   flex-wrap: wrap;
   gap: 2px 10px;
   margin: 5px 0 0;
-  color: #626774;
+  color: var(--text-muted);
   font-size: 13px;
 }
 .amount {
@@ -90,7 +90,7 @@
   font-variant-numeric: tabular-nums;
 }
 .expenseItem button { min-height: 38px; padding: 8px 14px; }
-.backButton { border: 0; padding: 8px 0; margin-bottom: 12px; color: #ad4006; font-weight: 600; }
+.backButton { border: 0; padding: 8px 0; margin-bottom: 12px; color: var(--accent-pressed); font-weight: 600; }
 .formActions { grid-column: 1 / -1; flex-wrap: wrap; }
 .formActions button { white-space: nowrap; }
 @media (max-width: 600px) {
@@ -98,7 +98,7 @@
   .pageHeading h2 { font-size: 23px; }
   .summary { grid-template-columns: 1fr; }
   .summary > div { padding: 18px; }
-  .summary > div + div { border-left: 0; border-top: 1px solid #e7e8ec; }
+  .summary > div + div { border-left: 0; border-top: 1px solid var(--line); }
   .summary dd { font-size: 24px; }
   .expenseItem { gap: 12px; padding: 16px 18px; }
   .expenseItem button { padding-inline: 10px; }

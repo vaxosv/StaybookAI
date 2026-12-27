@@ -52,17 +52,48 @@ test('desktop sidebar persists and assistant opens as a floating chat', async ({
   await expect(page.getByRole('button', { name: 'Open AI Assistant' })).toBeVisible();
 });
 
+test('desktop assistant shines again 20 minutes after the most recent opening', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/dashboard');
+  const launcher = page.getByRole('button', { name: 'Open AI Assistant' });
+  const shine = () => launcher.evaluate((button) => getComputedStyle(button, '::before').animationName);
+
+  await expect(launcher).toBeVisible();
+  await expect.poll(shine).toContain('assistant-shine');
+  await launcher.click();
+  await page.getByRole('button', { name: 'Close assistant' }).click();
+  await expect.poll(shine).toBe('none');
+
+  await page.clock.fastForward(15 * 60_000);
+  await launcher.click();
+  await page.getByRole('button', { name: 'Close assistant' }).click();
+  await page.reload();
+  await expect(launcher).toBeVisible();
+  await page.clock.fastForward(10 * 60_000);
+  await expect.poll(shine).toBe('none');
+  await page.clock.fastForward(10 * 60_000);
+  await expect.poll(shine).toContain('assistant-shine');
+});
+
 test('mobile navigation opens assistant and booking details with a return path', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/bookings');
   await page.getByRole('button', { name: 'View details' }).click();
   await expect(page.getByRole('heading', { name: 'Alex' })).toBeVisible();
   await page.getByRole('button', { name: 'Back to bookings' }).click();
-  await page.getByRole('link', { name: 'AI Assistant' }).click();
+  const launcher = page.getByRole('link', { name: 'AI Assistant' });
+  const shine = () => launcher.locator('span').first().evaluate((icon) => getComputedStyle(icon, '::before').animationName);
+  await expect(page.getByRole('button', { name: 'Open AI Assistant' })).toHaveCount(0);
+  await expect.poll(shine).toContain('assistant-shine');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(shine).toBe('none');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await launcher.click();
   await expect(page.getByLabel('Your message')).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Workspace' })).toBeHidden();
   await page.getByRole('button', { name: 'Back to workspace' }).click();
   await expect(page.getByRole('navigation', { name: 'Workspace' })).toBeVisible();
+  await expect.poll(shine).toBe('none');
 });
 
 test('editing a booking focuses the guest name without opening the apartment picker', async ({ page }) => {

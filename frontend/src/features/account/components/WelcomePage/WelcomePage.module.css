@@ -1,6 +1,4 @@
 .landing {
-  --accent: #e4580a;
-  --line: #e7e8ec;
   max-width: none !important;
   padding: 0 !important;
   background: white;
@@ -27,7 +25,7 @@
   touch-action: manipulation;
 }
 .landing a:focus-visible {
-  outline: 3px solid #f48c52;
+  outline: 3px solid var(--accent-strong);
   outline-offset: 4px;
 }
 .landing nav {
@@ -51,16 +49,16 @@
 }
 .landing a:hover:not(.wordmark),
 .redirect:hover {
-  color: #bc4709;
+  color: var(--accent-strong);
 }
 .landing a:active {
   opacity: 0.82;
 }
 .landing button:hover:not(:disabled) {
-  background: #f6f7f9;
+  background: var(--canvas);
 }
 .landing button:active:not(:disabled) {
-  background: #ebedf2;
+  background: var(--line);
 }
 .landingIntro {
   display: grid;
@@ -101,26 +99,28 @@
   flex-wrap: wrap;
 }
 .entryActions :global(.primary) {
-  color: white;
+  color: var(--action-ink);
   border-radius: 9px;
   min-height: 50px;
   padding: 12px 21px;
   gap: 15px;
   font-weight: 650;
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--action-fill);
+  border-color: var(--action-fill);
 }
 .entryActions :global(.primary):hover:not(:disabled) {
-  background: #c44804;
+  color: white;
+  background: var(--action-hover);
 }
 .entryActions :global(.primary):active:not(:disabled) {
-  background: #a83c02;
+  color: white;
+  background: var(--action-active);
 }
 .redirect {
   border: 0;
   padding: 6px 10px;
   border-radius: 8px;
-  color: #626774;
+  color: var(--text-muted);
   font-size: 13px;
 }
 .landing p[role] {
@@ -129,7 +129,7 @@
   margin: 10px 0 0;
 }
 .previewSection {
-  background: #f6f7f9;
+  background: var(--canvas);
   border-top: 1px solid var(--line);
   padding: clamp(24px, 3vw, 38px) 0 48px;
 }
@@ -152,11 +152,11 @@
 .demoControls {
   display: flex;
   gap: 8px;
-  border-bottom: 1px solid #d9dce3;
+  border-bottom: 1px solid var(--field-line);
 }
 .demoControls button {
   background: transparent;
-  color: #626774;
+  color: var(--text-muted);
   border: 0;
   border-bottom: 3px solid transparent;
   border-radius: 8px 8px 0 0;
@@ -165,15 +165,15 @@
 }
 .demoControls button[aria-pressed='true'],
 .demoControls button:hover {
-  color: #bc4709;
+  color: var(--accent-strong);
   border-color: var(--accent);
 }
 .demoControls button:hover {
   background: #fff6f0;
 }
 .demoControls button:active {
-  color: #bc4709;
-  background: #fff0e8;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
 }
 .demoBody h2 {
   font-size: clamp(30px, 3vw, 42px);
@@ -200,7 +200,7 @@
 }
 .demoSheet span {
   font-size: 13px;
-  color: #626774;
+  color: var(--text-muted);
 }
 .demoRow {
   border-top: 1px solid var(--line);
@@ -215,8 +215,8 @@
 }
 .demoRow b {
   font-weight: 550;
-  color: #ad4006;
-  background: #fff0e8;
+  color: var(--accent-pressed);
+  background: var(--accent-soft);
   padding: 5px 9px;
   border-radius: 6px;
   font-size: 13px;
@@ -224,13 +224,13 @@
 .demoSheet p {
   margin: 12px 0;
   padding: 14px;
-  background: #f6f7f9;
+  background: var(--canvas);
   border-radius: 10px;
   color: inherit;
   max-width: 85%;
 }
 .demoSheet .demoRequest {
-  background: #fff0e8;
+  background: var(--accent-soft);
   margin-left: auto;
   width: fit-content;
 }

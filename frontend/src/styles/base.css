@@ -1,7 +1,22 @@
 :root {
-  font-family: Inter, system-ui, sans-serif;
-  color: #181a22;
-  background: #f6f7f9;
+  --accent: #e4580a;
+  --accent-strong: #bc4709;
+  --accent-soft: #fff2e7;
+  --action-fill: #f49b6a;
+  --action-hover: var(--accent-strong);
+  --action-active: var(--accent-pressed);
+  --action-ink: #241810;
+  --canvas: #f9fafb;
+  --surface-subtle: #f6f7f9;
+  --ink: #37312e;
+  --field-line: #cfc6ba;
+  --success-ink: #17644e;
+  --accent-pressed: #ad4006;
+  --text-muted: #6c645e;
+  --line: #e8e0d6;
+  font-family: 'Inter Variable', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
   font-synthesis: none;
 }
 * {
@@ -33,11 +48,11 @@ textarea {
 }
 button {
   cursor: pointer;
-  border: 1px solid #e7e8ec;
+  border: 1px solid var(--line);
   background: white;
   border-radius: 9px;
   padding: 10px 14px;
-  color: #181a22;
+  color: var(--ink);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
@@ -46,18 +61,18 @@ button:disabled {
   cursor: not-allowed;
 }
 button.primary {
-  background: #e4580a;
-  color: white;
-  border-color: #e4580a;
+  background: var(--action-fill);
+  color: var(--action-ink);
+  border-color: var(--action-fill);
 }
 input,
 select,
 textarea {
-  border: 1px solid #d9dce3;
+  border: 1px solid var(--field-line);
   border-radius: 8px;
   background: #fff;
   padding: 10px;
-  color: #181a22;
+  color: var(--ink);
   min-width: 0;
 }
 h1,
@@ -67,7 +82,7 @@ p {
 }
 p {
   line-height: 1.5;
-  color: #626774;
+  color: var(--text-muted);
 }
 header {
   display: flex;
@@ -75,7 +90,7 @@ header {
   justify-content: space-between;
   padding: 18px 5%;
   background: white;
-  border-bottom: 1px solid #e7e8ec;
+  border-bottom: 1px solid var(--line);
 }
 header h1 {
   font-size: 23px;
@@ -111,12 +126,12 @@ header h1 {
   }
 }
 small {
-  color: #858993;
+  color: var(--text-muted);
   font-size: 12px;
 }
 .card {
   background: white;
-  border: 1px solid #e7e8ec;
+  border: 1px solid var(--line);
   border-radius: 14px;
   padding: 24px;
   margin-bottom: 16px;
@@ -147,14 +162,14 @@ label {
   gap: 6px;
   font-size: 12px;
   font-weight: 600;
-  color: #626774;
+  color: var(--text-muted);
 }
 .list {
   margin-top: 20px;
 }
 .item {
   padding: 16px 0;
-  border-top: 1px solid #ededf0;
+  border-top: 1px solid var(--line);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -165,33 +180,39 @@ label {
 }
 .item span {
   font-size: 12px;
-  color: #858993;
+  color: var(--text-muted);
 }
 .alert {
   padding: 12px;
-  background: #fff0e8;
+  background: var(--accent-soft);
   color: #a34323;
   border-radius: 8px;
 }
+a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid #f48c52;
+  outline: 3px solid var(--accent-strong);
   outline-offset: 2px;
 }
 button:not(:disabled):active {
-  background-color: #f0f2f6;
+  background-color: var(--surface-subtle);
 }
 .shell > main button:not(.primary):hover {
-  background-color: #fff6f0;
+  background-color: var(--button-hover-bg, #fff6f0);
 }
 .shell > main button:not(.primary):not(:disabled):active {
-  background-color: #ffe8d9;
+  background-color: var(--button-active-bg, #ffe8d9);
 }
-button.primary:not(:disabled):active {
-  background: #c44804;
-  border-color: #c44804;
+button.primary:not(:where([data-danger])):not(:disabled):hover {
+  color: white;
+  background: var(--action-hover);
+  border-color: var(--action-hover);
+}
+button.primary:not(:where([data-danger])):not(:disabled):active {
+  color: white;
+  background: var(--action-active);
 }
 @media (max-width: 800px) {
   input,

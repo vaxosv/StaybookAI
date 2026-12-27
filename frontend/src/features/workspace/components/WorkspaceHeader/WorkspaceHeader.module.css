@@ -52,7 +52,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 0 16px 8px;
-  border-bottom: 1px solid #e7e8ec;
+  border-bottom: 1px solid var(--line);
   font-size: 19px;
 }
 .workspaceBar .menuHeading button {
@@ -82,8 +82,8 @@
   text-transform: capitalize;
 }
 .workspaceBar .menuLinks a[aria-current] {
-  background: #fff0e8;
-  color: #bc4709;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
 }
 .workspaceBar nav {
   display: flex;
@@ -92,7 +92,7 @@
   overflow: auto;
 }
 .workspaceBar nav a {
-  color: #626774;
+  color: var(--text-muted);
   border-bottom: 3px solid transparent;
   border-radius: 8px 8px 0 0;
   padding: 8px 12px;
@@ -114,7 +114,7 @@
   .menuOverlayPinned .menuDrawer {
     pointer-events: auto;
     width: 260px;
-    border-right: 1px solid #e7e8ec;
+    border-right: 1px solid var(--line);
     box-shadow: none;
   }
   :global(html.staybook-sidebar-pinned) .workspaceBar {
@@ -126,8 +126,8 @@
 }
 .workspaceBar a:hover,
 .workspaceBar a[aria-current] {
-  color: #bc4709;
-  border-color: #e4580a;
+  color: var(--accent-strong);
+  border-color: var(--accent);
 }
 .workspaceBar .workspaceBrand[aria-current] {
   color: inherit;
@@ -156,7 +156,7 @@
   white-space: nowrap;
 }
 .workspaceBar a:focus-visible {
-  outline: 2px solid #e4580a;
+  outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
 .assistantShortcut {
@@ -164,7 +164,7 @@
 }
 .workspaceBar nav a:active {
   background-color: #fff6f0;
-  color: #bc4709;
+  color: var(--accent-strong);
 }
 .headActions a:active,
 .assistantShortcut:active {
@@ -202,7 +202,7 @@
     height: 66px;
     padding: 5px 8px;
     background: #fff;
-    border: 1px solid #e7e8ec;
+    border: 1px solid var(--line);
     border-radius: 24px;
     box-shadow: 0 8px 28px #181a221c;
     justify-content: space-between;
@@ -220,9 +220,9 @@
     border: 0;
     border-radius: 10px;
   }
-  .workspaceBar nav a[aria-current] .navIcon {
-    color: #bc4709;
-    background: #fff0e8;
+  .workspaceBar nav a[aria-current]:not(.centerTab) .navIcon {
+    color: var(--accent-strong);
+    background: var(--accent-soft);
   }
   .workspaceBar nav a .navIcon {
     width: 34px;
@@ -233,39 +233,21 @@
     position: relative;
     overflow: visible;
     padding-top: 35px;
-    color: #bc4709;
+    color: var(--accent-strong);
   }
-  .workspaceBar nav a.centerTab .navIcon,
-  .workspaceBar nav a.centerTab[aria-current] .navIcon {
+  .workspaceBar nav a.centerTab .navIcon {
+    --shine-highlight: #ffffff80;
+    --assistant-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 21%, transparent);
+    --assistant-glow: var(--assistant-shadow);
     position: absolute;
     top: -25px;
     width: 54px;
     height: 54px;
     border: 4px solid #fff;
     border-radius: 50%;
-    color: #fff;
-    background: #e4580a;
-    box-shadow: 0 4px 12px #e4580a35;
-  }
-  .workspaceBar nav a.assistantAttention .navIcon {
-    overflow: hidden;
-    background: linear-gradient(135deg, #f47a2b, #e4580a 55%, #c94b05);
-    animation: mobile-assistant-glow 3.5s ease-in-out infinite;
-  }
-  .assistantAttention .navIcon::before {
-    content: '';
-    position: absolute;
-    top: -10%;
-    bottom: -10%;
-    left: -70%;
-    width: 45%;
-    background: linear-gradient(90deg, transparent, #ffffff80, transparent);
-    transform: skewX(-20deg);
-    pointer-events: none;
-    animation: mobile-assistant-shine 3.5s ease-in-out infinite;
   }
   .workspaceBar nav.assistantIsOpen a[aria-current] {
-    color: #626774;
+    color: var(--text-muted);
     background: transparent;
   }
   .workspaceBar .assistantShortcut {
@@ -277,30 +259,22 @@
     min-height: 50px;
     padding: 6px 2px;
     background: transparent;
-    color: #626774;
+    color: var(--text-muted);
     border: 0;
     border-radius: 10px;
     font-size: 11px;
   }
   .workspaceBar .assistantShortcut[aria-expanded='true'] {
-    color: #bc4709;
-    background: #fff0e8;
+    color: var(--accent-strong);
+    background: var(--accent-soft);
   }
-}
-@keyframes mobile-assistant-shine {
-  0%, 35% { left: -70%; }
-  75%, 100% { left: 130%; }
-}
-@keyframes mobile-assistant-glow {
-  0%, 100% { box-shadow: 0 4px 12px #e4580a35; }
-  55% { box-shadow: 0 4px 22px #e4580a88; }
 }
 @media (max-width: 420px) {
   .workspaceBar nav {
     padding-inline: 2px;
   }
   .workspaceBar nav a {
-    font-size: 9px;
+    font-size: 10px;
     letter-spacing: -0.15px;
   }
 }
@@ -309,9 +283,5 @@
     font-size: 12px;
     padding: 8px;
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  .workspaceBar nav a.assistantAttention .navIcon,
-  .assistantAttention .navIcon::before { animation: none; }
 }
 
