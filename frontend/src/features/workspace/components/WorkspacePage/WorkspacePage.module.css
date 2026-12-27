@@ -28,9 +28,9 @@
   display: block;
 }
 .desktopAssistantButton {
-  --button-hover-bg: var(--accent);
-  --button-active-bg: var(--accent);
-  --assistant-shadow: 0 8px 24px #181a222b;
+  --button-hover-bg: var(--assistant-hover);
+  --button-active-bg: var(--assistant-active);
+  --assistant-shadow: var(--shadow-raised);
   --assistant-glow: 0 8px 24px color-mix(in srgb, var(--accent) 27%, transparent), inset 0 1px 0 #ffffff80;
   position: fixed;
   z-index: 5;
@@ -46,7 +46,7 @@
   font-weight: 600;
 }
 .desktopAssistantButton:hover {
-  --assistant-shadow: 0 10px 28px #181a223d;
+  --assistant-shadow: var(--shadow-raised-hover);
 }
 .workspaceSide :global(.card) {
   padding: 19px;
@@ -134,12 +134,12 @@
 .emailControls button { min-height: 44px; min-width: 116px; }
 .emailStatus { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; min-height: 24px; }
 .verified { color: var(--success-ink); font-size: 13px; }
-.unverified { color: #a34323; font-size: 13px; font-weight: 600; }
+.unverified { color: var(--danger-ink); font-size: 13px; font-weight: 600; }
 .resendButton { min-height: 44px; padding: 4px 0; border: 0; background: transparent; color: var(--accent-pressed); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .settingsPage .resendButton:hover,
 .settingsPage .resendButton:active { background: transparent; }
 .emailNotice { margin: 0; color: var(--ink); font-size: 13px; }
-.emailError { margin: 0; color: #a34323; font-size: 13px; }
+.emailError { margin: 0; color: var(--danger-ink); font-size: 13px; }
 @media (max-width: 520px) {
   .emailControls { flex-direction: column; }
   .emailControls button { width: 100%; }

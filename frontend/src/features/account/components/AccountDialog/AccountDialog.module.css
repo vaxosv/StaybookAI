@@ -15,5 +15,5 @@
 }
 
 p.error {
-  color: #9d351f;
+  color: var(--danger-ink);
 }

@@ -35,7 +35,7 @@
   position: fixed;
   inset: 0;
   z-index: 20;
-  background: #181a2273;
+  background: var(--scrim);
 }
 .menuDrawer {
   display: flex;
@@ -43,9 +43,9 @@
   width: min(300px, 85vw);
   height: 100%;
   overflow-y: auto;
-  background: #fff;
+  background: var(--surface);
   padding: max(18px, env(safe-area-inset-top)) 16px 24px;
-  box-shadow: 8px 0 30px #181a2220;
+  box-shadow: var(--shadow-drawer);
 }
 .menuHeading {
   display: flex;
@@ -127,7 +127,7 @@
 .workspaceBar a:hover,
 .workspaceBar a[aria-current] {
   color: var(--accent-strong);
-  border-color: var(--accent);
+  border-color: var(--accent-strong);
 }
 .workspaceBar .workspaceBrand[aria-current] {
   color: inherit;
@@ -143,7 +143,7 @@
   border-radius: 9px;
 }
 .headActions a:hover {
-  background-color: #fff6f0;
+  background-color: var(--surface-hover);
 }
 .workspaceBar button {
   padding: 8px 12px;
@@ -156,14 +156,14 @@
   white-space: nowrap;
 }
 .workspaceBar a:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-strong);
   outline-offset: -2px;
 }
 .assistantShortcut {
   display: none;
 }
 .workspaceBar nav a:active {
-  background-color: #fff6f0;
+  background-color: var(--surface-hover);
   color: var(--accent-strong);
 }
 .headActions a:active,
@@ -201,10 +201,10 @@
     bottom: max(10px, env(safe-area-inset-bottom));
     height: 66px;
     padding: 5px 8px;
-    background: #fff;
+    background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 24px;
-    box-shadow: 0 8px 28px #181a221c;
+    box-shadow: var(--shadow-nav);
     justify-content: space-between;
     gap: 0;
     overflow: visible;
@@ -236,14 +236,13 @@
     color: var(--accent-strong);
   }
   .workspaceBar nav a.centerTab .navIcon {
-    --shine-highlight: #ffffff80;
     --assistant-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 21%, transparent);
     --assistant-glow: var(--assistant-shadow);
     position: absolute;
     top: -25px;
     width: 54px;
     height: 54px;
-    border: 4px solid #fff;
+    border: 4px solid var(--surface);
     border-radius: 50%;
   }
   .workspaceBar nav.assistantIsOpen a[aria-current] {

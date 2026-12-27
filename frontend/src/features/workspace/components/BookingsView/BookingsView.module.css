@@ -25,10 +25,10 @@
 .listHeader { display: flex; justify-content: flex-end; align-items: end; gap: 16px; margin-bottom: 14px; }
 .listHeader h3 { margin: 0 0 5px; font-size: 17px; }
 .listHeader p { font-size: 13px; }
-.searchWrap { display: flex; align-items: center; gap: 9px; width: min(320px, 100%); min-width: 0; padding: 0 12px; border: 1px solid var(--field-line); border-radius: 10px; color: var(--text-muted); background: #fff; }
+.searchWrap { display: flex; align-items: center; gap: 9px; width: min(320px, 100%); min-width: 0; padding: 0 12px; border: 1px solid var(--field-line); border-radius: 10px; color: var(--text-muted); background: var(--surface); }
 .searchWrap:focus-within { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
 .searchWrap .bookingSearch { width: 100%; min-width: 0; margin: 0; padding: 11px 0; border: 0; outline: 0; background: transparent; }
-.bookingList { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.bookingList { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .columnHeadings { display: none; }
 .bookingCard { padding: 20px; }
 .bookingCard + .bookingCard { border-top: 1px solid var(--line); }
@@ -42,10 +42,10 @@
 .stayDetails strong { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .bookingActions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px; }
 .bookingActions button { min-height: 44px; padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; }
-.bookingActions .viewButton { color: var(--ink); background: white; border-color: var(--line); }
+.bookingActions .viewButton { color: var(--ink); background: var(--surface); border-color: var(--line); }
 .bookingActions .secondaryAction { color: var(--ink); background: var(--canvas); border-color: var(--canvas); }
-.bookingActions .cancelAction { color: #a34323; background: #fff5f1; border-color: #fff5f1; }
-.emptyState { display: grid; justify-items: center; text-align: center; padding: 48px 20px; background: #fff; }
+.bookingActions .cancelAction { color: var(--danger-ink); background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger-accent) 50%, var(--surface)); }
+.emptyState { display: grid; justify-items: center; text-align: center; padding: 48px 20px; background: var(--surface); }
 .emptyState p { margin: 8px 0 18px; font-size: 14px; }
 .emptyState button { display: inline-flex; align-items: center; gap: 7px; }
 @media (max-width: 600px) {
@@ -84,7 +84,7 @@
   .stayDetails > div > span { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .bookingActions { flex-wrap: nowrap; justify-content: flex-end; }
   .bookingActions button { min-height: 38px; padding: 8px 11px; border-radius: 8px; white-space: nowrap; }
-  .bookingActions .viewButton { color: var(--accent-pressed); background: #fff; border-color: var(--line); }
+  .bookingActions .viewButton { color: var(--accent-pressed); background: var(--surface); border-color: var(--line); }
   .bookingActions .secondaryAction, .bookingActions .cancelAction { background: transparent; }
 }
 .backButton {

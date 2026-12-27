@@ -89,7 +89,7 @@
   font-size: 12px;
 }
 .proposalCard {
-  border: 1px solid #f1d4c3;
+  border: 1px solid var(--accent-border);
   border-radius: 12px;
   padding: 13px;
   font-size: 13px;
@@ -112,8 +112,8 @@
 .chatError {
   padding: 10px;
   border-radius: 8px;
-  background: var(--accent-soft);
-  color: #a34323;
+  background: var(--danger-soft);
+  color: var(--danger-ink);
   font-size: 12px !important;
 }
 .assistantPanel form {
@@ -176,7 +176,7 @@
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     padding: 12px 16px;
-    background: #fff;
+    background: var(--surface);
     border-bottom: 1px solid var(--line);
   }
   .assistantHeading h2 {
@@ -205,7 +205,7 @@
     margin: 14px 16px 0;
     border: 1px solid var(--line);
     border-radius: 12px;
-    background: #fff;
+    background: var(--surface);
   }
   .conversation {
     order: 2;
@@ -219,7 +219,7 @@
     flex: none;
     margin: 0;
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-    background: #fff;
+    background: var(--surface);
     border-top: 1px solid var(--line);
   }
   .assistantPanel > form textarea {
@@ -234,11 +234,11 @@
     margin: 0 0 12px !important;
     padding: 14px;
     border-radius: 4px 16px 16px 16px;
-    background: #fff;
+    background: var(--surface);
     color: var(--ink);
     font-size: 14px !important;
   }
-  .suggestion { width: fit-content; max-width: 100%; background: #fff; border: 1px solid var(--line); }
+  .suggestion { width: fit-content; max-width: 100%; background: var(--surface); border: 1px solid var(--line); }
   .chatMessage { max-width: 85%; align-self: flex-start; }
   .chatMessage.user { align-self: flex-end; }
 }
@@ -259,23 +259,23 @@
   text-align: left;
   overflow-wrap: anywhere;
   border-radius: 999px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   font-size: 13px;
 }
 .answerChoices button:hover {
   background: var(--accent-soft);
-  border-color: var(--accent);
+  border-color: var(--accent-strong);
 }
 .answerChoices button:not(:disabled):active {
-  background-color: #ffe8d9;
+  background-color: var(--surface-active);
 }
 .abandon {
   justify-self: start;
   padding: 6px 0;
   border: 0;
   background: transparent;
-  color: #8a4a26;
+  color: var(--danger-ink);
   font-size: 12px;
 }
 

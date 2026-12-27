@@ -28,7 +28,7 @@
 .listHeading { margin-bottom: 14px; }
 .listHeading h3 { margin: 0 0 5px; font-size: 17px; }
 .listHeading p { margin: 0; font-size: 13px; }
-.propertyList { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.propertyList { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .columnHeadings { display: none; }
 .propertyRow {
   display: grid;
@@ -80,5 +80,5 @@
   .propertyAddress { grid-column: 2; }
   .propertyRowNotes { grid-column: 3; }
   .propertyRow > button { grid-column: 4; grid-row: 1; }
-  .propertyRow .editButton { border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .propertyRow .editButton { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
 }
