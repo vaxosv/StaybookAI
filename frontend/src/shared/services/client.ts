@@ -1,12 +1,23 @@
 import type { EmailActionResult, EmailState, Session, Subscription } from '../types/models';
 
+const requestTimeoutMs = 15_000;
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   let response: Response;
+  // Bound every request so a slow or hung server surfaces as a retryable
+  // error instead of an endless loading state. Caller signals win.
+  const controller = options.signal ? null : new AbortController();
+  const timer = controller ? setTimeout(() => controller.abort(), requestTimeoutMs) : undefined;
   try {
-    response = await fetch(path, options);
+    response = await fetch(path, controller ? { ...options, signal: controller.signal } : options);
   } catch (error) {
+    if (controller?.signal.aborted) {
+      throw new Error('The server took too long to respond. Please try again.');
+    }
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
     throw new Error('The server is unavailable. Check that NestJS is running.');
+  } finally {
+    if (timer) clearTimeout(timer);
   }
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => null);

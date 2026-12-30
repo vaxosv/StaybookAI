@@ -1,17 +1,32 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { Sparkles } from 'lucide-react';
-import { HelpPage } from './HelpPage';
-import { SettingsPage } from './SettingsPage';
-import { SubscriptionPage } from '../SubscriptionPage/SubscriptionPage';
 import { paths } from '../../../../app/paths';
 import { WorkspaceSkeleton } from './WorkspaceSkeleton';
 import { useWorkspace, type Workspace } from '../../hooks/use-workspace';
-import { CalendarView } from '../CalendarView/CalendarView';
-import { ApartmentsView } from '../ApartmentsView/ApartmentsView';
-import { BookingsView } from '../BookingsView/BookingsView';
-import { ReportsView } from '../ReportsView/ReportsView';
-import { ExpensesView } from '../ExpensesView/ExpensesView';
 import { AssistantPanel } from '../AssistantPanel/AssistantPanel';
+
+const HelpPage = lazy(() => import('./HelpPage').then((module) => ({ default: module.HelpPage })));
+const SettingsPage = lazy(() =>
+  import('./SettingsPage').then((module) => ({ default: module.SettingsPage })),
+);
+const SubscriptionPage = lazy(() =>
+  import('../SubscriptionPage/SubscriptionPage').then((module) => ({ default: module.SubscriptionPage })),
+);
+const CalendarView = lazy(() =>
+  import('../CalendarView/CalendarView').then((module) => ({ default: module.CalendarView })),
+);
+const ApartmentsView = lazy(() =>
+  import('../ApartmentsView/ApartmentsView').then((module) => ({ default: module.ApartmentsView })),
+);
+const BookingsView = lazy(() =>
+  import('../BookingsView/BookingsView').then((module) => ({ default: module.BookingsView })),
+);
+const ReportsView = lazy(() =>
+  import('../ReportsView/ReportsView').then((module) => ({ default: module.ReportsView })),
+);
+const ExpensesView = lazy(() =>
+  import('../ExpensesView/ExpensesView').then((module) => ({ default: module.ExpensesView })),
+);
 import { WorkspaceHeader } from '../WorkspaceHeader/WorkspaceHeader';
 import launcherStyles from '../AssistantLauncher.module.css';
 import styles from './WorkspacePage.module.css';
@@ -83,7 +98,9 @@ export function WorkspacePage({
       <WorkspaceHeader account={account} assistantAttention={assistantAttention} />
       {tab === 'help' ? (
         <main>
-          <HelpPage />
+          <Suspense fallback={<WorkspaceSkeleton contentOnly />}>
+            <HelpPage />
+          </Suspense>
         </main>
       ) : loading ? (
         error ? (
@@ -105,7 +122,9 @@ export function WorkspacePage({
           )}
           <div className={`${styles.layout} ${tab === 'assistant' ? styles.assistantLayout : ''}`}>
             {View && <section className={styles.content}>
-              <View workspace={workspace} />
+              <Suspense fallback={<WorkspaceSkeleton contentOnly />}>
+                <View workspace={workspace} />
+              </Suspense>
             </section>}
             <div className={`${styles.workspaceSide} ${tab === 'assistant' ? styles.workspaceSideOpen : ''} ${desktopAssistantOpen ? styles.desktopAssistantOpen : ''}`}>
               <AssistantPanel workspace={workspace} closeMobile={() => workspace.setTab('calendar')} closeDesktop={() => setDesktopAssistantOpen(false)} isOpen={tab === 'assistant' || desktopAssistantOpen} />

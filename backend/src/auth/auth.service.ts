@@ -20,7 +20,11 @@ export class AuthService {
 
   async describe(session?: StaybookSession) {
     const paypal = session ? this.billing.publicPayPalConfig() : null;
-    const email = session ? await this.accounts.accountState(session.user.id) : { email: null, emailVerified: false };
+    // Both reads are independent; run them together instead of serially.
+    const [email, subscription] = await Promise.all([
+      session ? this.accounts.accountState(session.user.id) : Promise.resolve({ email: null, emailVerified: false }),
+      session ? this.billing.subscription(session.user.id) : Promise.resolve(null),
+    ]);
     return {
       firebase: this.config.firebase,
       preview: this.config.preview,
@@ -30,7 +34,7 @@ export class AuthService {
       email: email.email,
       emailVerified: email.emailVerified,
       emailVerificationAvailable: this.accounts.emailVerificationAvailable(),
-      subscription: session ? await this.billing.subscription(session.user.id) : null,
+      subscription,
     };
   }
 

@@ -1,28 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { initializeApp, getApps } from 'firebase/app';
-import {
-  browserPopupRedirectResolver,
-  GoogleAuthProvider,
-  initializeAuth,
-  browserLocalPersistence,
-  getRedirectResult,
-  signInWithRedirect,
-  signInWithPopup,
-  signOut as firebaseSignOut,
-  getAuth,
-} from 'firebase/auth';
 import { api } from '../../../shared/services/client';
 import type { FirebaseWebConfig, Session } from '../../../shared/types/models';
 
-function firebaseAuth(config: FirebaseWebConfig) {
-  const existing = getApps().find((app) => app.name === '[DEFAULT]');
-  const app = existing ?? initializeApp(config);
-  return existing
-    ? getAuth(app)
-    : initializeAuth(app, {
-        persistence: browserLocalPersistence,
-        popupRedirectResolver: browserPopupRedirectResolver,
+// Firebase is loaded on demand so it stays out of the initial bundle;
+// it is only needed when the session carries a Firebase config.
+async function firebaseAuth(config: FirebaseWebConfig) {
+  const [appModule, authModule] = await Promise.all([import('firebase/app'), import('firebase/auth')]);
+  const existing = appModule.getApps().find((app) => app.name === '[DEFAULT]');
+  const app = existing ?? appModule.initializeApp(config);
+  const auth = existing
+    ? authModule.getAuth(app)
+    : authModule.initializeAuth(app, {
+        persistence: authModule.browserLocalPersistence,
+        popupRedirectResolver: authModule.browserPopupRedirectResolver,
       });
+  return { auth, authModule };
 }
 
 export type DialogPage = 'profile' | 'privacy' | null;
@@ -58,10 +50,10 @@ export function useAccount() {
       async () => {
         let value = await api.session();
         if (value.firebase) {
-          const auth = firebaseAuth(value.firebase);
+          const { auth, authModule } = await firebaseAuth(value.firebase);
           if (sessionStorage.getItem('google-redirect') === '1') {
             sessionStorage.removeItem('google-redirect');
-            const result = await getRedirectResult(auth);
+            const result = await authModule.getRedirectResult(auth);
             if (!result)
               throw new Error(
                 'Google sign-in did not return a result. Please try again or use the popup.',
@@ -94,7 +86,7 @@ export function useAccount() {
         if (current.name) {
           setSession(current);
         } else if (current.firebase) {
-          const auth = firebaseAuth(current.firebase);
+          const { auth } = await firebaseAuth(current.firebase);
           await auth.authStateReady();
           if (auth.currentUser) {
             const restored = await api.signIn(await auth.currentUser.getIdToken());
@@ -131,14 +123,14 @@ export function useAccount() {
       async () => {
         if (!session?.firebase) return null;
         try {
-          const auth = firebaseAuth(session.firebase);
-          const provider = new GoogleAuthProvider();
+          const { auth, authModule } = await firebaseAuth(session.firebase);
+          const provider = new authModule.GoogleAuthProvider();
           provider.setCustomParameters({ prompt: 'select_account' });
           let timedOut = false;
           let timer: ReturnType<typeof setTimeout> | undefined;
-          const popup = signInWithPopup(auth, provider).then(async (result) => {
+          const popup = authModule.signInWithPopup(auth, provider).then(async (result) => {
             if (timedOut) {
-              await firebaseSignOut(auth);
+              await authModule.signOut(auth);
               throw new Error('Sign-in timed out.');
             }
             return result;
@@ -185,12 +177,12 @@ export function useAccount() {
   const googleRedirect = () =>
     void run(async () => {
       if (!session?.firebase) return null;
-      const auth = firebaseAuth(session.firebase);
-      const provider = new GoogleAuthProvider();
+      const { auth, authModule } = await firebaseAuth(session.firebase);
+      const provider = new authModule.GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
       sessionStorage.setItem('google-redirect', '1');
       try {
-        await signInWithRedirect(auth, provider);
+        await authModule.signInWithRedirect(auth, provider);
       } catch (error) {
         sessionStorage.removeItem('google-redirect');
         throw error;
@@ -200,7 +192,10 @@ export function useAccount() {
   const logout = () =>
     void run(
       async () => {
-        if (session?.firebase) await firebaseSignOut(firebaseAuth(session.firebase));
+        if (session?.firebase) {
+        const { auth, authModule } = await firebaseAuth(session.firebase);
+        await authModule.signOut(auth);
+      }
         return api.signOut();
       },
       () => {

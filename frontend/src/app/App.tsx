@@ -1,10 +1,16 @@
+import { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
 import { AccountDialog } from '../features/account/components/AccountDialog/AccountDialog';
 import { VerifyEmailPage } from '../features/account/components/VerifyEmailPage/VerifyEmailPage';
 import { WelcomePage } from '../features/account/components/WelcomePage/WelcomePage';
 import { useAccount } from '../features/account/hooks/use-account';
-import { WorkspacePage } from '../features/workspace/components/WorkspacePage/WorkspacePage';
 import { WorkspaceSkeleton } from '../features/workspace/components/WorkspacePage/WorkspaceSkeleton';
+
+const WorkspacePage = lazy(() =>
+  import('../features/workspace/components/WorkspacePage/WorkspacePage').then((module) => ({
+    default: module.WorkspacePage,
+  })),
+);
 import { paths, verifyEmailPath } from './paths';
 import '../styles/base.css';
 
@@ -21,14 +27,10 @@ function SessionRoutes() {
     );
   }
 
-  if (!session && !account.error) {
-    return pathname === '/' ? (
-      <main className="session-check" role="status" aria-label="Loading Staybook">
-        <img src="/mark.svg" alt="" width="40" height="40" />
-      </main>
-    ) : (
-      <WorkspaceSkeleton />
-    );
+  // The landing page renders immediately while the session resolves in the
+  // background; only workspace routes wait behind the skeleton.
+  if (!session && !account.error && pathname !== '/') {
+    return <WorkspaceSkeleton />;
   }
 
   return (
@@ -40,7 +42,9 @@ function SessionRoutes() {
               key={tab}
               path={paths[tab]}
               element={
-                <WorkspacePage key={session.sessionMarker ?? session.name} account={account} tab={tab} />
+                <Suspense fallback={<WorkspaceSkeleton />}>
+                  <WorkspacePage key={session.sessionMarker ?? session.name} account={account} tab={tab} />
+                </Suspense>
               }
             />
           ))}
