@@ -85,16 +85,18 @@ function SessionRoutes() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       )}
-      <Suspense fallback={null}>
-        <AccountDialog
-          page={account.dialog}
-          close={() => account.setDialog(null)}
-          session={session}
-          pending={account.pending}
-          error={account.error}
-          logout={account.logout}
-        />
-      </Suspense>
+      {account.dialog && (
+        <Suspense fallback={null}>
+          <AccountDialog
+            page={account.dialog}
+            close={() => account.setDialog(null)}
+            session={session}
+            pending={account.pending}
+            error={account.error}
+            logout={account.logout}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

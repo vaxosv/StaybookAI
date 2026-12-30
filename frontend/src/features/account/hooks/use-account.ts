@@ -102,6 +102,9 @@ export function useAccount() {
             const onInteraction = () => {
               window.removeEventListener('pointerdown', onInteraction);
               window.removeEventListener('keydown', onInteraction);
+              // The session may have resolved signed-out since this listener
+              // was attached, which clears the hint; don't load Firebase then.
+              if (!hasSignedInHint()) return;
               void restoreFirebaseSession()
                 .then((restored) => {
                   if (restored?.name) setSession(restored);
