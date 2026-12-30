@@ -17,6 +17,29 @@ async function firebaseAuth(config: FirebaseWebConfig) {
   return { auth, authModule };
 }
 
+// Remembers that this browser had a signed-in session, so returning users
+// skip the public landing flash and the app can prefetch workspace data
+// while the session resolves. Cleared as soon as a session resolves
+// without a name (signed out or expired).
+const signedInHintKey = 'staybook-signed-in';
+
+export function hasSignedInHint() {
+  try {
+    return localStorage.getItem(signedInHintKey) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function setSignedInHint(signedIn: boolean) {
+  try {
+    if (signedIn) localStorage.setItem(signedInHintKey, '1');
+    else localStorage.removeItem(signedInHintKey);
+  } catch {
+    /* Browser storage may be unavailable. */
+  }
+}
+
 export type DialogPage = 'profile' | 'privacy' | null;
 export function useAccount() {
   const [session, setSession] = useState<Session | null>(null);
@@ -75,6 +98,10 @@ export function useAccount() {
     // oxlint-disable-next-line react/set-state-in-effect
     initialize();
   }, [initialize]);
+  useEffect(() => {
+    if (session === null) return;
+    setSignedInHint(Boolean(session.name));
+  }, [session]);
   useEffect(() => {
     if (!session?.name) return;
     let checking = false;

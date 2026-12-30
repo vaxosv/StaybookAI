@@ -1,9 +1,9 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
 import { AccountDialog } from '../features/account/components/AccountDialog/AccountDialog';
 import { VerifyEmailPage } from '../features/account/components/VerifyEmailPage/VerifyEmailPage';
 import { WelcomePage } from '../features/account/components/WelcomePage/WelcomePage';
-import { useAccount } from '../features/account/hooks/use-account';
+import { hasSignedInHint, useAccount } from '../features/account/hooks/use-account';
 import { WorkspaceSkeleton } from '../features/workspace/components/WorkspacePage/WorkspaceSkeleton';
 
 const WorkspacePage = lazy(() =>
@@ -18,6 +18,18 @@ function SessionRoutes() {
   const account = useAccount();
   const { pathname } = useLocation();
   const session = account.session;
+  const [returningSession] = useState(hasSignedInHint);
+
+  // Returning signed-in users skip the landing flash: start the workspace
+  // data and chunks now, in parallel with the session check.
+  useEffect(() => {
+    if (!returningSession) return;
+    void import('../features/workspace/hooks/use-workspace-data').then((module) =>
+      module.prefetchWorkspaceData(),
+    );
+    void import('../features/workspace/components/WorkspacePage/WorkspacePage');
+    void import('../features/workspace/components/CalendarView/CalendarView');
+  }, [returningSession]);
 
   if (pathname === verifyEmailPath) {
     return (
@@ -27,9 +39,10 @@ function SessionRoutes() {
     );
   }
 
-  // The landing page renders immediately while the session resolves in the
-  // background; only workspace routes wait behind the skeleton.
-  if (!session && !account.error && pathname !== '/') {
+  // First-time visitors get the landing page immediately while the session
+  // resolves in the background. Returning signed-in users (hint set) wait
+  // behind the skeleton instead of flashing the public landing page.
+  if (!session && !account.error && (pathname !== '/' || returningSession)) {
     return <WorkspaceSkeleton />;
   }
 

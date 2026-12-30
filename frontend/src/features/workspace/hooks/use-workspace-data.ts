@@ -10,6 +10,31 @@ const normalizeRecords = (records: Records): Records => ({
   archivedProperties: records.archivedProperties ?? [],
 });
 
+// For returning signed-in users the records request is cookie-authenticated,
+// so it can start before the session check resolves instead of after it.
+// Consumed once by the first workspace mount; a failed prefetch (e.g. an
+// expired cookie) clears itself so later loads retry normally.
+let prefetched: { records: Promise<Records>; usage: Promise<Usage | null> } | null = null;
+
+export function prefetchWorkspaceData() {
+  if (prefetched) return prefetched;
+  const entry = {
+    records: request<Records>(''),
+    usage: request<Usage>('/assistant/usage').catch(() => null),
+  };
+  prefetched = entry;
+  entry.records.catch(() => {
+    if (prefetched === entry) prefetched = null;
+  });
+  return entry;
+}
+
+function consumePrefetchedWorkspaceData() {
+  const entry = prefetched;
+  prefetched = null;
+  return entry;
+}
+
 /** Owns the workspace snapshot, its initial load and mutations that refresh it. */
 export function useWorkspaceData(account: ReturnType<typeof useAccount>) {
   const [records, setRecords] = useState<Records>(empty);
@@ -26,7 +51,7 @@ export function useWorkspaceData(account: ReturnType<typeof useAccount>) {
   const initial = useRef<{ records: Promise<Records>; usage: Promise<Usage | null> } | null>(null);
   useEffect(() => {
     let current = true;
-    initial.current ??= {
+    initial.current ??= consumePrefetchedWorkspaceData() ?? {
       records: request<Records>(''),
       usage: request<Usage>('/assistant/usage').catch(() => null),
     };
