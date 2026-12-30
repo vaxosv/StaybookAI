@@ -124,19 +124,23 @@ export function WelcomePage({ account }: { account: ReturnType<typeof useAccount
             Track bookings, payments and expenses across your apartments. Ask Staybook’s AI assistant
             about availability or get help drafting guest messages.
           </p>
-          {available && (
-            <div className={styles.entryActions}>
+          {/* Containers always render with reserved height so the buttons
+              appearing after the session resolves do not shift the page. */}
+          <div className={styles.entryActions}>
+            {available && (
               <button className="primary" onClick={enter} disabled={pending}>
                 {session?.firebase ? 'Sign in with Google' : 'Start local session'}
                 <ArrowRight size={18} />
               </button>
-            </div>
-          )}
-          {session?.firebase && (
-            <button className={styles.redirect} onClick={account.googleRedirect} disabled={pending}>
-              Sign in with Google in this tab
-            </button>
-          )}
+            )}
+          </div>
+          <div className={styles.redirectSlot}>
+            {session?.firebase && (
+              <button className={styles.redirect} onClick={account.googleRedirect} disabled={pending}>
+                Sign in with Google in this tab
+              </button>
+            )}
+          </div>
           {session?.firebase && session.preview && (
             <button disabled={pending} onClick={account.signIn}>
               Start local session
