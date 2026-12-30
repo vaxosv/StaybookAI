@@ -150,6 +150,20 @@
   }
 }
 @media (max-width: 860px) {
+  .workspaceLoading {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  :global(#root) > .workspaceLoading {
+    height: 100dvh;
+  }
+  .loadingLayout {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
   .desktopAssistantButton {
     display: none;
   }

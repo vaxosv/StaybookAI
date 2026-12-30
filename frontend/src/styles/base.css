@@ -265,6 +265,22 @@ button.primary:not(:where([data-danger])):not(:disabled):active {
     padding-bottom: calc(90px + env(safe-area-inset-bottom));
   }
 }
+@media (max-width: 860px) {
+  /* App shell: the frame is exactly the viewport height and only the
+     content area scrolls; header and floating bottom nav stay put. */
+  .shell {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .shell > main {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
 @media (max-width: 420px) {
   .form-grid {
     grid-template-columns: 1fr;

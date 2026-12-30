@@ -253,10 +253,18 @@
   }
 }
 @media (max-width: 800px) {
+  .landing {
+    min-height: 0;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom)) !important;
+  }
   .landingWrap {
     width: min(90%, 560px);
   }
   .landing nav {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--surface);
     height: 70px;
     gap: 18px;
   }
