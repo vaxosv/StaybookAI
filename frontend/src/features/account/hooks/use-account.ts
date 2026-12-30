@@ -83,25 +83,36 @@ export function useAccount() {
             );
           value = await api.signIn(await result.user.getIdToken());
         } else if (value.firebase && !value.name && hasSignedInHint()) {
-          // Returning user whose server cookie expired: check Firebase
-          // silently, well after first paint. A valid server session never
-          // needs Firebase here, and first-time visitors never load it on
-          // boot; sign-in clicks load it on demand.
+          // Returning user whose server cookie expired: restore the Firebase
+          // session silently. A valid server session never needs Firebase
+          // here, and first-time visitors never load it on boot. On the
+          // landing page the check waits for first interaction so passive
+          // visits never download or parse the Firebase chunk; deep links
+          // into the workspace check immediately behind the skeleton.
           const firebaseConfig = value.firebase;
-          setTimeout(() => {
-            void (async () => {
-              try {
-                const { auth } = await firebaseAuth(firebaseConfig);
-                await auth.authStateReady();
-                if (auth.currentUser) {
-                  const restored = await api.signIn(await auth.currentUser.getIdToken());
-                  if (restored.name) setSession(restored);
-                }
-              } catch {
-                /* Keep the anonymous landing; sign-in remains available. */
-              }
-            })();
-          }, 3000);
+          const restoreFirebaseSession = async () => {
+            const { auth } = await firebaseAuth(firebaseConfig);
+            await auth.authStateReady();
+            return auth.currentUser ? api.signIn(await auth.currentUser.getIdToken()) : null;
+          };
+          if (window.location.pathname !== '/') {
+            const restored = await restoreFirebaseSession().catch(() => null);
+            if (restored?.name) value = restored;
+          } else {
+            const onInteraction = () => {
+              window.removeEventListener('pointerdown', onInteraction);
+              window.removeEventListener('keydown', onInteraction);
+              void restoreFirebaseSession()
+                .then((restored) => {
+                  if (restored?.name) setSession(restored);
+                })
+                .catch(() => {
+                  /* Keep the anonymous landing; sign-in remains available. */
+                });
+            };
+            window.addEventListener('pointerdown', onInteraction);
+            window.addEventListener('keydown', onInteraction);
+          }
         }
         if (!value.name && value.preview && !sessionStorage.getItem('signed-out'))
           value = await api.startPreview();

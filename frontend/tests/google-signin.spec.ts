@@ -49,6 +49,8 @@ test('restores Google sign-in when the server session is lost and respects sign 
   await expect(page.getByRole('button', { name: 'Owner' })).toBeVisible();
   loggedIn = false; // Simulate a server restart.
   await page.reload();
+  // The silent restore runs on first interaction, not on a timer.
+  await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Owner' })).toBeVisible();
   expect(signIns).toBe(2);
   await page.getByRole('button', { name: 'Owner' }).click();
