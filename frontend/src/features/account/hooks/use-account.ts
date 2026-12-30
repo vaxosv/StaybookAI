@@ -73,24 +73,20 @@ export function useAccount() {
       async () => {
         let value = await api.session();
         const redirecting = sessionStorage.getItem('google-redirect') === '1';
-        if (value.firebase && (redirecting || value.name || value.preview)) {
+        if (value.firebase && redirecting) {
           const { auth, authModule } = await firebaseAuth(value.firebase);
-          if (redirecting) {
-            sessionStorage.removeItem('google-redirect');
-            const result = await authModule.getRedirectResult(auth);
-            if (!result)
-              throw new Error(
-                'Google sign-in did not return a result. Please try again or use the popup.',
-              );
-            value = await api.signIn(await result.user.getIdToken());
-          } else if (!value.name) {
-            await auth.authStateReady();
-            if (auth.currentUser) value = await api.signIn(await auth.currentUser.getIdToken());
-          }
-        } else if (value.firebase && !value.name) {
-          // Anonymous landing: initializing Firebase injects its auth iframe
-          // and shifts the page. Defer the background session-restore check
-          // until well after first paint; sign-in clicks load it on demand.
+          sessionStorage.removeItem('google-redirect');
+          const result = await authModule.getRedirectResult(auth);
+          if (!result)
+            throw new Error(
+              'Google sign-in did not return a result. Please try again or use the popup.',
+            );
+          value = await api.signIn(await result.user.getIdToken());
+        } else if (value.firebase && !value.name && hasSignedInHint()) {
+          // Returning user whose server cookie expired: check Firebase
+          // silently, well after first paint. A valid server session never
+          // needs Firebase here, and first-time visitors never load it on
+          // boot; sign-in clicks load it on demand.
           const firebaseConfig = value.firebase;
           setTimeout(() => {
             void (async () => {
