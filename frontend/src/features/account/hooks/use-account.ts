@@ -72,9 +72,10 @@ export function useAccount() {
     void run(
       async () => {
         let value = await api.session();
-        if (value.firebase) {
+        const redirecting = sessionStorage.getItem('google-redirect') === '1';
+        if (value.firebase && (redirecting || value.name || value.preview)) {
           const { auth, authModule } = await firebaseAuth(value.firebase);
-          if (sessionStorage.getItem('google-redirect') === '1') {
+          if (redirecting) {
             sessionStorage.removeItem('google-redirect');
             const result = await authModule.getRedirectResult(auth);
             if (!result)
@@ -86,6 +87,25 @@ export function useAccount() {
             await auth.authStateReady();
             if (auth.currentUser) value = await api.signIn(await auth.currentUser.getIdToken());
           }
+        } else if (value.firebase && !value.name) {
+          // Anonymous landing: initializing Firebase injects its auth iframe
+          // and shifts the page. Defer the background session-restore check
+          // until well after first paint; sign-in clicks load it on demand.
+          const firebaseConfig = value.firebase;
+          setTimeout(() => {
+            void (async () => {
+              try {
+                const { auth } = await firebaseAuth(firebaseConfig);
+                await auth.authStateReady();
+                if (auth.currentUser) {
+                  const restored = await api.signIn(await auth.currentUser.getIdToken());
+                  if (restored.name) setSession(restored);
+                }
+              } catch {
+                /* Keep the anonymous landing; sign-in remains available. */
+              }
+            })();
+          }, 3000);
         }
         if (!value.name && value.preview && !sessionStorage.getItem('signed-out'))
           value = await api.startPreview();

@@ -1,4 +1,3 @@
-import '@fontsource-variable/inter';
 import { useState } from 'react';
 import { ArrowRight, CalendarDays, MessageSquareText, Wallet } from 'lucide-react';
 import type { useAccount } from '../../hooks/use-account';

@@ -1,7 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
-import { AccountDialog } from '../features/account/components/AccountDialog/AccountDialog';
-import { VerifyEmailPage } from '../features/account/components/VerifyEmailPage/VerifyEmailPage';
 import { WelcomePage } from '../features/account/components/WelcomePage/WelcomePage';
 import { hasSignedInHint, useAccount } from '../features/account/hooks/use-account';
 import { WorkspaceSkeleton } from '../features/workspace/components/WorkspacePage/WorkspaceSkeleton';
@@ -9,6 +7,16 @@ import { WorkspaceSkeleton } from '../features/workspace/components/WorkspacePag
 const WorkspacePage = lazy(() =>
   import('../features/workspace/components/WorkspacePage/WorkspacePage').then((module) => ({
     default: module.WorkspacePage,
+  })),
+);
+const AccountDialog = lazy(() =>
+  import('../features/account/components/AccountDialog/AccountDialog').then((module) => ({
+    default: module.AccountDialog,
+  })),
+);
+const VerifyEmailPage = lazy(() =>
+  import('../features/account/components/VerifyEmailPage/VerifyEmailPage').then((module) => ({
+    default: module.VerifyEmailPage,
   })),
 );
 import { paths, verifyEmailPath } from './paths';
@@ -34,7 +42,15 @@ function SessionRoutes() {
   if (pathname === verifyEmailPath) {
     return (
       <div className="shell">
-        <VerifyEmailPage account={account} />
+        <Suspense
+          fallback={
+            <main className="session-check" role="status" aria-label="Loading Staybook">
+              <img src="/mark.svg" alt="" width="40" height="40" />
+            </main>
+          }
+        >
+          <VerifyEmailPage account={account} />
+        </Suspense>
       </div>
     );
   }
@@ -69,14 +85,16 @@ function SessionRoutes() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       )}
-      <AccountDialog
-        page={account.dialog}
-        close={() => account.setDialog(null)}
-        session={session}
-        pending={account.pending}
-        error={account.error}
-        logout={account.logout}
-      />
+      <Suspense fallback={null}>
+        <AccountDialog
+          page={account.dialog}
+          close={() => account.setDialog(null)}
+          session={session}
+          pending={account.pending}
+          error={account.error}
+          logout={account.logout}
+        />
+      </Suspense>
     </div>
   );
 }

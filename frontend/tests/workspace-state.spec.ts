@@ -24,14 +24,15 @@ test('waits for a returning owner without showing the landing page', async ({ pa
     await promise;
     await route.fulfill({ json: session('Owner') });
   });
+  await page.addInitScript(() => localStorage.setItem('staybook-signed-in', '1'));
   await page.goto('/');
-  await expect(page.getByRole('status', { name: 'Loading Staybook' })).toBeVisible();
+  await expect(page.getByRole('status', { name: 'Loading workspace' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sign in' })).toHaveCount(0);
   resolve();
   await expect(page.getByRole('button', { name: 'Owner' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Daily overview' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'All time' })).toHaveCount(0);
-  await expect(page.getByRole('status', { name: 'Loading Staybook' })).toHaveCount(0);
+  await expect(page.getByRole('status', { name: 'Loading workspace' })).toHaveCount(0);
 });
 
 test.describe('calendar date', () => {
